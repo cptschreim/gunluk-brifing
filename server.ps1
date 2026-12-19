@@ -1,4 +1,4 @@
-# Gunluk Brifing Dashboard - Yerel & LAN HTTP Sunucusu (TcpListener - Admin gerektirmez)
+﻿# Gunluk Brifing Dashboard - Yerel & LAN HTTP Sunucusu (TcpListener - Admin gerektirmez)
 param(
     [int]$Port = 8765,
     [switch]$NoBrowser
@@ -46,10 +46,12 @@ if (-not (Test-Path $UserDataPath)) {
         dailyChecklist = @{}
         readCards = @{}
         dailyQuiz = @{}
+        bottomMiniQuiz = @{}
         savedItems = @()
         savedDossiers = @()
         notes = @()
         vocabNotebook = @()
+        conceptNotebook = @()
     } | ConvertTo-Json -Depth 6
     [System.IO.File]::WriteAllText($UserDataPath, $initUser, $Utf8NoBom)
 }

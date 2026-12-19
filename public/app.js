@@ -5,8 +5,10 @@
   const LS_DOSSIERS_KEY = "briefing_saved_dossiers";
   const LS_NOTES_KEY = "briefing_notes";
   const LS_VOCAB_KEY = "briefing_vocab_notebook";
+  const LS_CONCEPTS_KEY = "briefing_concept_notebook";
   const LS_USER_KEY = "briefing_user";
   const LS_FONT_KEY = "briefing_font_scale";
+  const SRS_INTERVALS = [1, 3, 7, 14, 30];
 
   const state = {
     activeCat: "all",
@@ -15,6 +17,7 @@
     historySubTab: "dossiers",
     historyCatFilter: "Tümü",
     openNoteDossierId: null,
+    revealedSrsIds: {},
     wikiQuery: "",
     wikiResults: [],
     vocabSearch: "",
@@ -24,15 +27,18 @@
     lanUrls: [],
     isRefreshing: false,
     renderedItemsMap: {},
+    renderedContextsMap: {},
     user: {
       streak: { count: 0, activeDays: [] },
       dailyChecklist: {},
       readCards: {},
       dailyQuiz: {},
+      bottomMiniQuiz: {},
       savedItems: [],
       savedDossiers: [],
       notes: [],
-      vocabNotebook: []
+      vocabNotebook: [],
+      conceptNotebook: []
     }
   };
 
@@ -93,6 +99,7 @@
     const lsDossiers = readLocalArray(LS_DOSSIERS_KEY);
     const lsNotes = readLocalArray(LS_NOTES_KEY);
     const lsVocab = readLocalArray(LS_VOCAB_KEY);
+    const lsConcepts = readLocalArray(LS_CONCEPTS_KEY);
 
     try {
       const res = await fetch("api/user");
@@ -111,10 +118,12 @@
     if (!state.user.dailyChecklist) state.user.dailyChecklist = {};
     if (!state.user.readCards) state.user.readCards = {};
     if (!state.user.dailyQuiz) state.user.dailyQuiz = {};
+    if (!state.user.bottomMiniQuiz) state.user.bottomMiniQuiz = {};
     if (!Array.isArray(state.user.savedItems)) state.user.savedItems = [];
     if (!Array.isArray(state.user.savedDossiers)) state.user.savedDossiers = [];
     if (!Array.isArray(state.user.notes)) state.user.notes = [];
     if (!Array.isArray(state.user.vocabNotebook)) state.user.vocabNotebook = [];
+    if (!Array.isArray(state.user.conceptNotebook)) state.user.conceptNotebook = [];
 
     const savedUrls = new Set(state.user.savedItems.map((i) => i.url));
     lsSaved.forEach((item) => {
@@ -148,6 +157,25 @@
       }
     });
 
+    const conceptIds = new Set(state.user.conceptNotebook.map((c) => c.id));
+    lsConcepts.forEach((c) => {
+      if (c && c.id && !conceptIds.has(c.id)) {
+        conceptIds.add(c.id);
+        state.user.conceptNotebook.push(c);
+      }
+    });
+
+    // Ensure all existing vocab & concepts have SRS fields (1, 3, 7, 14, 30 day intervals)
+    const tk = todayKey();
+    state.user.vocabNotebook.forEach((v) => {
+      if (typeof v.srsLevel !== "number") v.srsLevel = 0;
+      if (!v.nextReviewDate) v.nextReviewDate = tk;
+    });
+    state.user.conceptNotebook.forEach((c) => {
+      if (typeof c.srsLevel !== "number") c.srsLevel = 0;
+      if (!c.nextReviewDate) c.nextReviewDate = tk;
+    });
+
     recalcStreak();
     syncLocalStorage();
     updateProgressHeader();
@@ -159,6 +187,7 @@
     localStorage.setItem(LS_DOSSIERS_KEY, JSON.stringify(state.user.savedDossiers));
     localStorage.setItem(LS_NOTES_KEY, JSON.stringify(state.user.notes));
     localStorage.setItem(LS_VOCAB_KEY, JSON.stringify(state.user.vocabNotebook));
+    localStorage.setItem(LS_CONCEPTS_KEY, JSON.stringify(state.user.conceptNotebook));
   }
 
   async function saveUserProgress() {
@@ -412,6 +441,91 @@
     }
   }
 
+  function addDaysStr(baseDateStr, days) {
+    const d = new Date(baseDateStr + "T12:00:00");
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function getDueSrsSummary() {
+    const tk = todayKey();
+    const dueVocab = (state.user.vocabNotebook || []).filter((v) => !v.nextReviewDate || v.nextReviewDate <= tk);
+    const dueConcepts = (state.user.conceptNotebook || []).filter((c) => !c.nextReviewDate || c.nextReviewDate <= tk);
+    return { dueVocab, dueConcepts, totalDue: dueVocab.length + dueConcepts.length };
+  }
+
+  function reviewSrsItem(kind, idOrWord, remembered) {
+    const tk = todayKey();
+    const list = kind === "vocab" ? state.user.vocabNotebook : state.user.conceptNotebook;
+    const item = list.find((x) => (kind === "vocab" ? x.word === idOrWord : x.id === idOrWord));
+    if (!item) return;
+
+    if (remembered) {
+      const nextLvl = Math.min(SRS_INTERVALS.length - 1, (item.srsLevel || 0) + 1);
+      const waitDays = SRS_INTERVALS[nextLvl];
+      item.srsLevel = nextLvl;
+      item.nextReviewDate = addDaysStr(tk, waitDays);
+      item.lastReviewed = tk;
+      showToast(`Pekiştirildi! Sonraki tekrar: ${waitDays} gün sonra.`);
+    } else {
+      item.srsLevel = 0;
+      item.nextReviewDate = addDaysStr(tk, 1);
+      item.lastReviewed = tk;
+      showToast("Tekrar listesinde tutuldu — yarın tekrar sorulacak.");
+    }
+    delete state.revealedSrsIds[`${kind}_${idOrWord}`];
+    saveUserProgress();
+    render();
+  }
+
+  function saveToConceptNotebook(title, summary, category = "Genel") {
+    const cleanTitle = (title || "").trim();
+    const cleanSum = (summary || "").trim();
+    if (!cleanTitle || !cleanSum) {
+      showToast("Lütfen kavram başlığı ve açıklaması girin.");
+      return;
+    }
+    const exists = (state.user.conceptNotebook || []).some(
+      (c) => c.title.toLowerCase() === cleanTitle.toLowerCase()
+    );
+    if (exists) {
+      showToast("Bu kavram zaten Kavram Defterinizde mevcut.");
+      return;
+    }
+    const tk = todayKey();
+    state.user.conceptNotebook.unshift({
+      id: "cpt_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      title: cleanTitle,
+      summary: cleanSum,
+      category,
+      addedDate: tk,
+      srsLevel: 0,
+      nextReviewDate: tk
+    });
+    saveUserProgress();
+    showToast("Kavram Defterine eklendi (aralıklı tekrar aktif)!");
+    render();
+  }
+
+  function getArticleContext(item) {
+    const cat = item.category || "";
+    const targetCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans"];
+    if (!targetCats.includes(cat)) return null;
+
+    const text = `${item.title || ""} ${item.summary || ""}`.toLowerCase();
+    const rules = STATIC.contextRules || [];
+    for (const r of rules) {
+      if (r.keywords.some((kw) => text.includes(kw))) {
+        return {
+          conceptTitle: r.conceptTitle,
+          whyImportant: r.whyImportant,
+          background: r.background
+        };
+      }
+    }
+    return (STATIC.defaultContextByCategory && STATIC.defaultContextByCategory[cat]) || null;
+  }
+
   function renderEpistemicBadge(ep) {
     if (!ep) return "";
     if (ep.type === "iddia") return `<span class="tag tag-danger">⚠️ İddia</span>`;
@@ -426,6 +540,9 @@
     const ck = cardKey(item);
     const isRead = isCardReadToday(ck);
     const key = registerCardItem(item);
+    const ctx = getArticleContext(item);
+    const ctxKey = ctx ? "ctx_" + key : "";
+    if (ctx) state.renderedContextsMap[ctxKey] = { title: ctx.conceptTitle, summary: ctx.background, category: item.category };
 
     return `
       <article class="card ${isRead ? "is-read" : ""}">
@@ -440,6 +557,17 @@
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
           <p class="card-summary" style="margin-top:7px;">${escapeHtml(item.summary)}</p>
           ${isClaim ? `<div class="claim-note">⚠️ Resmî kaynaklardan teyit edilmemiş iddia/aktarım</div>` : ""}
+          ${
+            ctx
+              ? `<div class="context-box">
+                   <div class="context-row"><span class="context-label">Neden Önemli?</span> ${escapeHtml(ctx.whyImportant)}</div>
+                   <div class="context-row"><span class="context-label">Arka Plan / Bağlam:</span> ${escapeHtml(ctx.background)}</div>
+                   <div style="margin-top:5px;">
+                     <button class="btn" style="font-size:0.72rem; padding:2px 8px;" data-add-ctx="${ctxKey}">📌 Kavrama Ekle (${escapeHtml(ctx.conceptTitle)})</button>
+                   </div>
+                 </div>`
+              : ""
+          }
         </div>
         <div class="card-footer">
           <span>${escapeHtml(item.pubDisplay || "Tarih belirtilmedi")}</span>
@@ -957,7 +1085,9 @@
           example: w.example,
           source: w.source,
           articleUrl: w.articleUrl,
-          addedDate: today
+          addedDate: today,
+          srsLevel: 0,
+          nextReviewDate: today
         });
         added++;
       }
@@ -1010,6 +1140,7 @@
         )
         .join("")}
         </div>
+        <div style="margin-top:16px;">${renderDueReviewsBlock(true)}</div>
       </section>
     `;
   }
@@ -1211,6 +1342,105 @@
     URL.revokeObjectURL(url);
   }
 
+  function renderDueReviewsBlock(compact = false) {
+    const { dueVocab, dueConcepts, totalDue } = getDueSrsSummary();
+    if (totalDue === 0) {
+      return compact
+        ? ""
+        : `<div class="empty-box" style="margin-bottom:22px;">✓ Harika! Bugün aralıklı tekrar (1/3/7/14/30 gün) planında bekleyen kelimeniz veya kavramınız kalmadı.</div>`;
+    }
+
+    if (compact) {
+      return `
+        <div class="srs-banner">
+          <div>
+            <strong>🔁 Bugün Tekrar Etmen Gerekenler (${totalDue} Öğe)</strong>
+            <div class="card-summary">Aralıklı tekrar takviminde bugün ${dueVocab.length} İngilizce kelime ve ${dueConcepts.length} kavram bekliyor.</div>
+          </div>
+          <button class="btn btn-accent" data-goto-cat="vocab">Şimdi Tekrar Et →</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div style="margin-bottom:28px;">
+        <div class="section-head">
+          <h2 class="section-title">🔁 Bugün Tekrar Etmen Gerekenler (${totalDue})</h2>
+          <span class="section-sub">Aralıklı tekrar: 1. gün → 3. gün → 7. gün → 14. gün → 30. gün</span>
+        </div>
+        <div class="cards-grid">
+          ${dueVocab
+            .map((v) => {
+              const rk = `vocab_${v.word}`;
+              const revealed = !!state.revealedSrsIds[rk];
+              const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (v.srsLevel || 0) + 1)];
+              return `
+              <div class="card" style="border-left:4px solid var(--warn);">
+                <div>
+                  <div class="card-meta-top" style="margin-bottom:6px;">
+                    <span class="tag tag-warn">İngilizce • Seviye ${(v.srsLevel || 0) + 1}</span>
+                    <button class="btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
+                  </div>
+                  <div style="font-size:1.2rem; font-weight:700; font-family:var(--serif); text-transform:capitalize;">${escapeHtml(v.word)}</div>
+                  ${
+                    revealed
+                      ? `<div style="margin-top:8px;">
+                           <div style="font-weight:700; color:var(--accent);">${escapeHtml(v.tr)}</div>
+                           <div class="card-summary" style="font-size:0.78rem; margin-top:4px;">"${escapeHtml(v.newsSentence || v.example || "")}"</div>
+                         </div>`
+                      : `<div class="card-summary" style="margin-top:6px;">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
+                  }
+                </div>
+                <div class="card-footer">
+                  ${
+                    revealed
+                      ? `<div style="display:flex; gap:6px; width:100%;">
+                           <button class="btn btn-accent" data-srs-ok="vocab" data-srs-id="${escapeHtml(v.word)}">✓ Hatırladım (+${nextDays}g)</button>
+                           <button class="btn" data-srs-fail="vocab" data-srs-id="${escapeHtml(v.word)}">↻ Zorlandım</button>
+                         </div>`
+                      : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
+                  }
+                </div>
+              </div>`;
+            })
+            .join("")}
+          ${dueConcepts
+            .map((c) => {
+              const rk = `concept_${c.id}`;
+              const revealed = !!state.revealedSrsIds[rk];
+              const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (c.srsLevel || 0) + 1)];
+              return `
+              <div class="card" style="border-left:4px solid var(--accent);">
+                <div>
+                  <div class="card-meta-top" style="margin-bottom:6px;">
+                    <span class="tag tag-accent">Kavram • Seviye ${(c.srsLevel || 0) + 1}</span>
+                    <span class="tag">${escapeHtml(c.category || "Genel")}</span>
+                  </div>
+                  <div style="font-size:1.1rem; font-weight:700; font-family:var(--serif);">${escapeHtml(c.title)}</div>
+                  ${
+                    revealed
+                      ? `<div class="card-summary" style="margin-top:8px;">${escapeHtml(c.summary)}</div>`
+                      : `<div class="card-summary" style="margin-top:6px;">Tanımı aklından özetle, sonra kontrol et.</div>`
+                  }
+                </div>
+                <div class="card-footer">
+                  ${
+                    revealed
+                      ? `<div style="display:flex; gap:6px; width:100%;">
+                           <button class="btn btn-accent" data-srs-ok="concept" data-srs-id="${escapeHtml(c.id)}">✓ Hatırladım (+${nextDays}g)</button>
+                           <button class="btn" data-srs-fail="concept" data-srs-id="${escapeHtml(c.id)}">↻ Zorlandım</button>
+                         </div>`
+                      : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Tanımı Göster</button>`
+                  }
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function renderVocabNotebookView() {
     const q = state.vocabSearch.trim().toLowerCase();
     const list = (state.user.vocabNotebook || []).filter(
@@ -1220,27 +1450,82 @@
         v.tr.toLowerCase().includes(q) ||
         (v.newsSentence || "").toLowerCase().includes(q)
     );
+    const concepts = (state.user.conceptNotebook || []).filter(
+      (c) => !q || c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q)
+    );
 
     return `
       <section class="section-block">
+        ${renderDueReviewsBlock(false)}
+
         <div class="section-head">
-          <h2 class="section-title">Kişisel Kelime Defterim (${state.user.vocabNotebook.length})</h2>
+          <h2 class="section-title">📚 Kavram Defterim (${state.user.conceptNotebook.length})</h2>
+        </div>
+        <div class="dossier-card" style="margin-bottom:16px;">
+          <div class="dossier-label">Kavram Defterine Yeni Terim Ekle</div>
+          <div class="dossier-grid" style="margin-top:8px;">
+            <input type="text" id="newConceptTitle" class="search-input" style="width:100%;" placeholder="Terim (ör. Reel Getiri, Caydırıcılık, Hibrit Savaş)..." />
+            <select id="newConceptCat" class="search-input" style="width:100%;">
+              <option value="Finans">Finans</option>
+              <option value="Siyaset">Siyaset</option>
+              <option value="Bilim">Bilim</option>
+              <option value="Tarih & Kültür">Tarih &amp; Kültür</option>
+              <option value="Genel">Genel</option>
+            </select>
+          </div>
+          <textarea id="newConceptSummary" class="note-textarea" placeholder="Kısa ve net tanımı yaz..."></textarea>
+          <div style="margin-top:8px;">
+            <button class="btn btn-accent" id="addConceptBtn">📌 Kavram Defterine Kaydet</button>
+          </div>
+        </div>
+
+        ${
+          concepts.length
+            ? `<div class="cards-grid" style="margin-bottom:28px;">
+                ${concepts
+                  .map(
+                    (c) => `
+                  <div class="card">
+                    <div>
+                      <div class="card-meta-top" style="margin-bottom:6px;">
+                        <span class="tag tag-accent">${escapeHtml(c.category || "Genel")}</span>
+                        <div style="display:flex; gap:5px; align-items:center;">
+                          <span class="tag">Sonraki: ${escapeHtml(c.nextReviewDate || "")}</span>
+                          <button class="btn" data-del-concept="${escapeHtml(c.id)}" title="Sil">✕</button>
+                        </div>
+                      </div>
+                      <h3 class="card-title">${escapeHtml(c.title)}</h3>
+                      <p class="card-summary" style="margin-top:6px;">${escapeHtml(c.summary)}</p>
+                    </div>
+                    <div class="card-footer">
+                      <span>Tekrar Seviyesi: ${(c.srsLevel || 0) + 1} / ${SRS_INTERVALS.length}</span>
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+               </div>`
+            : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber kartlarındaki <strong>📌 Kavrama Ekle</strong> butonuyla veya yukarıdan ekleyebilirsiniz.</div>`
+        }
+
+        <div class="section-head">
+          <h2 class="section-title">🇬🇧 İngilizce Kelime Defterim (${state.user.vocabNotebook.length})</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="search" id="vocabSearchInput" class="search-input" placeholder="Kelime veya anlam ara..." value="${escapeHtml(state.vocabSearch)}" />
+            <input type="search" id="vocabSearchInput" class="search-input" placeholder="Kelime, anlam veya kavram ara..." value="${escapeHtml(state.vocabSearch)}" />
             <button class="btn btn-accent" id="exportCsvBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>⬇️ CSV İndir</button>
             <button class="btn" id="exportJsonBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>⬇️ JSON İndir</button>
           </div>
         </div>
 
-        ${list.length
-        ? `<div class="cards-grid">
+        ${
+          list.length
+            ? `<div class="cards-grid">
                 ${list
-          .map(
-            (v) => `
+                  .map(
+                    (v) => `
                   <div class="card">
                     <div>
                       <div class="card-meta-top" style="margin-bottom:6px;">
-                        <span class="tag tag-accent">${escapeHtml(v.addedDate || "")}</span>
+                        <span class="tag tag-accent">Sonraki: ${escapeHtml(v.nextReviewDate || v.addedDate || "")}</span>
                         <div style="display:flex; gap:5px;">
                           <button class="btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
                           <button class="btn" data-del-vocab="${escapeHtml(v.word)}" title="Çıkar">✕</button>
@@ -1252,15 +1537,15 @@
                       <div class="card-summary" style="font-size:0.8rem; margin-top:5px;"><strong>Örnek:</strong> ${escapeHtml(v.example || "")}</div>
                     </div>
                     <div class="card-footer">
-                      <span>${escapeHtml(v.source || "BBC / Reuters")}</span>
+                      <span>Seviye ${(v.srsLevel || 0) + 1} • ${escapeHtml(v.source || "BBC / Reuters")}</span>
                       ${v.articleUrl ? `<a class="btn" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer">Habere Git ↗</a>` : ""}
                     </div>
                   </div>`
-          )
-          .join("")}
+                  )
+                  .join("")}
                </div>`
-        : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
-      }
+            : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
+        }
       </section>
     `;
   }
@@ -1382,18 +1667,168 @@
     `;
   }
 
+  function buildBottomMiniQuiz() {
+    const b = state.briefing;
+    if (!b) return [];
+    const qs = [];
+
+    // 1. Live Finance / News Question from today's on-screen briefing
+    const m = b.markets;
+    const usd = m && m.ok && (m.currencies || []).find((c) => c.code === "USD/TRY");
+    if (usd) {
+      const real = usd.price;
+      const fmt = (v) => `${v.toFixed(2)} ₺`;
+      const opts = [fmt(real - 6.4), fmt(real), fmt(real + 5.8), fmt(real + 11.2)];
+      qs.push({
+        id: `mq_fin_${todayKey()}`,
+        tag: "Finans & Piyasa",
+        q: "Bugünkü canlı piyasa verilerine göre 1 ABD Doları (USD/TRY) yaklaşık kaç TL'dir?",
+        options: opts,
+        answer: 1,
+        exp: `Bugünkü ECB/Frankfurter piyasa verisine göre 1 USD = ${real.toFixed(4)} ₺ olarak ölçüldü.`
+      });
+    } else {
+      const firstNews =
+        ((b.sections.tr_siyaset || [])[0] && (b.sections.tr_siyaset[0].items || [])[0]) ||
+        ((b.sections.bilim || [])[0] && (b.sections.bilim[0].items || [])[0]);
+      if (firstNews) {
+        const allCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans"];
+        qs.push({
+          id: `mq_news_${todayKey()}`,
+          tag: "Günün Haberleri",
+          q: `Bugün '${firstNews.source}' kaynağında yayımlanan "${firstNews.title}" başlıklı haber hangi kategoride yer aldı?`,
+          options: allCats,
+          answer: Math.max(0, allCats.indexOf(firstNews.category)),
+          exp: `Bu haber bugün ${firstNews.source} tarafından ${firstNews.category} kategorisinde yayımlandı.`
+        });
+      }
+    }
+
+    // 2. Live History Question from today's on-screen Wikipedia On This Day or Daily Dossier
+    const wq = (b.history && b.history.wikiQuiz && b.history.wikiQuiz[0]) || null;
+    if (wq) {
+      qs.push({
+        id: `mq_hist_${todayKey()}`,
+        tag: "Tarih",
+        q: `Bugünkü Tarihte Bugün (${wq.dayLabel || ""}) akışında yer alan "${wq.q}" olayı hangi yılda yaşanmıştır?`,
+        options: wq.options,
+        answer: Number(wq.answer),
+        exp: `Wikipedia Türkçe kayıtlarına göre bu olay ${wq.options[wq.answer]} yılında gerçekleşmiştir.`
+      });
+    } else if (STATIC.historyDossiers && STATIC.historyDossiers.length) {
+      const d = STATIC.historyDossiers[getDailyDossierIndex(STATIC.historyDossiers.length)];
+      const eras = ["11. Yüzyıl", "14. – 15. Yüzyıl", "18. Yüzyıl", "20. Yüzyıl"];
+      if (!eras.includes(d.era)) eras[1] = d.era;
+      qs.push({
+        id: `mq_hist_${todayKey()}`,
+        tag: "Günün Tarih Dosyası",
+        q: `Bugünün tarih dosyası "${d.title}" hangi döneme aittir?`,
+        options: eras,
+        answer: eras.indexOf(d.era),
+        exp: `Bu tarih dosyası ${d.era} (${d.period}) dönemini ve ${d.geography} coğrafyasını anlatır.`
+      });
+    }
+
+    // 3. Live English Word Question from today's BBC/Reuters extracted words
+    const enData = computeTodayEnglishData();
+    if (enData && enData.words && enData.words.length) {
+      const targetWord = enData.words[0];
+      const lexEntries = Object.values(STATIC.englishNewsLexicon || {});
+      const distractors = [];
+      for (const entry of lexEntries) {
+        if (entry.tr !== targetWord.tr && !distractors.includes(entry.tr)) {
+          distractors.push(entry.tr);
+          if (distractors.length >= 3) break;
+        }
+      }
+      const opts = [targetWord.tr, ...distractors];
+      // Deterministic rotation based on word length so answer isn't always A
+      const shift = targetWord.word.length % 4;
+      const rotated = opts.map((_, i) => opts[(i + shift) % 4]);
+      qs.push({
+        id: `mq_en_${todayKey()}`,
+        tag: "İngilizce Pratiği",
+        q: `Bugünkü BBC/Reuters haberinden çıkarılan "${targetWord.word}" kelimesinin Türkçe anlamı nedir?`,
+        options: rotated,
+        answer: rotated.indexOf(targetWord.tr),
+        exp: `"${targetWord.word}" kelimesi "${targetWord.tr}" anlamına gelir ve bugünkü haberde "${targetWord.newsSentence}" cümlesinde geçti.`
+      });
+    }
+
+    return qs.slice(0, 3);
+  }
+
+  function renderBottomMiniQuiz() {
+    const questions = buildBottomMiniQuiz();
+    if (!questions.length) return "";
+    const tk = todayKey();
+    const answers = state.user.bottomMiniQuiz[tk] || {};
+    const correctCount = questions.filter((q) => answers[q.id] === q.answer).length;
+
+    return `
+      <section class="section-block mini-quiz-wrap">
+        <div class="section-head">
+          <h2 class="section-title">
+            ⚡ Günün 3 Soruluk Mini Testi
+            <span class="tag tag-accent">${correctCount} / ${questions.length} Doğru</span>
+          </h2>
+          <span class="section-sub">Yalnızca bugünkü haber, tarih, finans ve İngilizce içeriklerinden üretildi</span>
+        </div>
+        <div class="cards-grid">
+          ${questions
+            .map((q, idx) => {
+              const picked = answers[q.id];
+              const isAnswered = picked !== undefined;
+              return `
+              <div class="card">
+                <div>
+                  <div class="card-meta-top" style="margin-bottom:8px;">
+                    <span class="tag tag-accent">Mini Soru ${idx + 1}</span>
+                    <span class="tag tag-warn">${escapeHtml(q.tag)}</span>
+                  </div>
+                  <h3 class="card-title" style="margin-bottom:10px;">${escapeHtml(q.q)}</h3>
+                  <div>
+                    ${(q.options || [])
+                      .map((opt, oIdx) => {
+                        let cls = "quiz-option";
+                        if (isAnswered) {
+                          if (oIdx === q.answer) cls += " correct";
+                          else if (oIdx === picked) cls += " wrong";
+                        }
+                        return `<button class="${cls}" data-mq-qid="${escapeHtml(q.id)}" data-mq-opt="${oIdx}" ${isAnswered ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
+                      })
+                      .join("")}
+                  </div>
+                  ${
+                    isAnswered
+                      ? `<div class="context-box" style="margin-top:8px;">
+                           <strong>${picked === q.answer ? "✓ Doğru!" : `✕ Doğru Cevap: ${String.fromCharCode(65 + q.answer)}) ${escapeHtml(q.options[q.answer])}`}</strong><br>
+                           ${escapeHtml(q.exp)}
+                         </div>`
+                      : ""
+                  }
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      </section>
+    `;
+  }
+
   function renderCategoryBar() {
     const bar = document.getElementById("categoryBar");
     const totalSaved =
       (state.user.savedItems ? state.user.savedItems.length : 0) +
       (state.user.savedDossiers ? state.user.savedDossiers.length : 0) +
       (state.user.notes ? state.user.notes.length : 0);
+    const { totalDue } = getDueSrsSummary();
 
     bar.innerHTML = STATIC.categories
       .map((c) => {
         let label = c.label;
         if (c.id === "saved") label = `🔖 Kayıtlar & Notlar (${totalSaved})`;
-        if (c.id === "vocab") label = `📒 Kelime Defteri (${state.user.vocabNotebook.length})`;
+        if (c.id === "vocab") label = totalDue > 0 ? `📒 Defter & Tekrar (🔁 ${totalDue})` : `📒 Kelime & Kavram Defteri`;
         return `<button class="cat-tab ${state.activeCat === c.id ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
       })
       .join("");
@@ -1407,6 +1842,7 @@
 
   function render() {
     state.renderedItemsMap = {};
+    state.renderedContextsMap = {};
     renderCategoryBar();
     updateProgressHeader();
 
@@ -1429,6 +1865,9 @@
     } else if (state.activeCat === "quiz") {
       html = renderDailyQuizSection(false);
     } else {
+      if (isAll) {
+        html += renderDueReviewsBlock(true);
+      }
       if (isAll || state.activeCat === "bilim") {
         html += renderDualSourceSection("bilim", "Bilim (Evrim Ağacı, Arkeofili, AA Bilim &amp; Türkçe Bilim Basını)", 5, b.sections.bilim, maxItems, { strict24h: false });
       }
@@ -1453,6 +1892,7 @@
       if (isAll || state.activeCat === "ingilizce") {
         html += renderEnglishSection();
       }
+      html += renderBottomMiniQuiz();
     }
 
     container.innerHTML = html;
@@ -1496,6 +1936,64 @@
         state.user.vocabNotebook = state.user.vocabNotebook.filter((v) => v.word !== w);
         saveUserProgress();
         render();
+      });
+    });
+
+    container.querySelectorAll("[data-add-ctx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const c = state.renderedContextsMap[btn.dataset.addCtx];
+        if (c) saveToConceptNotebook(c.title, c.summary, c.category);
+      });
+    });
+
+    container.querySelectorAll("[data-del-concept]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.delConcept;
+        state.user.conceptNotebook = state.user.conceptNotebook.filter((c) => c.id !== cid);
+        saveUserProgress();
+        render();
+      });
+    });
+
+    const addConceptBtn = document.getElementById("addConceptBtn");
+    if (addConceptBtn) {
+      addConceptBtn.addEventListener("click", () => {
+        const t = document.getElementById("newConceptTitle").value;
+        const cat = document.getElementById("newConceptCat").value;
+        const s = document.getElementById("newConceptSummary").value;
+        saveToConceptNotebook(t, s, cat);
+      });
+    }
+
+    container.querySelectorAll("[data-srs-reveal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.revealedSrsIds[btn.dataset.srsReveal] = true;
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-srs-ok]").forEach((btn) => {
+      btn.addEventListener("click", () => reviewSrsItem(btn.dataset.srsOk, btn.dataset.srsId, true));
+    });
+
+    container.querySelectorAll("[data-srs-fail]").forEach((btn) => {
+      btn.addEventListener("click", () => reviewSrsItem(btn.dataset.srsFail, btn.dataset.srsId, false));
+    });
+
+    container.querySelectorAll("[data-mq-qid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const qid = btn.dataset.mqQid;
+        const opt = Number(btn.dataset.mqOpt);
+        const tk = todayKey();
+        if (!state.user.bottomMiniQuiz[tk]) state.user.bottomMiniQuiz[tk] = {};
+        if (state.user.bottomMiniQuiz[tk][qid] === undefined) {
+          state.user.bottomMiniQuiz[tk][qid] = opt;
+          if (!state.user.streak.activeDays.includes(tk)) {
+            state.user.streak.activeDays.push(tk);
+          }
+          saveUserProgress();
+          render();
+        }
       });
     });
 

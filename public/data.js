@@ -11,9 +11,59 @@ window.BRIEFING_STATIC = {
     { id: "futbol", label: "⚽ Futbol", minutes: 3, isModule: true },
     { id: "ingilizce", label: "🇬🇧 İngilizce Pratiği", minutes: 4, isModule: true },
     { id: "saved", label: "🔖 Kayıtlar & Notlar", minutes: 0, isModule: false },
-    { id: "vocab", label: "📒 Kelime Defteri", minutes: 0, isModule: false },
+    { id: "vocab", label: "📒 Kelime & Kavram Defteri", minutes: 0, isModule: false },
     { id: "sistem", label: "⚙️ Sistem Durumu", minutes: 0, isModule: false }
   ],
+
+  contextRules: [
+    {
+      keywords: ["enflasyon", "tüfe", "faiz", "tcmb", "merkez bankası", "fed", "ecb", "dolar", "euro", "kur", "bist", "borsa", "altın", "bütçe", "cari açık", "kredi", "likidite", "inflation", "rate"],
+      conceptTitle: "Para Politikası, Faiz ve Enflasyon Dengesi",
+      whyImportant: "Faiz, enflasyon ve kur hareketleri; kredi maliyetlerini, mevduat getirisini ve hane halkının reel satın alma gücünü doğrudan belirler.",
+      background: "Merkez bankaları fiyat istikrarını korumak için politika faizini araç olarak kullanır; faiz enflasyonun altında kaldığında reel getiri geriler."
+    },
+    {
+      keywords: ["tbmm", "meclis", "kanun", "yasa", "anayasa", "kabine", "bakan", "cumhurbaşkanı", "chp", "ak parti", "mhp", "dem", "iyi parti", "seçim", "belediye", "muhalefet", "parti"],
+      conceptTitle: "Yasama Süreci ve Kuvvetler Ayrılığı",
+      whyImportant: "Meclis görüşmeleri, parti hamleleri ve yürütme kararları; kamu bütçesinin dağılımını, hukuki düzenlemeleri ve iç siyasi dengeyi şekillendirir.",
+      background: "Türkiye'de kanun teklifleri ihtisas komisyonlarında görüşülüp TBMM Genel Kurulu'nda oylandıktan sonra Cumhurbaşkanı onayıyla Resmî Gazete'de yayımlanır."
+    },
+    {
+      keywords: ["nato", "bm", "birleşmiş milletler", "avrupa birliği", "ab ", "ukrayna", "rusya", "gazze", "israil", "suriye", "iran", "çin", "tayvan", "abd", "trump", "putin", "diplomasi", "ateşkes", "yaptırım", "zirve"],
+      conceptTitle: "Caydırıcılık, İttifaklar ve Küresel Diplomasi",
+      whyImportant: "Büyük güçlerin diplomatik ve askerî adımları; enerji fiyatlarını, küresel ticaret rotalarını ve Türkiye'nin bölgesel güvenlik ortamını doğrudan etkiler.",
+      background: "Modern uluslararası ilişkilerde caydırıcılık, ekonomik yaptırımlar ve NATO gibi kolektif güvenlik anlaşmaları çatışma riskini yönetmenin temel araçlarıdır."
+    },
+    {
+      keywords: ["yapay zeka", "yapay zekâ", "kuantum", "uzay", "nasa", "teleskop", "mars", "ay ", "arkeoloji", "fosil", "evrim", "genetik", "dna", "hücre", "fizik", "iklim", "tıp", "kanser", "nöron", "bilim"],
+      conceptTitle: "Bilimsel Yöntem ve Teknolojik Sıçrama",
+      whyImportant: "Temel bilim ve teknoloji araştırmalarındaki ilerlemeler; önümüzdeki yıllarda sağlık, enerji, üretim ve günlük yaşam standartlarını dönüştürür.",
+      background: "Bilimsel bilgi gözlem, ölçüm ve hakemli tekrarlanabilirlik üzerine kuruludur; yeni kanıtlar ortaya çıktıkça mevcut modeller güncellenir."
+    }
+  ],
+
+  defaultContextByCategory: {
+    "Bilim": {
+      conceptTitle: "Bilimsel Okuryazarlık ve Kanıt Değerlendirmesi",
+      whyImportant: "Bilimsel bulgular yalnızca laboratuvarda kalmaz; uzun vadede tıp, mühendislik ve kamu politikalarının temelini oluşturur.",
+      background: "Tek bir haber başlığı yerine araştırmanın örneklem büyüklüğüne, yöntemine ve hakemli dergi kaynağına bakmak doğru yorumlamayı sağlar."
+    },
+    "Türkiye Siyaseti & Gündem": {
+      conceptTitle: "İç Politika ve Kurumsal Denge",
+      whyImportant: "Siyasi aktörlerin açıklamaları ve kurumsal kararlar; ekonomi, hukuk ve toplumsal gündemin önceliklerini doğrudan etkiler.",
+      background: "Haberleri değerlendirirken resmî kurum açıklamaları (Olgu) ile parti/köşe yorumlarını ve teyit edilmemiş kulisleri (İddia) ayırmak gerekir."
+    },
+    "Dünya Siyaseti & Gündem": {
+      conceptTitle: "Jeopolitik ve Uluslararası Çıkarlar",
+      whyImportant: "Küresel siyasetteki kırılmalar; tedarik zincirleri, enerji maliyetleri ve bölgesel güvenlik üzerinden yerel ekonomilere de yansır.",
+      background: "Ülkelerin dış politika hamleleri çoğunlukla güvenlik kaygıları, ticaret yolları ve bölgesel nüfuz dengeleri çerçevesinde şekillenir."
+    },
+    "Finans": {
+      conceptTitle: "Risk, Getiri ve Fiyatlama Mekanizması",
+      whyImportant: "Makroekonomik veriler ve şirket gelişmeleri; yatırım araçlarının fiyatlamasını ve bireysel birikim stratejilerini doğrudan etkiler.",
+      background: "Piyasalar yalnızca bugünkü veriyi değil, merkez bankaları ve şirketlerin gelecek dönem beklentilerini de önceden fiyatlar."
+    }
+  },
 
   financeConcepts: [
     {
