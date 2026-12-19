@@ -512,6 +512,71 @@ html[data-theme="dark"] .btn-accent { color: #0b1412; }
 .context-row { margin-bottom: 5px; }
 .context-row:last-child { margin-bottom: 0; }
 .context-label { font-weight: 700; color: var(--accent); }
+.context-cross {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  color: var(--ink);
+  font-size: 0.78rem;
+}
+.dossier-cross {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+}
+
+.weekly-banner {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.weekly-panel {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.weekly-synthesis {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  border-radius: 6px;
+  padding: 10px 13px;
+  margin-bottom: 14px;
+}
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.weekly-item {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.weekly-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--text);
+  color: var(--surface);
+  font-weight: 700;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
 
 .srs-banner {
   background: var(--surface);

@@ -17,6 +17,7 @@
     historySubTab: "dossiers",
     historyCatFilter: "Tümü",
     openNoteDossierId: null,
+    showWeeklyPreview: false,
     revealedSrsIds: {},
     wikiQuery: "",
     wikiResults: [],
@@ -401,7 +402,7 @@
           fetched = await res.json();
           state.isStaticHost = false;
         }
-      } catch {}
+      } catch { }
 
       if (!fetched) {
         const staticRes = await fetch(`data/daily-briefing.json?t=${Date.now()}`);
@@ -419,7 +420,7 @@
           const netJson = await netRes.json();
           state.lanUrls = netJson.lanUrls || [];
         }
-      } catch {}
+      } catch { }
 
       const cacheBadge = state.isStaticHost ? " (Statik PWA)" : state.briefing.servedFromCache ? " (Önbellek)" : " (Canlı)";
       document.getElementById("lastUpdatedLabel").textContent =
@@ -519,7 +520,8 @@
         return {
           conceptTitle: r.conceptTitle,
           whyImportant: r.whyImportant,
-          background: r.background
+          background: r.background,
+          crossConnection: r.crossConnection || ""
         };
       }
     }
@@ -557,17 +559,17 @@
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
           <p class="card-summary" style="margin-top:7px;">${escapeHtml(item.summary)}</p>
           ${isClaim ? `<div class="claim-note">⚠️ Resmî kaynaklardan teyit edilmemiş iddia/aktarım</div>` : ""}
-          ${
-            ctx
-              ? `<div class="context-box">
+          ${ctx
+        ? `<div class="context-box">
                    <div class="context-row"><span class="context-label">Neden Önemli?</span> ${escapeHtml(ctx.whyImportant)}</div>
                    <div class="context-row"><span class="context-label">Arka Plan / Bağlam:</span> ${escapeHtml(ctx.background)}</div>
+                   ${ctx.crossConnection ? `<div class="context-row context-cross">${escapeHtml(ctx.crossConnection)}</div>` : ""}
                    <div style="margin-top:5px;">
                      <button class="btn" style="font-size:0.72rem; padding:2px 8px;" data-add-ctx="${ctxKey}">📌 Kavrama Ekle (${escapeHtml(ctx.conceptTitle)})</button>
                    </div>
                  </div>`
-              : ""
-          }
+        : ""
+      }
         </div>
         <div class="card-footer">
           <span>${escapeHtml(item.pubDisplay || "Tarih belirtilmedi")}</span>
@@ -856,6 +858,13 @@
           <div class="dossier-label">4) Sonrasında Tablo Nasıl Değişti?</div>
           <div>${escapeHtml(d.howTableChanged)}</div>
         </div>
+
+        ${d.crossConnection
+        ? `<div class="dossier-box dossier-cross" style="margin-top:12px;">
+             <div class="dossier-label">5) Bugünle &amp; Ekonomiyle Bağlantısı (Konular Arası Köprü)</div>
+             <div>${escapeHtml(d.crossConnection)}</div>
+           </div>`
+        : ""}
 
         ${noteOpen
         ? `<div class="note-box">
@@ -1370,11 +1379,11 @@
         </div>
         <div class="cards-grid">
           ${dueVocab
-            .map((v) => {
-              const rk = `vocab_${v.word}`;
-              const revealed = !!state.revealedSrsIds[rk];
-              const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (v.srsLevel || 0) + 1)];
-              return `
+        .map((v) => {
+          const rk = `vocab_${v.word}`;
+          const revealed = !!state.revealedSrsIds[rk];
+          const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (v.srsLevel || 0) + 1)];
+          return `
               <div class="card" style="border-left:4px solid var(--warn);">
                 <div>
                   <div class="card-meta-top" style="margin-bottom:6px;">
@@ -1382,34 +1391,32 @@
                     <button class="btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
                   </div>
                   <div style="font-size:1.2rem; font-weight:700; font-family:var(--serif); text-transform:capitalize;">${escapeHtml(v.word)}</div>
-                  ${
-                    revealed
-                      ? `<div style="margin-top:8px;">
+                  ${revealed
+              ? `<div style="margin-top:8px;">
                            <div style="font-weight:700; color:var(--accent);">${escapeHtml(v.tr)}</div>
                            <div class="card-summary" style="font-size:0.78rem; margin-top:4px;">"${escapeHtml(v.newsSentence || v.example || "")}"</div>
                          </div>`
-                      : `<div class="card-summary" style="margin-top:6px;">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
-                  }
+              : `<div class="card-summary" style="margin-top:6px;">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
+            }
                 </div>
                 <div class="card-footer">
-                  ${
-                    revealed
-                      ? `<div style="display:flex; gap:6px; width:100%;">
+                  ${revealed
+              ? `<div style="display:flex; gap:6px; width:100%;">
                            <button class="btn btn-accent" data-srs-ok="vocab" data-srs-id="${escapeHtml(v.word)}">✓ Hatırladım (+${nextDays}g)</button>
                            <button class="btn" data-srs-fail="vocab" data-srs-id="${escapeHtml(v.word)}">↻ Zorlandım</button>
                          </div>`
-                      : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
-                  }
+              : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
+            }
                 </div>
               </div>`;
-            })
-            .join("")}
+        })
+        .join("")}
           ${dueConcepts
-            .map((c) => {
-              const rk = `concept_${c.id}`;
-              const revealed = !!state.revealedSrsIds[rk];
-              const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (c.srsLevel || 0) + 1)];
-              return `
+        .map((c) => {
+          const rk = `concept_${c.id}`;
+          const revealed = !!state.revealedSrsIds[rk];
+          const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (c.srsLevel || 0) + 1)];
+          return `
               <div class="card" style="border-left:4px solid var(--accent);">
                 <div>
                   <div class="card-meta-top" style="margin-bottom:6px;">
@@ -1417,25 +1424,23 @@
                     <span class="tag">${escapeHtml(c.category || "Genel")}</span>
                   </div>
                   <div style="font-size:1.1rem; font-weight:700; font-family:var(--serif);">${escapeHtml(c.title)}</div>
-                  ${
-                    revealed
-                      ? `<div class="card-summary" style="margin-top:8px;">${escapeHtml(c.summary)}</div>`
-                      : `<div class="card-summary" style="margin-top:6px;">Tanımı aklından özetle, sonra kontrol et.</div>`
-                  }
+                  ${revealed
+              ? `<div class="card-summary" style="margin-top:8px;">${escapeHtml(c.summary)}</div>`
+              : `<div class="card-summary" style="margin-top:6px;">Tanımı aklından özetle, sonra kontrol et.</div>`
+            }
                 </div>
                 <div class="card-footer">
-                  ${
-                    revealed
-                      ? `<div style="display:flex; gap:6px; width:100%;">
+                  ${revealed
+              ? `<div style="display:flex; gap:6px; width:100%;">
                            <button class="btn btn-accent" data-srs-ok="concept" data-srs-id="${escapeHtml(c.id)}">✓ Hatırladım (+${nextDays}g)</button>
                            <button class="btn" data-srs-fail="concept" data-srs-id="${escapeHtml(c.id)}">↻ Zorlandım</button>
                          </div>`
-                      : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Tanımı Göster</button>`
-                  }
+              : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Tanımı Göster</button>`
+            }
                 </div>
               </div>`;
-            })
-            .join("")}
+        })
+        .join("")}
         </div>
       </div>
     `;
@@ -1479,12 +1484,11 @@
           </div>
         </div>
 
-        ${
-          concepts.length
-            ? `<div class="cards-grid" style="margin-bottom:28px;">
+        ${concepts.length
+        ? `<div class="cards-grid" style="margin-bottom:28px;">
                 ${concepts
-                  .map(
-                    (c) => `
+          .map(
+            (c) => `
                   <div class="card">
                     <div>
                       <div class="card-meta-top" style="margin-bottom:6px;">
@@ -1501,11 +1505,11 @@
                       <span>Tekrar Seviyesi: ${(c.srsLevel || 0) + 1} / ${SRS_INTERVALS.length}</span>
                     </div>
                   </div>`
-                  )
-                  .join("")}
+          )
+          .join("")}
                </div>`
-            : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber kartlarındaki <strong>📌 Kavrama Ekle</strong> butonuyla veya yukarıdan ekleyebilirsiniz.</div>`
-        }
+        : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber kartlarındaki <strong>📌 Kavrama Ekle</strong> butonuyla veya yukarıdan ekleyebilirsiniz.</div>`
+      }
 
         <div class="section-head">
           <h2 class="section-title">🇬🇧 İngilizce Kelime Defterim (${state.user.vocabNotebook.length})</h2>
@@ -1516,12 +1520,11 @@
           </div>
         </div>
 
-        ${
-          list.length
-            ? `<div class="cards-grid">
+        ${list.length
+        ? `<div class="cards-grid">
                 ${list
-                  .map(
-                    (v) => `
+          .map(
+            (v) => `
                   <div class="card">
                     <div>
                       <div class="card-meta-top" style="margin-bottom:6px;">
@@ -1541,11 +1544,11 @@
                       ${v.articleUrl ? `<a class="btn" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer">Habere Git ↗</a>` : ""}
                     </div>
                   </div>`
-                  )
-                  .join("")}
+          )
+          .join("")}
                </div>`
-            : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
-        }
+        : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
+      }
       </section>
     `;
   }
@@ -1564,19 +1567,18 @@
             <div class="dossier-label">Yöntem 1 — Evde Aynı Wi-Fi / Kişisel Erişim Noktası (Anında)</div>
             <h3 class="card-title" style="margin-bottom:8px;">iPhone 13 Safari'den Doğrudan Bağlan</h3>
             <p class="card-summary">Bilgisayarınız açıkken iPhone 13 ve bilgisayar aynı Wi-Fi'da (veya iPhone Kişisel Erişim Noktası'nda) olduğunda aşağıdaki adresi iPhone Safari'ye yazın:</p>
-            ${
-              urls.length
-                ? urls
-                    .map(
-                      (u, idx) => `
+            ${urls.length
+        ? urls
+          .map(
+            (u, idx) => `
                   <div class="dossier-box" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                     <strong style="font-size:0.95rem; word-break:break-all;">${escapeHtml(u)}</strong>
                     <button class="btn btn-accent" data-copy-url="${escapeHtml(u)}" id="copyLanBtn_${idx}">📋 Kopyala</button>
                   </div>`
-                    )
-                    .join("")
-                : `<div class="dossier-box" style="margin-top:10px;">Şu an tarayıcıda açtığınız adres üzerinden erişebilirsiniz.</div>`
-            }
+          )
+          .join("")
+        : `<div class="dossier-box" style="margin-top:10px;">Şu an tarayıcıda açtığınız adres üzerinden erişebilirsiniz.</div>`
+      }
             <ol style="margin:12px 0 0; padding-left:18px; font-size:0.86rem; color:var(--muted);">
               <li>İlk bağlantıda Windows Güvenlik Duvarı sorarsa <strong>Özel ağlar için İzin Ver</strong> deyin.</li>
               <li>iPhone 13'te <strong>Safari</strong> ile yukarıdaki adresi açın.</li>
@@ -1776,10 +1778,10 @@
         </div>
         <div class="cards-grid">
           ${questions
-            .map((q, idx) => {
-              const picked = answers[q.id];
-              const isAnswered = picked !== undefined;
-              return `
+        .map((q, idx) => {
+          const picked = answers[q.id];
+          const isAnswered = picked !== undefined;
+          return `
               <div class="card">
                 <div>
                   <div class="card-meta-top" style="margin-bottom:8px;">
@@ -1789,28 +1791,27 @@
                   <h3 class="card-title" style="margin-bottom:10px;">${escapeHtml(q.q)}</h3>
                   <div>
                     ${(q.options || [])
-                      .map((opt, oIdx) => {
-                        let cls = "quiz-option";
-                        if (isAnswered) {
-                          if (oIdx === q.answer) cls += " correct";
-                          else if (oIdx === picked) cls += " wrong";
-                        }
-                        return `<button class="${cls}" data-mq-qid="${escapeHtml(q.id)}" data-mq-opt="${oIdx}" ${isAnswered ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
-                      })
-                      .join("")}
+              .map((opt, oIdx) => {
+                let cls = "quiz-option";
+                if (isAnswered) {
+                  if (oIdx === q.answer) cls += " correct";
+                  else if (oIdx === picked) cls += " wrong";
+                }
+                return `<button class="${cls}" data-mq-qid="${escapeHtml(q.id)}" data-mq-opt="${oIdx}" ${isAnswered ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
+              })
+              .join("")}
                   </div>
-                  ${
-                    isAnswered
-                      ? `<div class="context-box" style="margin-top:8px;">
+                  ${isAnswered
+              ? `<div class="context-box" style="margin-top:8px;">
                            <strong>${picked === q.answer ? "✓ Doğru!" : `✕ Doğru Cevap: ${String.fromCharCode(65 + q.answer)}) ${escapeHtml(q.options[q.answer])}`}</strong><br>
                            ${escapeHtml(q.exp)}
                          </div>`
-                      : ""
-                  }
+              : ""
+            }
                 </div>
               </div>`;
-            })
-            .join("")}
+        })
+        .join("")}
         </div>
       </section>
     `;
@@ -1840,6 +1841,165 @@
     });
   }
 
+  function buildFallbackWeeklyFromSnapshot(b) {
+    const picked = [];
+    const seen = new Set();
+    const order = ["dunya_siyaset", "finans", "tr_siyaset", "bilim"];
+    for (const ck of order) {
+      const cl = (b.clusters && b.clusters[ck]) || [];
+      if (cl.length && cl[0].angles && cl[0].angles.length >= 2) {
+        const a1 = cl[0].angles[0];
+        const a2 = cl[0].angles[1];
+        if (!seen.has(a1.url)) {
+          seen.add(a1.url);
+          picked.push({
+            dateKey: b.dateKey || todayKey(),
+            catKey: ck,
+            category: a1.category,
+            title: a1.title,
+            summary: a1.summary,
+            source: `${a1.source} + ${a2.source}`,
+            url: a1.url,
+            secondUrl: a2.url,
+            pubDisplay: a1.pubDisplay,
+            isMultiSource: true
+          });
+        }
+      }
+    }
+    for (const ck of order) {
+      if (picked.length >= 5) break;
+      const blocks = (b.sections && b.sections[ck]) || [];
+      for (const blk of blocks) {
+        if (!blk.ok || !blk.items) continue;
+        for (const it of blk.items) {
+          if (picked.length >= 5) break;
+          if (it.url && !seen.has(it.url)) {
+            seen.add(it.url);
+            picked.push({
+              dateKey: b.dateKey || todayKey(),
+              catKey: ck,
+              category: it.category,
+              title: it.title,
+              summary: it.summary,
+              source: it.source,
+              url: it.url,
+              secondUrl: "",
+              pubDisplay: it.pubDisplay,
+              isMultiSource: false
+            });
+            break;
+          }
+        }
+      }
+    }
+    return {
+      dayCount: 1,
+      rangeLabel: b.dateKey || todayKey(),
+      generatedAt: b.updatedAt || "",
+      items: picked.slice(0, 5)
+    };
+  }
+
+  function renderWeeklyBigPictureSection() {
+    const b = state.briefing;
+    const isSunday = new Date().getDay() === 0 || window.location.search.includes("weekly=1");
+    const rawWeekly = b.weeklyBigPicture && b.weeklyBigPicture.items && b.weeklyBigPicture.items.length
+      ? b.weeklyBigPicture
+      : buildFallbackWeeklyFromSnapshot(b);
+    const items = (rawWeekly.items || []).slice(0, 5);
+    if (!items.length) return "";
+
+    if (!isSunday && !state.showWeeklyPreview) {
+      return `
+        <div class="weekly-banner">
+          <div>
+            <strong>🔭 Haftalık Büyük Resim Özeti</strong>
+            <span style="color:var(--muted); font-size:0.84rem; margin-left:6px;">
+              Her Pazar otomatik açılır • ${escapeHtml(String(rawWeekly.dayCount || 1))}/7 günlük gerçek arşivden en kritik 5 gelişme biriktiriliyor.
+            </span>
+          </div>
+          <button class="btn btn-accent" data-toggle-weekly="1">Pazar Özetini Önizle ↓</button>
+        </div>
+      `;
+    }
+
+    const worldItem = items.find((i) => i.catKey === "dunya_siyaset");
+    const finItem = items.find((i) => i.catKey === "finans");
+    const trItem = items.find((i) => i.catKey === "tr_siyaset");
+    const dossiers = STATIC.historyDossiers || [];
+    const spotDossier = dossiers.length ? dossiers[getDailyDossierIndex(dossiers.length)] : null;
+    const m = b.markets || {};
+    const usdTry = (m.currencies || []).find((c) => c.code === "USD/TRY");
+    const bist = m.bist;
+
+    const synthParts = [];
+    if (worldItem) synthParts.push(`Dünya Siyaseti odağında "${worldItem.title}"`);
+    if (trItem) synthParts.push(`Türkiye gündeminde "${trItem.title}"`);
+    if (finItem) synthParts.push(`Finans cephesinde "${finItem.title}"`);
+    const marketNote = usdTry
+      ? `Piyasa göstergeleri USD/TRY ${usdTry.price.toFixed(2)} ₺${bist ? ` ve BIST 100 ${bist.price.toLocaleString("tr-TR")}` : ""} seviyesinde.`
+      : "";
+    const histNote = spotDossier
+      ? `Tarih penceresinde "${spotDossier.title}" dosyası, güç dengeleri ile ekonomik sonuçlar arasındaki uzun vadeli paralelliği hatırlatıyor.`
+      : "";
+
+    return `
+      <section class="weekly-panel">
+        <div class="card-meta-top" style="margin-bottom:10px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="tag tag-accent">${isSunday ? "📅 Pazar Özel: Haftalık Büyük Resim" : "🔭 Haftalık Özet Önizlemesi"}</span>
+            <span class="tag tag-warn">${escapeHtml(rawWeekly.rangeLabel || "")} (${escapeHtml(String(rawWeekly.dayCount || 1))} gün)</span>
+            <span class="tag">Kritik ${items.length} Gelişme</span>
+          </div>
+          ${!isSunday ? `<button class="btn" data-toggle-weekly="1">Önizlemeyi Gizle ↑</button>` : ""}
+        </div>
+
+        <h2 style="margin:0 0 6px; font-family:var(--serif); font-size:1.3rem;">Haftalık Büyük Resim Özeti: Haftanın En Kritik 5 Gelişmesi</h2>
+        <p style="margin:0 0 12px; font-size:0.86rem; color:var(--muted);">
+          Son 7 günün gerçek arşivinden çoklu kaynak teyitli ve yüksek öncelikli gelişmeler tek ekranda sentezlendi.
+        </p>
+
+        <div class="weekly-synthesis">
+          <div class="dossier-label" style="margin-bottom:4px;">🌐 Konular Arası Sentez (Dünya Siyaseti ↔ Finans ↔ Tarih)</div>
+          <div style="font-size:0.86rem; line-height:1.55;">
+            ${escapeHtml(synthParts.join("; "))}${synthParts.length ? " öne çıktı. " : ""}${escapeHtml(marketNote)} ${escapeHtml(histNote)}
+          </div>
+        </div>
+
+        <div class="weekly-grid">
+          ${items
+            .map((it, idx) => {
+              const ctx = getArticleContext(it);
+              return `
+                <article class="weekly-item">
+                  <div class="card-meta-top" style="margin-bottom:6px;">
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                      <span class="weekly-rank">0${idx + 1}</span>
+                      <span class="tag">${escapeHtml(it.category || it.catKey || "")}</span>
+                      ${it.isMultiSource ? `<span class="tag tag-accent">✓ Çoklu Kaynak Teyitli</span>` : ""}
+                    </div>
+                    <span class="tag tag-warn">${escapeHtml(it.dateKey || "")}</span>
+                  </div>
+                  <h3 class="card-title" style="font-size:1rem; margin-bottom:5px;">${escapeHtml(it.title)}</h3>
+                  <p class="card-summary" style="margin-bottom:8px;">${escapeHtml(it.summary || "")}</p>
+                  ${ctx && ctx.crossConnection ? `<div class="context-row context-cross" style="margin-bottom:8px;">${escapeHtml(ctx.crossConnection)}</div>` : ""}
+                  <div class="card-footer">
+                    <span><strong>Kaynak:</strong> ${escapeHtml(it.source || "")}</span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Kaynağa Git ↗</a>
+                      ${it.secondUrl ? `<a class="btn" href="${escapeHtml(it.secondUrl)}" target="_blank" rel="noopener noreferrer">2. Kaynak ↗</a>` : ""}
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      </section>
+    `;
+  }
+
   function render() {
     state.renderedItemsMap = {};
     state.renderedContextsMap = {};
@@ -1866,6 +2026,7 @@
       html = renderDailyQuizSection(false);
     } else {
       if (isAll) {
+        html += renderWeeklyBigPictureSection();
         html += renderDueReviewsBlock(true);
       }
       if (isAll || state.activeCat === "bilim") {
@@ -1919,6 +2080,13 @@
     container.querySelectorAll("[data-goto-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeCat = btn.dataset.gotoCat;
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-toggle-weekly]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.showWeeklyPreview = !state.showWeeklyPreview;
         render();
       });
     });
@@ -2184,7 +2352,7 @@
 
     // Register PWA Service Worker
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("sw.js").catch(() => { });
     }
 
     loadUserProgress().then(() => loadBriefing(false));

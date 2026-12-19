@@ -1,4 +1,4 @@
-﻿# Gunluk Brifing Dashboard - Yerel & LAN HTTP Sunucusu (TcpListener - Admin gerektirmez)
+# Gunluk Brifing Dashboard - Yerel & LAN HTTP Sunucusu (TcpListener - Admin gerektirmez)
 param(
     [int]$Port = 8765,
     [switch]$NoBrowser
@@ -62,7 +62,7 @@ function Get-OrRefreshBriefing([bool]$ForceRefresh) {
         try {
             $raw = [System.IO.File]::ReadAllText($CachePath, $Utf8NoBom)
             $obj = $raw | ConvertFrom-Json
-            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources) {
+            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources -and $null -ne $obj.weeklyBigPicture) {
                 $obj | Add-Member -NotePropertyName "servedFromCache" -NotePropertyValue $true -Force
                 return ($obj | ConvertTo-Json -Depth 10 -Compress)
             }

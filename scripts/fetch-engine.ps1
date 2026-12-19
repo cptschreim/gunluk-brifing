@@ -8,18 +8,20 @@ $Script:Config = ([System.IO.File]::ReadAllText($Script:ConfigPath, [System.Text
 $Script:Strings = $Script:Config.uiStrings
 
 $Script:StopWords = @(
-    "bir","ve","ile","icin","gibi","daha","sonra","once","olan","olarak","kadar","gore","ama","fakat","ancak","hem","yada","veya","bu","su","o","da","de","ki","mi","mu","ne","nasil","neden","kim","nerede","var","yok","cok","az","en","her","tum","bazi","oldu","oldugu","etti","yapti","dedi","acikladi","haber","haberler","turkiye","dunya","gun","yeni","son",
-    "the","and","for","with","from","that","this","after","amid","over","into","about","says","said","new","news","will","are","was","were","has","have","had","not","but","its","his","her","their","they","who","what","when","where","why","how","more","than","also","could","would","may","can","out","off","all","one","two"
+    "bir", "ve", "ile", "icin", "gibi", "daha", "sonra", "once", "olan", "olarak", "kadar", "gore", "ama", "fakat", "ancak", "hem", "yada", "veya", "bu", "su", "o", "da", "de", "ki", "mi", "mu", "ne", "nasil", "neden", "kim", "nerede", "var", "yok", "cok", "az", "en", "her", "tum", "bazi", "oldu", "oldugu", "etti", "yapti", "dedi", "acikladi", "haber", "haberler", "turkiye", "dunya", "gun", "yeni", "son",
+    "the", "and", "for", "with", "from", "that", "this", "after", "amid", "over", "into", "about", "says", "said", "new", "news", "will", "are", "was", "were", "has", "have", "had", "not", "but", "its", "his", "her", "their", "they", "who", "what", "when", "where", "why", "how", "more", "than", "also", "could", "would", "may", "can", "out", "off", "all", "one", "two"
 )
 
-$Script:Acronyms = @("TBMM","NATO","ABD","AB","BM","TCMB","IMF","BIST","CHP","MHP","AK","DEM","IYI","BBC","DW","AA","TRT","UEFA","FIFA","VAR","G20","BRICS","AI","US","UK","EU","UN","ECB","FED","SEC","GDP","CPI","TUBITAK","NASA")
+$Script:Acronyms = @("TBMM", "NATO", "ABD", "AB", "BM", "TCMB", "IMF", "BIST", "CHP", "MHP", "AK", "DEM", "IYI", "BBC", "DW", "AA", "TRT", "UEFA", "FIFA", "VAR", "G20", "BRICS", "AI", "US", "UK", "EU", "UN", "ECB", "FED", "SEC", "GDP", "CPI", "TUBITAK", "NASA")
 
 function Fetch-UrlText([string]$Url, [int]$TimeoutMs = 8000, [string]$CustomUserAgent = "") {
     $ua = if ($CustomUserAgent) {
         $CustomUserAgent
-    } elseif ($Url -like "*wikipedia.org*" -or $Url -like "*wikimedia.org*") {
+    }
+    elseif ($Url -like "*wikipedia.org*" -or $Url -like "*wikimedia.org*") {
         "GunlukBrifingDashboard/1.0 (https://localhost; personal-reader)"
-    } else {
+    }
+    else {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
     }
 
@@ -44,17 +46,20 @@ function Fetch-UrlText([string]$Url, [int]$TimeoutMs = 8000, [string]$CustomUser
             $cs = if ($resp.CharacterSet) { $resp.CharacterSet.Trim().Trim('"').ToLowerInvariant() } else { "" }
             if ($cs -eq "iso-8859-9" -or $cs -eq "windows-1254" -or $cs -eq "latin5") {
                 $enc = [System.Text.Encoding]::GetEncoding(1254)
-            } else {
+            }
+            else {
                 $headAscii = [System.Text.Encoding]::ASCII.GetString($bytes, 0, [Math]::Min(250, $bytes.Length)).ToLowerInvariant()
                 if ($headAscii -match 'encoding=["''](iso-8859-9|windows-1254)["'']') {
                     $enc = [System.Text.Encoding]::GetEncoding(1254)
                 }
             }
             return $enc.GetString($bytes)
-        } finally {
+        }
+        finally {
             $resp.Close()
         }
-    } catch {
+    }
+    catch {
         $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
         if ($curl) {
             $tmpOut = [System.IO.Path]::GetTempFileName()
@@ -70,7 +75,8 @@ function Fetch-UrlText([string]$Url, [int]$TimeoutMs = 8000, [string]$CustomUser
                 if ($proc.ExitCode -eq 0 -and (Test-Path $tmpOut)) {
                     return [System.IO.File]::ReadAllText($tmpOut, [System.Text.Encoding]::UTF8)
                 }
-            } finally {
+            }
+            finally {
                 Remove-Item $tmpOut -Force -ErrorAction SilentlyContinue
             }
         }
@@ -112,7 +118,8 @@ function Clean-ClickbaitTitle([string]$Title) {
         $m = [System.Text.RegularExpressions.Regex]::Match($folded, '^(son\s+dakika|flas\s+gelisme|flas|sok\s+iddia|sok\s+gelisme|sok|acil|dikkat|bomba|kritik\s+uyari|olay\s+olacak|inanilmaz|gorulmemis|breaking\s+news|breaking|shocking|urgent|exclusive|live\s+updates?|watch)\s*[:!\-\|]*\s*')
         if ($m.Success -and $m.Length -gt 0 -and $m.Length -lt $t.Length) {
             $t = $t.Substring($m.Length).Trim()
-        } else {
+        }
+        else {
             break
         }
     }
@@ -130,10 +137,12 @@ function Clean-ClickbaitTitle([string]$Title) {
             $cleanCore = (Fold-Turkish ($w -replace '[^\p{L}0-9]', '')).ToUpperInvariant()
             if ($Script:Acronyms -contains $cleanCore) {
                 $w
-            } elseif ($wIdx -eq 0) {
+            }
+            elseif ($wIdx -eq 0) {
                 $lower = $trCulture.TextInfo.ToLower($w)
-                if ($lower.Length -gt 1) { $trCulture.TextInfo.ToUpper($lower.Substring(0,1)) + $lower.Substring(1) } else { $lower }
-            } else {
+                if ($lower.Length -gt 1) { $trCulture.TextInfo.ToUpper($lower.Substring(0, 1)) + $lower.Substring(1) } else { $lower }
+            }
+            else {
                 $trCulture.TextInfo.ToLower($w)
             }
         }
@@ -150,32 +159,32 @@ function Get-EpistemicClassification([string]$Title, [string]$Summary) {
 
     if ([System.Text.RegularExpressions.Regex]::IsMatch($folded, $claimPattern)) {
         return @{
-            type = "iddia"
+            type  = "iddia"
             label = $Script:Strings.claimLabel
-            note = $Script:Strings.claimNote
+            note  = $Script:Strings.claimNote
         }
     }
     if ([System.Text.RegularExpressions.Regex]::IsMatch($folded, $opinionPattern)) {
         return @{
-            type = "yorum"
+            type  = "yorum"
             label = $Script:Strings.opinionLabel
-            note = $Script:Strings.opinionNote
+            note  = $Script:Strings.opinionNote
         }
     }
     return @{
-        type = "olgu"
+        type  = "olgu"
         label = $Script:Strings.factLabel
-        note = $Script:Strings.factNote
+        note  = $Script:Strings.factNote
     }
 }
 
 function Get-SimilarityTokens([string]$Text) {
     if ([string]::IsNullOrWhiteSpace($Text)) { return @() }
     $s = Fold-Turkish $Text
-    $s = $s -replace '\bchina\b','cin' -replace '\bchinese\b','cin' -replace '\beurope\b','avrupa' -replace '\beuropean\b','avrupa'
-    $s = $s -replace '\brussia\b','rusya' -replace '\bukraine\b','ukrayna' -replace '\bisrael\b','israil'
-    $s = $s -replace '\bturkey\b','turkiye' -replace '\bturkish\b','turkiye' -replace '\binflation\b','enflasyon' -replace '\bgold\b','altin'
-    $s = $s -replace '\bzelenskiy\b','zelensky' -replace '\bukrainian\b','ukrayna' -replace '\brussian\b','rusya'
+    $s = $s -replace '\bchina\b', 'cin' -replace '\bchinese\b', 'cin' -replace '\beurope\b', 'avrupa' -replace '\beuropean\b', 'avrupa'
+    $s = $s -replace '\brussia\b', 'rusya' -replace '\bukraine\b', 'ukrayna' -replace '\bisrael\b', 'israil'
+    $s = $s -replace '\bturkey\b', 'turkiye' -replace '\bturkish\b', 'turkiye' -replace '\binflation\b', 'enflasyon' -replace '\bgold\b', 'altin'
+    $s = $s -replace '\bzelenskiy\b', 'zelensky' -replace '\bukrainian\b', 'ukrayna' -replace '\brussian\b', 'rusya'
 
     $matches = [System.Text.RegularExpressions.Regex]::Matches($s, '[a-z0-9]{3,}')
     $set = New-Object System.Collections.Generic.HashSet[string]
@@ -185,7 +194,7 @@ function Get-SimilarityTokens([string]$Text) {
         if ($tok.Length -ge 6) { $tok = $tok.Substring(0, 6) }
         [void]$set.Add($tok)
     }
-    return ,@($set)
+    return , @($set)
 }
 
 function Test-ItemsSimilar($ItemA, $ItemB) {
@@ -264,7 +273,8 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
                 $pubIso = $dto.UtcDateTime.ToString("o")
                 $pubDisplay = $dto.ToString("dd.MM.yyyy HH:mm")
             }
-        } catch {}
+        }
+        catch {}
 
         if ($MaxAgeHours -gt 0) {
             if (-not $pubLocal -or $pubLocal -lt $cutoff) { continue }
@@ -285,15 +295,15 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
         $tokens = Get-SimilarityTokens $title
 
         $candidate = @{
-            category = $CategoryLabel
-            title = $title
-            summary = $desc
-            source = $itemSource
-            pubIso = $pubIso
+            category   = $CategoryLabel
+            title      = $title
+            summary    = $desc
+            source     = $itemSource
+            pubIso     = $pubIso
             pubDisplay = $pubDisplay
-            url = $link
-            epistemic = $ep
-            tokens = $tokens
+            url        = $link
+            epistemic  = $ep
+            tokens     = $tokens
         }
 
         $isDup = $false
@@ -310,7 +320,7 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
     }
 
     $sorted = @($list | Sort-Object -Property pubIso -Descending)
-    return ,$sorted
+    return , $sorted
 }
 
 function Fetch-SourceBlock($SourceDef, [string]$CategoryLabel, [int]$MaxAgeHours = 0, [int]$Limit = 12) {
@@ -320,41 +330,42 @@ function Fetch-SourceBlock($SourceDef, [string]$CategoryLabel, [int]$MaxAgeHours
         if ($items.Count -eq 0) {
             $msg = if ($MaxAgeHours -gt 0) { $Script:Strings.noData24h } else { $Script:Strings.noData }
             return @{
-                id = $SourceDef.id
-                name = $SourceDef.name
-                siteUrl = $SourceDef.siteUrl
-                ok = $false
-                message = $msg
+                id        = $SourceDef.id
+                name      = $SourceDef.name
+                siteUrl   = $SourceDef.siteUrl
+                ok        = $false
+                message   = $msg
                 fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
-                items = @()
+                items     = @()
             }
         }
         return @{
-            id = $SourceDef.id
-            name = $SourceDef.name
-            siteUrl = $SourceDef.siteUrl
-            ok = $true
-            message = ""
+            id        = $SourceDef.id
+            name      = $SourceDef.name
+            siteUrl   = $SourceDef.siteUrl
+            ok        = $true
+            message   = ""
             fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
-            items = @($items)
+            items     = @($items)
         }
-    } catch {
+    }
+    catch {
         return @{
-            id = $SourceDef.id
-            name = $SourceDef.name
-            siteUrl = $SourceDef.siteUrl
-            ok = $false
-            message = $Script:Strings.noData
+            id          = $SourceDef.id
+            name        = $SourceDef.name
+            siteUrl     = $SourceDef.siteUrl
+            ok          = $false
+            message     = $Script:Strings.noData
             errorDetail = $_.Exception.Message
-            fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
-            items = @()
+            fetchedAt   = (Get-Date).ToString("dd.MM.yyyy HH:mm")
+            items       = @()
         }
     }
 }
 
 function Build-CrossSourceClusters($SourceBlocks) {
     $clusters = New-Object System.Collections.ArrayList
-    if ($SourceBlocks.Count -lt 2) { return ,@() }
+    if ($SourceBlocks.Count -lt 2) { return , @() }
 
     # Track removed indices per block so nothing is duplicated
     $removed = @{}
@@ -374,10 +385,10 @@ function Build-CrossSourceClusters($SourceBlocks) {
                         $removed[$b1][$i] = $true
                         $removed[$b2][$j] = $true
                         [void]$clusters.Add(@{
-                            category = $items1[$i].category
-                            pubDisplay = $items1[$i].pubDisplay
-                            angles = @($items1[$i], $items2[$j])
-                        })
+                                category   = $items1[$i].category
+                                pubDisplay = $items1[$i].pubDisplay
+                                angles     = @($items1[$i], $items2[$j])
+                            })
                         break
                     }
                 }
@@ -396,7 +407,7 @@ function Build-CrossSourceClusters($SourceBlocks) {
         }
     }
 
-    return ,@($clusters)
+    return , @($clusters)
 }
 
 function Fetch-MarketSummary {
@@ -418,7 +429,8 @@ function Fetch-MarketSummary {
             [void]$currencies.Add(@{ code = "EUR/TRY"; price = [Math]::Round($eurTry, 4); source = "ECB / Frankfurter"; url = "https://www.frankfurter.app" })
             [void]$currencies.Add(@{ code = "GBP/TRY"; price = [Math]::Round($gbpTry, 4); source = "ECB / Frankfurter"; url = "https://www.frankfurter.app" })
         }
-    } catch {}
+    }
+    catch {}
 
     $fetchYahoo = {
         param([string]$Sym)
@@ -434,48 +446,51 @@ function Fetch-MarketSummary {
             $ons = [double]$gm.regularMarketPrice
             $gram = ($ons * $usdTryRef) / 31.1034768
             $gold = @{
-                onsUsd = [Math]::Round($ons, 2)
+                onsUsd  = [Math]::Round($ons, 2)
                 gramTry = [Math]::Round($gram, 2)
-                change = [Math]::Round([double]$gm.regularMarketChangePercent, 2)
-                source = "COMEX (GC=F)"
-                url = "https://finance.yahoo.com/quote/GC=F"
+                change  = [Math]::Round([double]$gm.regularMarketChangePercent, 2)
+                source  = "COMEX (GC=F)"
+                url     = "https://finance.yahoo.com/quote/GC=F"
             }
         }
-    } catch {}
+    }
+    catch {}
 
     try {
         $bm = & $fetchYahoo "XU100.IS"
         if ($bm -and $bm.regularMarketPrice) {
             $bist = @{
-                price = [Math]::Round([double]$bm.regularMarketPrice, 2)
+                price  = [Math]::Round([double]$bm.regularMarketPrice, 2)
                 change = [Math]::Round([double]$bm.regularMarketChangePercent, 2)
                 source = "Yahoo Finance (XU100.IS)"
-                url = "https://finance.yahoo.com/quote/XU100.IS"
+                url    = "https://finance.yahoo.com/quote/XU100.IS"
             }
         }
-    } catch {}
+    }
+    catch {}
 
     try {
         $cm = & $fetchYahoo "BTC-USD"
         if ($cm -and $cm.regularMarketPrice) {
             $btc = @{
-                usd = [Math]::Round([double]$cm.regularMarketPrice, 2)
+                usd    = [Math]::Round([double]$cm.regularMarketPrice, 2)
                 change = [Math]::Round([double]$cm.regularMarketChangePercent, 2)
                 source = "Yahoo Finance (BTC-USD)"
-                url = "https://finance.yahoo.com/quote/BTC-USD"
+                url    = "https://finance.yahoo.com/quote/BTC-USD"
             }
         }
-    } catch {}
+    }
+    catch {}
 
     $hasAny = ($currencies.Count -gt 0) -or ($null -ne $gold) -or ($null -ne $bist) -or ($null -ne $btc)
     return @{
-        ok = $hasAny
-        message = if ($hasAny) { "" } else { $Script:Strings.noData }
+        ok         = $hasAny
+        message    = if ($hasAny) { "" } else { $Script:Strings.noData }
         currencies = @($currencies)
-        gold = $gold
-        bist = $bist
-        btc = $btc
-        fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
+        gold       = $gold
+        bist       = $bist
+        btc        = $btc
+        fetchedAt  = (Get-Date).ToString("dd.MM.yyyy HH:mm")
     }
 }
 
@@ -505,14 +520,14 @@ function Fetch-WikipediaOnThisDayAndQuiz {
             if ($summary.Length -gt 220) { $summary = $summary.Substring(0, 217) + "..." }
 
             [void]$events.Add(@{
-                category = $Script:Strings.historyCategory
-                title = "$($el.year) - $($el.text)"
-                summary = $summary
-                source = "Wikipedia (On This Day)"
-                pubDisplay = "$dd.$mm.$($el.year)"
-                url = $pageUrl
-                year = $el.year
-            })
+                    category   = $Script:Strings.historyCategory
+                    title      = "$($el.year) - $($el.text)"
+                    summary    = $summary
+                    source     = "Wikipedia (On This Day)"
+                    pubDisplay = "$dd.$mm.$($el.year)"
+                    url        = $pageUrl
+                    year       = $el.year
+                })
 
             # Build verified live quiz question from this Wikipedia event if year does not appear in text
             $yr = 0
@@ -531,36 +546,243 @@ function Fetch-WikipediaOnThisDayAndQuiz {
                     $sortedOpts = @($opts | Sort-Object)
                     $ansIdx = [Array]::IndexOf($sortedOpts, "$yr")
                     [void]$wikiQuiz.Add(@{
-                        id = "wq_$mm`_$dd`_$($wikiQuiz.Count)"
-                        category = "$($Script:Strings.onThisDayQuizCat) ($dd.$mm)"
-                        q = "$($el.text)"
-                        isYearQuestion = $true
-                        dayLabel = "$dd.$mm"
-                        options = $sortedOpts
-                        answer = $ansIdx
-                        exp = $summary
-                        source = "Wikipedia TR: $pageTitle"
-                        sourceUrl = $pageUrl
-                    })
+                            id             = "wq_$mm`_$dd`_$($wikiQuiz.Count)"
+                            category       = "$($Script:Strings.onThisDayQuizCat) ($dd.$mm)"
+                            q              = "$($el.text)"
+                            isYearQuestion = $true
+                            dayLabel       = "$dd.$mm"
+                            options        = $sortedOpts
+                            answer         = $ansIdx
+                            exp            = $summary
+                            source         = "Wikipedia TR: $pageTitle"
+                            sourceUrl      = $pageUrl
+                        })
                 }
             }
         }
 
         return @{
-            ok = ($events.Count -gt 0)
-            message = if ($events.Count -gt 0) { "" } else { $Script:Strings.noData }
-            items = @($events)
-            wikiQuiz = @($wikiQuiz)
+            ok        = ($events.Count -gt 0)
+            message   = if ($events.Count -gt 0) { "" } else { $Script:Strings.noData }
+            items     = @($events)
+            wikiQuiz  = @($wikiQuiz)
             fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
         }
-    } catch {
+    }
+    catch {
         return @{
-            ok = $false
-            message = $Script:Strings.noData
-            items = @()
-            wikiQuiz = @()
+            ok        = $false
+            message   = $Script:Strings.noData
+            items     = @()
+            wikiQuiz  = @()
             fetchedAt = (Get-Date).ToString("dd.MM.yyyy HH:mm")
         }
+    }
+}
+
+function Update-WeeklyArchive($Snapshot) {
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $dataDir = Join-Path $Script:EngineRoot "data"
+    $publicDataDir = Join-Path (Join-Path $Script:EngineRoot "public") "data"
+    if (-not (Test-Path $dataDir)) { New-Item -ItemType Directory -Force -Path $dataDir | Out-Null }
+    if (-not (Test-Path $publicDataDir)) { New-Item -ItemType Directory -Force -Path $publicDataDir | Out-Null }
+
+    $archivePath = Join-Path $dataDir "weekly-archive.json"
+    $publicArchivePath = Join-Path $publicDataDir "weekly-archive.json"
+
+    $daysList = New-Object System.Collections.ArrayList
+    if (Test-Path $archivePath) {
+        try {
+            $rawArchive = [System.IO.File]::ReadAllText($archivePath, $utf8NoBom) | ConvertFrom-Json
+            if ($rawArchive -and $rawArchive.days) {
+                foreach ($d in $rawArchive.days) {
+                    if ($d.dateKey -and ($d.dateKey -ne $Snapshot.dateKey)) {
+                        [void]$daysList.Add($d)
+                    }
+                }
+            }
+        } catch {}
+    }
+
+    $todayCandidates = New-Object System.Collections.ArrayList
+    $priorityCats = @("dunya_siyaset", "finans", "tr_siyaset", "bilim", "futbol")
+    foreach ($catKey in $priorityCats) {
+        $catWeight = switch ($catKey) {
+            "dunya_siyaset" { 20 }
+            "finans" { 18 }
+            "tr_siyaset" { 16 }
+            "bilim" { 12 }
+            default { 6 }
+        }
+
+        if ($Snapshot.clusters.ContainsKey($catKey)) {
+            foreach ($c in ($Snapshot.clusters[$catKey] | Select-Object -First 3)) {
+                if ($c.angles -and $c.angles.Count -ge 2) {
+                    $a1 = $c.angles[0]
+                    $a2 = $c.angles[1]
+                    if (-not $a1.title -or $a1.title.Trim().Length -lt 18) { continue }
+                    [void]$todayCandidates.Add([PSCustomObject]@{
+                        dateKey = $Snapshot.dateKey
+                        catKey = $catKey
+                        category = $a1.category
+                        title = $a1.title
+                        summary = $a1.summary
+                        source = "$($a1.source) + $($a2.source)"
+                        url = $a1.url
+                        secondUrl = $a2.url
+                        pubDisplay = $a1.pubDisplay
+                        isMultiSource = $true
+                        epistemicType = "fact"
+                        score = (100 + $catWeight)
+                    })
+                }
+            }
+        }
+
+        if ($Snapshot.sections.ContainsKey($catKey)) {
+            $catItems = New-Object System.Collections.ArrayList
+            foreach ($blk in $Snapshot.sections[$catKey]) {
+                if ($blk.ok -and $blk.items) {
+                    foreach ($it in $blk.items) {
+                        if ($it.title -and $it.title.Trim().Length -ge 18) {
+                            [void]$catItems.Add($it)
+                            if ($catItems.Count -ge 8) { break }
+                        }
+                    }
+                }
+            }
+            foreach ($it in ($catItems | Select-Object -First 6)) {
+                $factBonus = if ($it.epistemicType -eq "fact") { 15 } else { 0 }
+                [void]$todayCandidates.Add([PSCustomObject]@{
+                    dateKey = $Snapshot.dateKey
+                    catKey = $catKey
+                    category = $it.category
+                    title = $it.title
+                    summary = $it.summary
+                    source = $it.source
+                    url = $it.url
+                    secondUrl = ""
+                    pubDisplay = $it.pubDisplay
+                    isMultiSource = $false
+                    epistemicType = $it.epistemicType
+                    score = (50 + $catWeight + $factBonus)
+                })
+            }
+        }
+    }
+
+    $topToday = @($todayCandidates | Sort-Object -Property score -Descending | Select-Object -First 22)
+    $todayEntry = @{
+        dateKey = $Snapshot.dateKey
+        updatedAt = $Snapshot.updatedAt
+        items = @($topToday)
+    }
+    [void]$daysList.Add($todayEntry)
+
+    $sortedDays = @($daysList | Sort-Object -Property dateKey)
+    if ($sortedDays.Count -gt 7) {
+        $sortedDays = @($sortedDays | Select-Object -Last 7)
+    }
+
+    $archiveObj = @{
+        updatedAt = $Snapshot.updatedAt
+        days = @($sortedDays)
+    }
+    $archiveJson = $archiveObj | ConvertTo-Json -Depth 8 -Compress
+    [System.IO.File]::WriteAllText($archivePath, $archiveJson, $utf8NoBom)
+    [System.IO.File]::WriteAllText($publicArchivePath, $archiveJson, $utf8NoBom)
+
+    return ,$sortedDays
+}
+
+function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
+    $allPool = New-Object System.Collections.ArrayList
+    $daysArr = @($ArchiveDays)
+    $latestDate = $Snapshot.dateKey
+    for ($dIdx = $daysArr.Count - 1; $dIdx -ge 0; $dIdx--) {
+        $dayObj = $daysArr[$dIdx]
+        if (-not $dayObj.items) { continue }
+        $recencyBonus = ($dIdx - ($daysArr.Count - 1)) * 2
+        foreach ($it in $dayObj.items) {
+            if (-not $it.title -or -not $it.url) { continue }
+            $baseScore = if ($null -ne $it.score) { [int]$it.score } else { 50 }
+            [void]$allPool.Add([PSCustomObject]@{
+                dateKey = if ($it.dateKey) { $it.dateKey } else { $dayObj.dateKey }
+                catKey = $it.catKey
+                category = $it.category
+                title = $it.title
+                summary = $it.summary
+                source = $it.source
+                url = $it.url
+                secondUrl = $it.secondUrl
+                pubDisplay = $it.pubDisplay
+                isMultiSource = [bool]$it.isMultiSource
+                epistemicType = $it.epistemicType
+                rankScore = ($baseScore + $recencyBonus)
+            })
+        }
+    }
+
+    $ranked = @($allPool | Sort-Object -Property rankScore -Descending)
+    $deduped = New-Object System.Collections.ArrayList
+    foreach ($cand in $ranked) {
+        $dup = $false
+        foreach ($kept in $deduped) {
+            if ($cand.url -eq $kept.url -or (Test-ItemsSimilar $cand $kept)) {
+                $dup = $true
+                break
+            }
+        }
+        if (-not $dup) {
+            [void]$deduped.Add($cand)
+        }
+    }
+
+    $selected = New-Object System.Collections.ArrayList
+    $usedUrls = @{}
+    foreach ($coreCat in @("dunya_siyaset", "finans", "tr_siyaset", "bilim")) {
+        foreach ($cand in $deduped) {
+            if ($cand.catKey -eq $coreCat -and -not $usedUrls.ContainsKey($cand.url)) {
+                [void]$selected.Add($cand)
+                $usedUrls[$cand.url] = $true
+                break
+            }
+        }
+        if ($selected.Count -ge 5) { break }
+    }
+
+    foreach ($cand in $deduped) {
+        if ($selected.Count -ge 5) { break }
+        if (-not $usedUrls.ContainsKey($cand.url)) {
+            [void]$selected.Add($cand)
+            $usedUrls[$cand.url] = $true
+        }
+    }
+
+    $finalItems = New-Object System.Collections.ArrayList
+    foreach ($s in ($selected | Select-Object -First 5)) {
+        [void]$finalItems.Add(@{
+            dateKey = $s.dateKey
+            catKey = $s.catKey
+            category = $s.category
+            title = $s.title
+            summary = $s.summary
+            source = $s.source
+            url = $s.url
+            secondUrl = $s.secondUrl
+            pubDisplay = $s.pubDisplay
+            isMultiSource = $s.isMultiSource
+        })
+    }
+
+    $firstDate = if ($daysArr.Count -gt 0 -and $daysArr[0].dateKey) { $daysArr[0].dateKey } else { $latestDate }
+    $lastDate = if ($daysArr.Count -gt 0 -and $daysArr[$daysArr.Count - 1].dateKey) { $daysArr[$daysArr.Count - 1].dateKey } else { $latestDate }
+
+    return @{
+        dayCount = $daysArr.Count
+        rangeLabel = if ($firstDate -eq $lastDate) { $firstDate } else { "$firstDate - $lastDate" }
+        generatedAt = $Snapshot.updatedAt
+        items = @($finalItems)
     }
 }
 
@@ -592,14 +814,19 @@ function Build-DailyBriefingSnapshot {
     $markets = Fetch-MarketSummary
     $history = Fetch-WikipediaOnThisDayAndQuiz
 
-    return @{
-        dateKey = $now.ToString("yyyy-MM-dd")
-        updatedAt = $now.ToString("dd.MM.yyyy HH:mm")
-        updatedIso = $now.ToString("o")
-        sections = $sections
-        clusters = $clusters
+    $snapshot = @{
+        dateKey        = $now.ToString("yyyy-MM-dd")
+        updatedAt      = $now.ToString("dd.MM.yyyy HH:mm")
+        updatedIso     = $now.ToString("o")
+        sections       = $sections
+        clusters       = $clusters
         englishSources = @($enBlocks)
-        markets = $markets
-        history = $history
+        markets        = $markets
+        history        = $history
     }
+
+    $archiveDays = Update-WeeklyArchive $snapshot
+    $snapshot.weeklyBigPicture = Build-WeeklyBigPicture $archiveDays $snapshot
+
+    return $snapshot
 }
