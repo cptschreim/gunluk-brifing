@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Günlük Brifing" />
+  <title>Günlük Brifing — 30 Dakikada Güvenilir Akış</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="brand">
+        <img src="icon-180.png" alt="" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">Günlük Brifing</h1>
+          <div class="brand-sub" id="todayMetaLine">Doğrulanmış Resmi Kaynaklardan Sade Okuma Akışı</div>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <span class="meta-chip" id="lastUpdatedLabel">Son Güncellenme: --</span>
+        <button class="meta-chip meta-btn" id="mobileGuideBtn" title="iPhone / Telefonda Aç">📱 Telefonda Aç</button>
+        <button class="meta-chip meta-btn" id="systemStatusBtn" title="Kaynak ve Önbellek Durumu">⚙️ Sistem</button>
+        <button class="btn btn-accent" id="refreshNowBtn">↻ Şimdi Yenile</button>
+      </div>
+    </div>
+
+    <div class="reader-bar">
+      <div class="progress-group">
+        <div class="progress-labels">
+          <span id="readProgressText">0 / 0 kart okundu</span>
+          <span class="streak-chip" id="streakCounter">🔥 0 Gün Seri</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="readProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="reader-controls">
+        <label class="unread-toggle">
+          <input type="checkbox" id="unreadOnlyToggle" />
+          <span>Sadece okunmamışları göster</span>
+        </label>
+
+        <div class="font-controls" aria-label="Yazı boyutu">
+          <button class="btn-tool" id="fontDecBtn" title="Yazıyı Küçült">A-</button>
+          <span class="font-scale-label" id="fontScaleLabel">%100</span>
+          <button class="btn-tool" id="fontIncBtn" title="Yazıyı Büyüt">A+</button>
+        </div>
+
+        <button class="btn-tool" id="themeBtn" title="Koyu / Açık Tema">🌙</button>
+      </div>
+    </div>
+
+    <nav class="category-bar" id="categoryBar"></nav>
+  </header>
+
+  <main class="container" id="mainContainer">
+    <div class="empty-box">Günlük brifing yükleniyor...</div>
+  </main>
+
+  <footer class="footer">
+    <span>Kaynak Politikası: Yalnızca ücretsiz, resmi RSS ve açık API akışları kullanılır. Teyitsiz aktarımlar "İddia" olarak işaretlenir; erişilemeyen kaynaklarda uydurma veri gösterilmez.</span>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

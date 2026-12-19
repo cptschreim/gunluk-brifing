@@ -1,0 +1,67 @@
+{
+  "uiStrings": {
+    "factLabel": "Olgu / Teyitli",
+    "factNote": "Doğrudan olgu bildirimi veya resmî kaynak açıklaması",
+    "opinionLabel": "Yorum / Analiz",
+    "opinionNote": "Yorum, değerlendirme veya editoryal analiz",
+    "claimLabel": "İddia",
+    "claimNote": "Resmî kaynaklardan kesin olarak teyit edilmemiş iddia/aktarım",
+    "noSummary": "Özet metni kaynak akışında paylaşılmadı; detaylar için kaynağa gidebilirsiniz.",
+    "noDate": "Tarih belirtilmedi",
+    "noData": "Veri şu an bu kaynaktan alınamadı",
+    "noData24h": "Son 24 saatte bu kaynaktan yeni içerik alınamadı",
+    "historyCategory": "Tarih & Genel Kültür",
+    "historyWikiSummary": "Wikipedia Türkçe 'Tarihte Bugün' kaydı.",
+    "onThisDayQuizCat": "Tarihte Bugün",
+    "englishCategory": "İngilizce Pratiği"
+  },
+  "categoryLabels": {
+    "bilim": "Bilim",
+    "tr_siyaset": "Türkiye Siyaseti & Gündem",
+    "dunya_siyaset": "Dünya Siyaseti & Gündem",
+    "finans": "Finans",
+    "futbol": "Futbol"
+  },
+  "maxAgeHours": {
+    "bilim": 0,
+    "tr_siyaset": 24,
+    "dunya_siyaset": 24,
+    "finans": 24,
+    "futbol": 24
+  },
+  "sources": {
+    "bilim": [
+      { "id": "evrim_agaci", "name": "Evrim Ağacı", "url": "https://evrimagaci.org/rss.xml", "siteUrl": "https://evrimagaci.org" },
+      { "id": "arkeofili", "name": "Arkeofili", "url": "https://arkeofili.com/feed/", "siteUrl": "https://arkeofili.com" },
+      { "id": "bilim_aa", "name": "Anadolu Ajansı (Bilim & Teknoloji)", "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(bilim+OR+uzay+OR+teknoloji+OR+yapay+zeka+OR+TÜBİTAK)+when:7d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://www.aa.com.tr" },
+      { "id": "bilim_basin", "name": "Türkçe Bilim Akışı (BBC / Basın)", "url": "https://news.google.com/rss/search?q=(uzay+OR+NASA+OR+kuantum+OR+arkeoloji+OR+%22bilim+insanları%22+OR+%22yapay+zeka%22)+-magazin+-futbol+when:4d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" }
+    ],
+    "tr_siyaset": [
+      { "id": "aa_tr", "name": "Anadolu Ajansı", "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(siyaset+OR+TBMM+OR+bakan+OR+cumhurbaşkanı+OR+meclis)+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://www.aa.com.tr" },
+      { "id": "cumhuriyet_siyaset", "name": "Cumhuriyet Siyaset", "url": "https://www.cumhuriyet.com.tr/rss/siyaset", "siteUrl": "https://www.cumhuriyet.com.tr" },
+      { "id": "dw_tr", "name": "DW Türkçe", "url": "https://rss.dw.com/xml/rss-tur-all", "siteUrl": "https://www.dw.com/tr" },
+      { "id": "tr_meclis_basin", "name": "Türkiye Siyasi Basını (TBMM & Partiler)", "url": "https://news.google.com/rss/search?q=(TBMM+OR+meclis+OR+CHP+OR+%22AK+Parti%22+OR+MHP+OR+DEM+OR+kabine+OR+anayasa)+-spor+-magazin+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" }
+    ],
+    "dunya_siyaset": [
+      { "id": "bbc_tr", "name": "BBC Türkçe", "url": "https://feeds.bbci.co.uk/turkce/rss.xml", "siteUrl": "https://www.bbc.com/turkce" },
+      { "id": "trt_dunya", "name": "TRT Haber Dünya", "url": "https://www.trthaber.com/dunya_articles.rss", "siteUrl": "https://www.trthaber.com" },
+      { "id": "cumhuriyet_dunya", "name": "Cumhuriyet Dünya", "url": "https://www.cumhuriyet.com.tr/rss/dunya", "siteUrl": "https://www.cumhuriyet.com.tr" },
+      { "id": "dunya_diplomasi", "name": "Küresel Diplomasi (Türkçe Basın)", "url": "https://news.google.com/rss/search?q=(diplomasi+OR+NATO+OR+%22Birleşmiş+Milletler%22+OR+Ukrayna+OR+Rusya+OR+Gazze+OR+Suriye+OR+ABD+OR+Avrupa)+-spor+-magazin+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" }
+    ],
+    "finans": [
+      { "id": "bloomberg_ht", "name": "Bloomberg HT", "url": "https://www.bloomberght.com/rss/tum-haberler.xml", "siteUrl": "https://www.bloomberght.com" },
+      { "id": "trt_ekonomi", "name": "TRT Haber Ekonomi", "url": "https://www.trthaber.com/ekonomi_articles.rss", "siteUrl": "https://www.trthaber.com" },
+      { "id": "ekonomi_basin", "name": "Türkiye Ekonomi Basını", "url": "https://news.google.com/rss/search?q=(BIST+OR+TCMB+OR+enflasyon+OR+dolar+OR+faiz+OR+altın+OR+borsa)+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" }
+    ],
+    "futbol": [
+      { "id": "haberturk_spor", "name": "Habertürk Spor", "url": "https://www.haberturk.com/rss/spor.xml", "siteUrl": "https://www.haberturk.com/spor" },
+      { "id": "ntv_spor", "name": "NTV Spor", "url": "https://news.google.com/rss/search?q=site:ntvspor.net+futbol+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://www.ntvspor.net" },
+      { "id": "bein_spor", "name": "beIN SPORTS Türkiye", "url": "https://news.google.com/rss/search?q=site:beinsports.com.tr+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://beinsports.com.tr" },
+      { "id": "cumhuriyet_spor", "name": "Cumhuriyet Spor", "url": "https://www.cumhuriyet.com.tr/rss/spor", "siteUrl": "https://www.cumhuriyet.com.tr" }
+    ]
+  },
+  "englishSources": [
+    { "id": "bbc_world_en", "name": "BBC World News", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "siteUrl": "https://www.bbc.com/news/world" },
+    { "id": "reuters_en", "name": "Reuters", "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en", "siteUrl": "https://www.reuters.com" }
+  ]
+}
