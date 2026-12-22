@@ -1,4 +1,4 @@
-const CACHE_NAME = "gunluk-brifing-shell-v7";
+const CACHE_NAME = "gunluk-brifing-shell-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
