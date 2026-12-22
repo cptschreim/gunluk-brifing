@@ -591,11 +591,53 @@
     return snippet;
   }
 
+  function getCategoryFallbackMeta(catName) {
+    const c = (catName || "").toLowerCase();
+    if (c.includes("bilim")) return { cls: "fallback-science", icon: "🧬" };
+    if (c.includes("finans")) return { cls: "fallback-finance", icon: "📈" };
+    if (c.includes("tarih") || c.includes("kültür") || c.includes("wikipedia")) return { cls: "fallback-history", icon: "🏛️" };
+    if (c.includes("siyaset") || c.includes("gündem")) return { cls: "fallback-politics", icon: "🌍" };
+    if (c.includes("futbol")) return { cls: "fallback-football", icon: "⚽" };
+    if (c.includes("ingilizce")) return { cls: "fallback-english", icon: "🇬🇧" };
+    return { cls: "fallback-default", icon: "📰" };
+  }
+
+  function renderCardMediaCover({ imageUrl, altText, category, badgeLeft, badgeRightHtml = "" }) {
+    const fb = getCategoryFallbackMeta(category);
+    const hasImg = !!(imageUrl && typeof imageUrl === "string" && /^https?:\/\//i.test(imageUrl.trim()));
+    return `
+      <div class="card-media">
+        <div class="media-fallback ${fb.cls}" aria-hidden="true">${fb.icon}</div>
+        ${hasImg
+        ? `<div class="media-shimmer"></div><img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || category || "")}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); if(this.previousElementSibling) this.previousElementSibling.remove();" onerror="this.style.display='none'; if(this.previousElementSibling) this.previousElementSibling.remove();" />`
+        : ""
+      }
+        <div class="media-overlay-top">
+          <span class="pill-glass">${escapeHtml(badgeLeft || category || "")}</span>
+          ${badgeRightHtml || ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSheetFigureHtml(imgUrl, caption) {
+    if (!imgUrl || !/^https?:\/\//i.test(imgUrl.trim())) return "";
+    return `
+      <figure class="sheet-figure">
+        <img src="${escapeHtml(imgUrl.trim())}" alt="${escapeHtml(caption || "")}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none';" />
+        ${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}
+      </figure>
+    `;
+  }
+
   function openDossierSheet(dossierId) {
     const d = (STATIC.historyDossiers || []).find((x) => x.id === dossierId) || (state.user.savedDossiers || []).find((x) => x.id === dossierId);
     if (!d) return;
     const isFav = isDossierSaved(d.id);
     const attachedNotes = (state.user.notes || []).filter((n) => n.dossierId === d.id);
+    const dImg = (state.briefing && state.briefing.dossierImages && state.briefing.dossierImages[d.id]) || null;
+    const heroUrl = (dImg && (dImg.largeImageUrl || dImg.imageUrl)) || "";
+    const heroCaption = (dImg && dImg.imageCaption) || d.geography || "";
 
     const badgesHtml = `
       <span class="pill pill-history">${escapeHtml(d.category)}</span>
@@ -603,6 +645,7 @@
     `;
 
     const bodyHtml = `
+      ${renderSheetFigureHtml(heroUrl, heroCaption)}
       <div class="sheet-section">
         <div class="sheet-section-lbl">Hayatı, Başlangıç ve Gelişmeler</div>
         <p style="margin:0 0 8px;">${escapeHtml(d.howItStarted)}</p>
@@ -725,10 +768,12 @@
     const it = (rawWeekly.items || [])[Number(idx)];
     if (!it) return;
     const ctx = getArticleContext(it);
+    const figUrl = it.largeImageUrl || it.imageUrl || "";
     openBottomSheet({
       badgesHtml: `<span class="pill ${getCategoryPillClass(it.category)}">${escapeHtml(it.category || "")}</span><span class="read-time">${escapeHtml(it.dateKey || "")}</span>`,
       title: it.title,
       bodyHtml: `
+        ${renderSheetFigureHtml(figUrl, it.imageCaption || it.source || "")}
         <div class="sheet-section">
           <div class="sheet-section-lbl">Haftalık Gelişme Özeti (${escapeHtml(it.source || "")})</div>
           <div>${escapeHtml(it.summary || "")}</div>
@@ -796,6 +841,7 @@
     `;
 
     const bodyHtml = `
+      ${renderSheetFigureHtml(item.largeImageUrl || item.imageUrl || "", item.imageCaption || (item.category && (item.category.includes("Tarih") || item.category.includes("Wikipedia")) ? item.title : ""))}
       <div class="sheet-section">
         <div class="sheet-section-lbl">Haber Özeti (${escapeHtml(item.source || "")})</div>
         <div>${escapeHtml(item.summary || "")}</div>
@@ -920,34 +966,38 @@
     const pillCls = getCategoryPillClass(item.category);
     const readMin = estimateReadMinutes(item);
     const brief = formatBriefSummary(item.summary);
+    const overlayRight = `<span class="pill-glass">${readMin} dk</span>`;
 
     return `
-      <article class="card card-clickable ${isRead ? "is-read" : ""}" data-open-sheet="${key}">
-        <div>
-          <div class="card-meta-top" style="margin-bottom:12px;">
-            <div class="card-meta-left">
-              <span class="pill ${pillCls}">${escapeHtml(item.category)}</span>
-              <span class="read-time">· ${readMin} dk</span>
-            </div>
-            ${showEpistemic && ep ? renderEpistemicBadge(ep) : ""}
+      <article class="card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-sheet="${key}">
+        ${renderCardMediaCover({
+          imageUrl: item.imageUrl,
+          altText: item.title,
+          category: item.category,
+          badgeLeft: item.category,
+          badgeRightHtml: overlayRight
+        })}
+        <div class="card-content">
+          <div>
+            ${showEpistemic && ep ? `<div style="margin-bottom:8px;">${renderEpistemicBadge(ep)}</div>` : ""}
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            ${brief ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(brief)}</p>` : ""}
+            ${isClaim ? `<div class="claim-note" style="margin-top:10px;">⚠️ Resmî kaynaklardan teyit edilmemiş iddia</div>` : ""}
           </div>
-          <h3 class="card-title">${escapeHtml(item.title)}</h3>
-          ${brief ? `<p class="card-summary" style="margin-top:10px;">${escapeHtml(brief)}</p>` : ""}
-          ${isClaim ? `<div class="claim-note" style="margin-top:10px;">⚠️ Resmî kaynaklardan teyit edilmemiş iddia</div>` : ""}
-        </div>
 
-        <div class="card-footer-min">
-          <a class="card-source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-            <span>${escapeHtml(item.source)}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <div class="card-footer-actions">
-            <button class="action-icon-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
-              ${saved ? "🔖 Kayıtlı" : "🔖"}
-            </button>
-            <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
-              ${isRead ? "✓ Okundu" : "✓"}
-            </button>
+          <div class="card-footer-min">
+            <a class="card-source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+              <span>${escapeHtml(item.source)}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <div class="card-footer-actions">
+              <button class="action-icon-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
+                ${saved ? "🔖 Kayıtlı" : "🔖"}
+              </button>
+              <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
+                ${isRead ? "✓ Okundu" : "✓"}
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -1195,30 +1245,36 @@
     const isRead = isCardReadToday(d.id);
     const attachedNotes = (state.user.notes || []).filter((n) => n.dossierId === d.id);
     const intro = formatBriefSummary(d.howItStarted, 120);
+    const dImg = (state.briefing && state.briefing.dossierImages && state.briefing.dossierImages[d.id]) || null;
+    const badgeLeft = isDailySpotlight ? "📅 Günün Tarih Dosyası" : d.category;
+    const badgeRight = `<span class="pill-glass">${escapeHtml(d.era)}</span>`;
 
     return `
-      <article class="dossier-card card-clickable ${isRead ? "is-read" : ""}" data-open-dossier="${escapeHtml(d.id)}" style="margin-bottom:18px;">
-        <div>
-          <div class="card-meta-top" style="margin-bottom:12px;">
-            <div class="card-meta-left">
-              ${isDailySpotlight ? `<span class="pill pill-history">📅 Günün Tarih Dosyası</span>` : `<span class="pill pill-history">${escapeHtml(d.category)}</span>`}
-              <span class="read-time">· ${escapeHtml(d.era)}</span>
-            </div>
-            ${attachedNotes.length ? `<span class="pill">${attachedNotes.length} Not</span>` : ""}
+      <article class="dossier-card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-dossier="${escapeHtml(d.id)}" style="margin-bottom:20px;">
+        ${renderCardMediaCover({
+          imageUrl: dImg ? dImg.imageUrl : "",
+          altText: d.title,
+          category: "Tarih",
+          badgeLeft,
+          badgeRightHtml: badgeRight
+        })}
+        <div class="card-content">
+          <div>
+            ${attachedNotes.length ? `<div style="margin-bottom:8px;"><span class="pill pill-history">${attachedNotes.length} Not</span></div>` : ""}
+            <h3 class="card-title">${escapeHtml(d.title)}</h3>
+            <p class="card-summary" style="margin-top:8px;">${escapeHtml(intro)}</p>
           </div>
-          <h3 class="card-title">${escapeHtml(d.title)}</h3>
-          <p class="card-summary" style="margin-top:10px;">${escapeHtml(intro)}</p>
-        </div>
 
-        <div class="card-footer-min">
-          <span class="read-time">${escapeHtml(d.geography)}</span>
-          <div class="card-footer-actions">
-            <button class="action-icon-btn ${isFav ? "active" : ""}" data-fav-dossier="${escapeHtml(d.id)}" title="Beğen ve Kaydet" aria-label="Beğen">
-              ${isFav ? "⭐" : "☆"}
-            </button>
-            <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(d.id)}" title="Okundu işaretle" aria-label="Okundu">
-              ${isRead ? "✓ Okundu" : "✓"}
-            </button>
+          <div class="card-footer-min">
+            <span class="read-time">${escapeHtml(d.geography)}</span>
+            <div class="card-footer-actions">
+              <button class="action-icon-btn ${isFav ? "active" : ""}" data-fav-dossier="${escapeHtml(d.id)}" title="Beğen ve Kaydet" aria-label="Beğen">
+                ${isFav ? "⭐" : "☆"}
+              </button>
+              <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(d.id)}" title="Okundu işaretle" aria-label="Okundu">
+                ${isRead ? "✓ Okundu" : "✓"}
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -1284,7 +1340,10 @@
                 summary: w.extract || "Wikipedia Türkçe özeti.",
                 source: w.source,
                 pubDisplay: "Canlı API",
-                url: w.url
+                url: w.url,
+                imageUrl: w.imageUrl || "",
+                largeImageUrl: w.largeImageUrl || w.imageUrl || "",
+                imageCaption: w.imageCaption || w.title
               },
               false
             )
@@ -2284,19 +2343,31 @@
         .map((it, idx) => {
           const briefW = formatBriefSummary(it.summary || "", 105);
           return `
-                <article class="weekly-item card-clickable" data-open-weekly="${idx}">
-                  <div class="card-meta-top" style="margin-bottom:6px;">
-                    <div class="card-meta-left">
-                      <span class="weekly-rank">0${idx + 1}</span>
-                      <span class="pill ${getCategoryPillClass(it.category)}">${escapeHtml(it.category || it.catKey || "")}</span>
+                <article class="weekly-item card-media-layout card-clickable" data-open-weekly="${idx}" style="padding:0; overflow:hidden;">
+                  ${it.imageUrl ? renderCardMediaCover({
+                    imageUrl: it.imageUrl,
+                    altText: it.title,
+                    category: it.category || it.catKey,
+                    badgeLeft: `0${idx + 1} · ${it.category || it.catKey || ""}`,
+                    badgeRightHtml: `<span class="pill-glass">${escapeHtml(it.dateKey || "")}</span>`
+                  }) : ""}
+                  <div class="card-content">
+                    <div>
+                      ${!it.imageUrl ? `
+                        <div class="card-meta-top" style="margin-bottom:6px;">
+                          <div class="card-meta-left">
+                            <span class="weekly-rank">0${idx + 1}</span>
+                            <span class="pill ${getCategoryPillClass(it.category)}">${escapeHtml(it.category || it.catKey || "")}</span>
+                          </div>
+                          <span class="read-time">${escapeHtml(it.dateKey || "")}</span>
+                        </div>` : ""}
+                      <h3 class="card-title">${escapeHtml(it.title)}</h3>
+                      ${briefW ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(briefW)}</p>` : ""}
                     </div>
-                    <span class="read-time">${escapeHtml(it.dateKey || "")}</span>
-                  </div>
-                  <h3 class="card-title">${escapeHtml(it.title)}</h3>
-                  ${briefW ? `<p class="card-summary">${escapeHtml(briefW)}</p>` : ""}
-                  <div class="card-footer-min">
-                    <a class="card-source-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.source || "")} ↗</a>
-                    <span class="read-time">Detay için dokun</span>
+                    <div class="card-footer-min">
+                      <a class="card-source-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.source || "")} ↗</a>
+                      <span class="read-time">Detay için dokun</span>
+                    </div>
                   </div>
                 </article>
               `;

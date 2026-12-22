@@ -212,6 +212,113 @@ function Test-ItemsSimilar($ItemA, $ItemB) {
     return ($jaccard -ge 0.25 -or $shared -ge 4)
 }
 
+function Test-ValidImageUrl([string]$Url) {
+    if ([string]::IsNullOrWhiteSpace($Url)) { return $false }
+    $u = $Url.Trim()
+    if ($u -notmatch '^https?://') { return $false }
+    $low = $u.ToLowerInvariant()
+    if ($low -match '(1x1|pixel|spacer|blank\.gif|feedburner|doubleclick|favicon|\.svg(\?|$)|googleusercontent\.com/proxy)') { return $false }
+    if ($low -match 'news\.google\.com') { return $false }
+    return $true
+}
+
+function Extract-RssImage($ItemNode, [string]$RawHtml) {
+    # 1. media:content (prefer largest width or image medium)
+    $mediaNodes = $ItemNode.SelectNodes("*[local-name()='content' and @url]")
+    if ($mediaNodes) {
+        foreach ($mn in $mediaNodes) {
+            $u = $mn.Attributes["url"].Value
+            $med = if ($mn.Attributes["medium"]) { $mn.Attributes["medium"].Value } else { "" }
+            $tp = if ($mn.Attributes["type"]) { $mn.Attributes["type"].Value } else { "" }
+            if (($med -eq "image" -or $tp -like "image/*" -or $u -match '\.(jpe?g|png|webp)(\?|$)') -and (Test-ValidImageUrl $u)) {
+                return $u.Trim()
+            }
+        }
+        foreach ($mn in $mediaNodes) {
+            $u = $mn.Attributes["url"].Value
+            if (Test-ValidImageUrl $u) { return $u.Trim() }
+        }
+    }
+
+    # 2. media:thumbnail
+    $thumbNode = $ItemNode.SelectSingleNode("*[local-name()='thumbnail' and @url]")
+    if ($thumbNode) {
+        $u = $thumbNode.Attributes["url"].Value
+        if (Test-ValidImageUrl $u) { return $u.Trim() }
+    }
+
+    # 3. RSS enclosure
+    $encNodes = $ItemNode.SelectNodes("enclosure[@url]")
+    if ($encNodes) {
+        foreach ($en in $encNodes) {
+            $u = $en.Attributes["url"].Value
+            $tp = if ($en.Attributes["type"]) { $en.Attributes["type"].Value } else { "" }
+            if (($tp -like "image/*" -or $u -match '\.(jpe?g|png|webp)(\?|$)') -and (Test-ValidImageUrl $u)) {
+                return $u.Trim()
+            }
+        }
+    }
+
+    # 4. <image><url> or <image>
+    $imgTagNode = $ItemNode.SelectSingleNode("image/url | image | *[local-name()='image']")
+    if ($imgTagNode -and (Test-ValidImageUrl $imgTagNode.InnerText)) {
+        return $imgTagNode.InnerText.Trim()
+    }
+
+    # 5. Embedded <img src="..."> inside description or content:encoded
+    $encHtmlNode = $ItemNode.SelectSingleNode("*[local-name()='encoded']")
+    $htmlBlob = if ($encHtmlNode -and $encHtmlNode.InnerText) { "$RawHtml `n $($encHtmlNode.InnerText)" } else { $RawHtml }
+    if ($htmlBlob) {
+        $m = [System.Text.RegularExpressions.Regex]::Matches($htmlBlob, '<img[^>]+src=["'']([^"'']+)["'']', 'IgnoreCase')
+        foreach ($hit in $m) {
+            $u = [System.Web.HttpUtility]::HtmlDecode($hit.Groups[1].Value).Trim()
+            if (Test-ValidImageUrl $u) { return $u }
+        }
+    }
+    return ""
+}
+
+function Fetch-OgImage([string]$ArticleUrl) {
+    if ([string]::IsNullOrWhiteSpace($ArticleUrl)) { return "" }
+    if ($ArticleUrl -like "*news.google.com*") { return "" }
+    try {
+        $req = [System.Net.HttpWebRequest]::Create($ArticleUrl)
+        $req.Method = "GET"
+        $req.Timeout = 1800
+        $req.ReadWriteTimeout = 1800
+        $req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36"
+        $req.AutomaticDecompression = [System.Net.DecompressionMethods]::GZip -bor [System.Net.DecompressionMethods]::Deflate
+        $resp = $req.GetResponse()
+        try {
+            $stream = $resp.GetResponseStream()
+            $buf = New-Object byte[] 32768
+            $total = 0
+            while ($total -lt 32768) {
+                $r = $stream.Read($buf, $total, (32768 - $total))
+                if ($r -le 0) { break }
+                $total += $r
+            }
+            $headHtml = [System.Text.Encoding]::UTF8.GetString($buf, 0, $total)
+            $patterns = @(
+                '<meta[^>]+property=["'']og:image["''][^>]+content=["'']([^"'']+)["'']',
+                '<meta[^>]+content=["'']([^"'']+)["''][^>]+property=["'']og:image["'']',
+                '<meta[^>]+name=["'']twitter:image["''][^>]+content=["'']([^"'']+)["'']',
+                '<meta[^>]+content=["'']([^"'']+)["''][^>]+name=["'']twitter:image["'']'
+            )
+            foreach ($pat in $patterns) {
+                $m = [System.Text.RegularExpressions.Regex]::Match($headHtml, $pat, 'IgnoreCase')
+                if ($m.Success) {
+                    $u = [System.Web.HttpUtility]::HtmlDecode($m.Groups[1].Value).Trim()
+                    if (Test-ValidImageUrl $u) { return $u }
+                }
+            }
+        } finally {
+            $resp.Close()
+        }
+    } catch {}
+    return ""
+}
+
 function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$CategoryLabel, [int]$MaxAgeHours = 0, [int]$Limit = 12) {
     $list = New-Object System.Collections.ArrayList
     if ([string]::IsNullOrWhiteSpace($XmlText)) { return @() }
@@ -282,6 +389,13 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
 
         $descNode = $item.SelectSingleNode("description | *[local-name()='summary'] | *[local-name()='content']")
         $rawDesc = if ($descNode) { $descNode.InnerText } else { "" }
+        $imageUrl = Extract-RssImage $item $rawDesc
+        if (-not $imageUrl -and $Script:OgFetchCount -lt 22) {
+            if ($link -notlike "*news.google.com*") {
+                $Script:OgFetchCount++
+                $imageUrl = Fetch-OgImage $link
+            }
+        }
         $desc = Clean-BriefingText $rawDesc
         if ($desc -eq $rawTitle -or $desc -eq $title -or $desc.StartsWith($rawTitle)) {
             $desc = ($desc -replace [regex]::Escape($rawTitle), "").Trim()
@@ -302,6 +416,7 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
             pubIso     = $pubIso
             pubDisplay = $pubDisplay
             url        = $link
+            imageUrl   = $imageUrl
             epistemic  = $ep
             tokens     = $tokens
         }
@@ -510,23 +625,37 @@ function Fetch-WikipediaOnThisDayAndQuiz {
             $pageUrl = "https://tr.wikipedia.org/wiki/Tarihte_bug%C3%BCn"
             $pageTitle = "Wikipedia"
             $extract = ""
+            $thumbUrl = ""
+            $origUrl = ""
+            $caption = ""
             if ($el.pages -and $el.pages.Count -gt 0) {
                 $p = $el.pages[0]
                 if ($p.normalizedtitle) { $pageTitle = $p.normalizedtitle }
                 if ($p.content_urls -and $p.content_urls.desktop) { $pageUrl = $p.content_urls.desktop.page }
                 if ($p.extract) { $extract = $p.extract }
+                foreach ($pg in $el.pages) {
+                    if (-not $thumbUrl -and $pg.thumbnail -and $pg.thumbnail.source) {
+                        $thumbUrl = $pg.thumbnail.source
+                        $origUrl = if ($pg.originalimage -and $pg.originalimage.source) { $pg.originalimage.source } else { $thumbUrl }
+                        $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
+                        break
+                    }
+                }
             }
             $summary = if ($extract) { $extract } else { $Script:Strings.historyWikiSummary }
             if ($summary.Length -gt 220) { $summary = $summary.Substring(0, 217) + "..." }
 
             [void]$events.Add(@{
-                    category   = $Script:Strings.historyCategory
-                    title      = "$($el.year) - $($el.text)"
-                    summary    = $summary
-                    source     = "Wikipedia (On This Day)"
-                    pubDisplay = "$dd.$mm.$($el.year)"
-                    url        = $pageUrl
-                    year       = $el.year
+                    category      = $Script:Strings.historyCategory
+                    title         = "$($el.year) - $($el.text)"
+                    summary       = $summary
+                    source        = "Wikipedia (On This Day)"
+                    pubDisplay    = "$dd.$mm.$($el.year)"
+                    url           = $pageUrl
+                    imageUrl      = $thumbUrl
+                    largeImageUrl = $origUrl
+                    imageCaption  = $caption
+                    year          = $el.year
                 })
 
             # Build verified live quiz question from this Wikipedia event if year does not appear in text
@@ -601,7 +730,8 @@ function Update-WeeklyArchive($Snapshot) {
                     }
                 }
             }
-        } catch {}
+        }
+        catch {}
     }
 
     $todayCandidates = New-Object System.Collections.ArrayList
@@ -630,6 +760,7 @@ function Update-WeeklyArchive($Snapshot) {
                         source = "$($a1.source) + $($a2.source)"
                         url = $a1.url
                         secondUrl = $a2.url
+                        imageUrl = if ($a1.imageUrl) { $a1.imageUrl } elseif ($a2.imageUrl) { $a2.imageUrl } else { "" }
                         pubDisplay = $a1.pubDisplay
                         isMultiSource = $true
                         epistemicType = "fact"
@@ -662,6 +793,7 @@ function Update-WeeklyArchive($Snapshot) {
                     source = $it.source
                     url = $it.url
                     secondUrl = ""
+                    imageUrl = if ($it.imageUrl) { $it.imageUrl } else { "" }
                     pubDisplay = $it.pubDisplay
                     isMultiSource = $false
                     epistemicType = $it.epistemicType
@@ -673,9 +805,9 @@ function Update-WeeklyArchive($Snapshot) {
 
     $topToday = @($todayCandidates | Sort-Object -Property score -Descending | Select-Object -First 22)
     $todayEntry = @{
-        dateKey = $Snapshot.dateKey
+        dateKey   = $Snapshot.dateKey
         updatedAt = $Snapshot.updatedAt
-        items = @($topToday)
+        items     = @($topToday)
     }
     [void]$daysList.Add($todayEntry)
 
@@ -686,13 +818,13 @@ function Update-WeeklyArchive($Snapshot) {
 
     $archiveObj = @{
         updatedAt = $Snapshot.updatedAt
-        days = @($sortedDays)
+        days      = @($sortedDays)
     }
     $archiveJson = $archiveObj | ConvertTo-Json -Depth 8 -Compress
     [System.IO.File]::WriteAllText($archivePath, $archiveJson, $utf8NoBom)
     [System.IO.File]::WriteAllText($publicArchivePath, $archiveJson, $utf8NoBom)
 
-    return ,$sortedDays
+    return , $sortedDays
 }
 
 function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
@@ -715,6 +847,7 @@ function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
                 source = $it.source
                 url = $it.url
                 secondUrl = $it.secondUrl
+                imageUrl = if ($it.imageUrl) { $it.imageUrl } else { "" }
                 pubDisplay = $it.pubDisplay
                 isMultiSource = [bool]$it.isMultiSource
                 epistemicType = $it.epistemicType
@@ -770,6 +903,7 @@ function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
             source = $s.source
             url = $s.url
             secondUrl = $s.secondUrl
+            imageUrl = if ($s.imageUrl) { $s.imageUrl } else { "" }
             pubDisplay = $s.pubDisplay
             isMultiSource = $s.isMultiSource
         })
@@ -779,15 +913,56 @@ function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
     $lastDate = if ($daysArr.Count -gt 0 -and $daysArr[$daysArr.Count - 1].dateKey) { $daysArr[$daysArr.Count - 1].dateKey } else { $latestDate }
 
     return @{
-        dayCount = $daysArr.Count
-        rangeLabel = if ($firstDate -eq $lastDate) { $firstDate } else { "$firstDate - $lastDate" }
+        dayCount    = $daysArr.Count
+        rangeLabel  = if ($firstDate -eq $lastDate) { $firstDate } else { "$firstDate - $lastDate" }
         generatedAt = $Snapshot.updatedAt
-        items = @($finalItems)
+        items       = @($finalItems)
     }
+}
+
+function Fetch-DossierWikiImages {
+    $map = @{
+        "hist-timur"            = "Timur"
+        "hist-fetih1453"        = "%C4%B0stanbul%27un_Fethi"
+        "hist-malazgirt"        = "Malazgirt_Meydan_Muharebesi"
+        "hist-fransiz-ihtilali" = "Frans%C4%B1z_Devrimi"
+        "hist-kurtulus"         = "T%C3%BCrk_Kurtulu%C5%9F_Sava%C5%9F%C4%B1"
+        "hist-soguksavas"       = "So%C4%9Fuk_Sava%C5%9F"
+        "hist-cengiz"           = "Cengiz_Han"
+        "hist-kanuni"           = "I._S%C3%BCleyman"
+        "hist-selahaddin"       = "Selahaddin_Eyyubi"
+        "hist-sanayi"           = "Sanayi_Devrimi"
+        "hist-ronesans"         = "R%C3%B6nesans"
+        "hist-tanzimat"         = "Tanzimat"
+        "hist-ww1"              = "I._D%C3%BCnya_Sava%C5%9F%C4%B1"
+        "hist-gobeklitepe"      = "G%C3%B6beklitepe"
+    }
+    $result = @{}
+    foreach ($kv in $map.GetEnumerator()) {
+        try {
+            $u = "https://tr.wikipedia.org/api/rest_v1/page/summary/$($kv.Value)"
+            $txt = Fetch-UrlText $u 3500
+            if ($txt) {
+                $j = $txt | ConvertFrom-Json
+                $thumb = if ($j.thumbnail -and $j.thumbnail.source) { $j.thumbnail.source } else { "" }
+                $orig = if ($j.originalimage -and $j.originalimage.source) { $j.originalimage.source } else { $thumb }
+                $cap = if ($j.description) { "$($j.title) - $($j.description)" } elseif ($j.title) { $j.title } else { "" }
+                if ($thumb) {
+                    $result[$kv.Key] = @{
+                        imageUrl      = $thumb
+                        largeImageUrl = $orig
+                        imageCaption  = $cap
+                    }
+                }
+            }
+        } catch {}
+    }
+    return $result
 }
 
 function Build-DailyBriefingSnapshot {
     $now = Get-Date
+    $Script:OgFetchCount = 0
     $sections = @{}
     $clusters = @{}
 
@@ -813,6 +988,7 @@ function Build-DailyBriefingSnapshot {
 
     $markets = Fetch-MarketSummary
     $history = Fetch-WikipediaOnThisDayAndQuiz
+    $dossierImages = Fetch-DossierWikiImages
 
     $snapshot = @{
         dateKey        = $now.ToString("yyyy-MM-dd")
@@ -823,6 +999,7 @@ function Build-DailyBriefingSnapshot {
         englishSources = @($enBlocks)
         markets        = $markets
         history        = $history
+        dossierImages  = $dossierImages
     }
 
     $archiveDays = Update-WeeklyArchive $snapshot

@@ -62,7 +62,7 @@ function Get-OrRefreshBriefing([bool]$ForceRefresh) {
         try {
             $raw = [System.IO.File]::ReadAllText($CachePath, $Utf8NoBom)
             $obj = $raw | ConvertFrom-Json
-            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources -and $null -ne $obj.weeklyBigPicture) {
+            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources -and $null -ne $obj.weeklyBigPicture -and $null -ne $obj.dossierImages) {
                 $obj | Add-Member -NotePropertyName "servedFromCache" -NotePropertyValue $true -Force
                 return ($obj | ConvertTo-Json -Depth 10 -Compress)
             }
@@ -80,7 +80,7 @@ function Get-OrRefreshBriefing([bool]$ForceRefresh) {
 function Handle-WikiLookup([string]$Query) {
     if ([string]::IsNullOrWhiteSpace($Query)) { return (@{ ok = $true; results = @() } | ConvertTo-Json -Compress) }
     $encoded = [System.Web.HttpUtility]::UrlEncode($Query.Trim())
-    $url = "https://tr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=$encoded&gsrlimit=6&prop=extracts|info&exintro=1&explaintext=1&exchars=450&inprop=url&format=json"
+    $url = "https://tr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=$encoded&gsrlimit=6&prop=extracts|info|pageimages&exintro=1&explaintext=1&exchars=450&inprop=url&piprop=thumbnail|original&pithumbsize=640&format=json"
     try {
         $txt = Fetch-UrlText $url 7000
         $raw = $txt | ConvertFrom-Json
@@ -88,10 +88,15 @@ function Handle-WikiLookup([string]$Query) {
         if ($raw.query -and $raw.query.pages) {
             foreach ($prop in $raw.query.pages.PSObject.Properties) {
                 $p = $prop.Value
+                $thumb = if ($p.thumbnail -and $p.thumbnail.source) { $p.thumbnail.source } else { "" }
+                $orig = if ($p.original -and $p.original.source) { $p.original.source } else { $thumb }
                 [void]$list.Add(@{
                     title = $p.title
                     extract = $p.extract
                     url = $p.fullurl
+                    imageUrl = $thumb
+                    largeImageUrl = $orig
+                    imageCaption = $p.title
                     source = "Wikipedia TR"
                 })
             }
