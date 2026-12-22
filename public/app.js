@@ -751,12 +751,49 @@
     };
 
     const showConcept = !state.unreadOnly || !isCardReadToday(cardKey(conceptItem));
+    const tips = STATIC.stockTips || [];
+    const signals = STATIC.marketSignals || [];
+    const tipToday = tips.length ? tips[dayIdx % tips.length] : null;
+    const tipSecond = tips.length > 1 ? tips[(dayIdx + 1) % tips.length] : null;
+
+    const financeGuideHtml = `
+      <div class="compare-grid" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-meta-top" style="margin-bottom:8px;">
+            <span class="tag tag-accent">💡 Borsada Temel Yatırım İlkeleri</span>
+            <span class="tag">Eğitici Rehber</span>
+          </div>
+          ${tipToday ? `<div style="margin-bottom:10px;"><strong style="display:block; font-size:0.95rem; margin-bottom:3px;">${escapeHtml(tipToday.title)}</strong><div class="card-summary">${escapeHtml(tipToday.summary)}</div></div>` : ""}
+          ${tipSecond ? `<div style="padding-top:8px; border-top:1px dashed var(--border);"><strong style="display:block; font-size:0.95rem; margin-bottom:3px;">${escapeHtml(tipSecond.title)}</strong><div class="card-summary">${escapeHtml(tipSecond.summary)}</div></div>` : ""}
+          <div class="card-footer" style="margin-top:10px;">
+            <span>Genel borsa okuryazarlığı bilgilendirmesidir; kişisel al-sat tavsiyesi değildir.</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-meta-top" style="margin-bottom:8px;">
+            <span class="tag tag-warn">📈📉 Yükseliş ve Düşüşü Basitçe Yorumlama</span>
+            <span class="tag">Genel Düzey</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${signals
+              .map(
+                (sig) => `
+              <div style="font-size:0.84rem; line-height:1.48; padding-bottom:6px; border-bottom:1px dashed var(--border);">
+                <strong style="color:var(--accent);">${escapeHtml(sig.label)}:</strong> ${escapeHtml(sig.effect)}
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+    `;
 
     return `
       <section class="section-block">
-        ${sectionHeader("finans", "Finans — Piyasa Özeti, Temel Kavram &amp; Haberler", 4, true)}
+        ${sectionHeader("finans", "Finans — Piyasa Özeti, Borsa Rehberi &amp; Haberler", 4, true)}
         ${marketCardsHtml}
         ${showConcept ? `<div style="margin-bottom:16px;">${renderArticleCard(conceptItem, false)}</div>` : ""}
+        ${financeGuideHtml}
         <div class="compare-grid">
           ${(b.sections.finans || []).map((s) => renderSourceColumn(s, maxPerSource)).join("")}
         </div>
@@ -836,35 +873,24 @@
         </div>
         <h3 class="card-title" style="font-size:1.18rem;">${escapeHtml(d.title)}</h3>
 
-        <div class="dossier-grid">
-          <div class="dossier-box">
-            <div class="dossier-label">1) Nasıl Başladı? (Sıfırdan Arka Plan)</div>
-            <div>${escapeHtml(d.howItStarted)}</div>
-          </div>
-          <div class="dossier-box">
-            <div class="dossier-label">2) Olayı Başlatan Asıl Kırılma Neydi?</div>
-            <div>${escapeHtml(d.turningPoint)}</div>
-          </div>
+        <div class="dossier-box" style="margin-top:10px;">
+          <div class="dossier-label">Hayatı, Başlangıç ve Gelişmeler</div>
+          <p style="margin:0 0 8px;">${escapeHtml(d.howItStarted)}</p>
+          <p style="margin:0;">${escapeHtml(d.turningPoint)}</p>
         </div>
 
         <div class="dossier-box" style="margin-top:12px;">
-          <div class="dossier-label">3) Kimlerle Savaştı / Karşılaştı &amp; Kim Kazandı?</div>
+          <div class="dossier-label">Başlıca Mücadeleler ve Sonuçları</div>
           <ul style="margin:4px 0 0; padding-left:18px;">
             ${(d.warsAndRivals || []).map((w) => `<li style="margin-bottom:4px;">${escapeHtml(w)}</li>`).join("")}
           </ul>
         </div>
 
         <div class="dossier-box" style="margin-top:12px;">
-          <div class="dossier-label">4) Sonrasında Tablo Nasıl Değişti?</div>
-          <div>${escapeHtml(d.howTableChanged)}</div>
+          <div class="dossier-label">Tarihteki Yeri ve Günümüze Etkisi</div>
+          <p style="margin:0;">${escapeHtml(d.howTableChanged)}</p>
+          ${d.crossConnection ? `<p style="margin:8px 0 0; padding-top:8px; border-top:1px dashed var(--border);">${escapeHtml(d.crossConnection)}</p>` : ""}
         </div>
-
-        ${d.crossConnection
-        ? `<div class="dossier-box dossier-cross" style="margin-top:12px;">
-             <div class="dossier-label">5) Bugünle &amp; Ekonomiyle Bağlantısı (Konular Arası Köprü)</div>
-             <div>${escapeHtml(d.crossConnection)}</div>
-           </div>`
-        : ""}
 
         ${noteOpen
         ? `<div class="note-box">
@@ -1969,9 +1995,9 @@
 
         <div class="weekly-grid">
           ${items
-            .map((it, idx) => {
-              const ctx = getArticleContext(it);
-              return `
+        .map((it, idx) => {
+          const ctx = getArticleContext(it);
+          return `
                 <article class="weekly-item">
                   <div class="card-meta-top" style="margin-bottom:6px;">
                     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -1993,8 +2019,8 @@
                   </div>
                 </article>
               `;
-            })
-            .join("")}
+        })
+        .join("")}
         </div>
       </section>
     `;

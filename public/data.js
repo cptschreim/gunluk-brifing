@@ -18,110 +18,163 @@ window.BRIEFING_STATIC = {
   contextRules: [
     {
       keywords: ["petrol", "doğalgaz", "doğal gaz", "enerji", "opec", "hürmüz", "boru hattı", "brent", "akaryakıt", "benzin", "elektrik", "oil", "gas", "energy"],
-      conceptTitle: "Enerji Arz Şoku, Enflasyon ve Tarihsel Döngü",
-      whyImportant: "Enerji fiyatlarındaki sert yükseliş taşımacılık ve üretim maliyetlerini artırarak küresel enflasyonu ve merkez bankası faiz patikasını doğrudan değiştirir.",
-      background: "Petrol ve doğal gaz arzı yalnızca ekonomik değil jeopolitik bir kaldıraçtır; dar boğazlardaki riskler vadeli piyasalarda hızla fiyatlanır.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Petrol/doğalgaz şokları 1973 Arap-İsrail Savaşı sonrası OPEC ambargosu ve 1979 İran Devrimi dönemlerinde olduğu gibi 'stagflasyon' (yüksek enflasyon + durgun büyüme) riskini tetikleyebilir; bu yüzden merkez bankaları enerji maliyetlerini yakından izler."
+      conceptTitle: "Enerji Fiyatları ve Günlük Hayat",
+      whyImportant: "Petrol ve doğal gaz pahalandığında kamyonların yakıtı, fabrikaların elektriği ve marketteki her ürünün taşıma masrafı artar; bu da zamanla mutfak ve fatura fiyatlarına yansır.",
+      background: "Dünyadaki petrolün büyük kısmı dar deniz geçitlerinden taşınır. Oralarda yaşanan gerginlik, daha ortada gerçek bir kesinti olmadan bile fiyatları yukarı çekebilir.",
+      crossConnection: "🔗 Finans & Tarih Bağlantısı: 1973 ve 1979 yıllarında Orta Doğu'daki petrol krizleri tüm dünyada hayatı hızla pahalandırmış ve ekonomileri yavaşlatmıştı. Bu yüzden bugün enerji haberi geldiğinde merkez bankaları ve borsalar hemen tepki verir."
     },
     {
-      keywords: ["enflasyon", "tüfe", "faiz", "tcmb", "merkez bankası", "fed", "ecb", "dolar", "euro", "kur", "bist", "borsa", "altın", "bütçe", "cari açık", "kredi", "likidite", "inflation", "rate"],
-      conceptTitle: "Para Politikası, Faiz ve Enflasyon Dengesi",
-      whyImportant: "Faiz, enflasyon ve kur hareketleri; kredi maliyetlerini, mevduat getirisini ve hane halkının reel satın alma gücünü doğrudan belirler.",
-      background: "Merkez bankaları fiyat istikrarını korumak için politika faizini araç olarak kullanır; faiz enflasyonun altında kaldığında reel getiri geriler.",
-      crossConnection: "🔗 Dünya Siyaseti & Tarih Bağlantısı: Küresel rezerv para politikaları 1944 Bretton Woods düzeni ve 1971 altın standardının kaldırılmasından bu yana jeopolitik güç dengeleriyle iç içedir; bugün Fed/ECB faiz kararları gelişen ülkelerin borçlanma maliyetini ve iç siyaset dengelerini etkiler."
+      keywords: ["bist", "borsa", "hisse", "endeks", "bilanço", "temettü", "rekor", "geriledi", "yükseldi", "düştü", "satış", "alım", "kâr"],
+      conceptTitle: "Borsada Yükseliş ve Düşüş Nasıl Okunur?",
+      whyImportant: "Borsa endeksi (BIST 100), büyük şirketlerin toplam değerinin yükselip yükselmediğini gösterir. Şirketler iyi kâr açıkladığında veya faizler indiğinde hisseler genelde değer kazanır.",
+      background: "Faiz çok yüksekken insanlar parasını garantili banka faizine koyabildiği için borsaya giren para azalabilir. Faiz düştüğünde ya da şirket satışları arttığında ise yatırımcılar yeniden hisse senetlerine yönelir.",
+      crossConnection: "🔗 Siyaset & Ekonomi Bağlantısı: Belirsizlik, savaş haberi veya ani kural değişikliği olduğunda yatırımcı güvenli gördüğü altına ve nakde geçer; istikrar ve öngörülebilirlik olduğunda borsada alımlar güçlenir."
+    },
+    {
+      keywords: ["enflasyon", "tüfe", "faiz", "tcmb", "merkez bankası", "fed", "ecb", "dolar", "euro", "kur", "altın", "bütçe", "cari açık", "kredi", "inflation", "rate"],
+      conceptTitle: "Faiz, Enflasyon ve Döviz İlişkisi",
+      whyImportant: "Faiz kararları hem kredi taksitlerini hem de banka mevduatının kazancını değiştirir; dolar ve altın fiyatları ise telefonlardan gıdaya kadar birçok ürünün etiketini etkiler.",
+      background: "Fiyatlar hızla artarken (enflasyon yükselirken) merkez bankaları piyasayı yavaşlatmak ve paranın değerini korumak için faizi yükseltir. Alınan faiz fiyat artışından düşük kalırsa paranın alım gücü erir.",
+      crossConnection: "🔗 Dünya Siyaseti & Tarih Bağlantısı: ABD Merkez Bankası (Fed) faizi yüksek tuttuğunda dolar dünyada güçlenir ve Türkiye gibi ülkelere giren yabancı para azalır. Bu düzen 1944'ten beri doların dünya ticaretindeki merkezî rolünden kaynaklanır."
     },
     {
       keywords: ["tbmm", "meclis", "kanun", "yasa", "anayasa", "kabine", "bakan", "cumhurbaşkanı", "chp", "ak parti", "mhp", "dem", "iyi parti", "seçim", "belediye", "muhalefet", "parti"],
-      conceptTitle: "Yasama Süreci ve Kuvvetler Ayrılığı",
-      whyImportant: "Meclis görüşmeleri, parti hamleleri ve yürütme kararları; kamu bütçesinin dağılımını, hukuki düzenlemeleri ve iç siyasi dengeyi şekillendirir.",
-      background: "Türkiye'de kanun teklifleri ihtisas komisyonlarında görüşülüp TBMM Genel Kurulu'nda oylandıktan sonra Cumhurbaşkanı onayıyla Resmî Gazete'de yayımlanır.",
-      crossConnection: "🔗 Tarih & Finans Bağlantısı: Türkiye'de meclis ve anayasa tartışmalarının kökeni 1876 Kanun-i Esasi ve 1920 TBMM geleneğine dayanır; yasama ve bütçe öngörülebilirliği tahvil faizleri ve yatırım risk primi (CDS) üzerinden ekonomiye doğrudan yansır."
+      conceptTitle: "Meclis Kararları ve Günlük Etki",
+      whyImportant: "Meclisten çıkan yeni vergi, maaş, emeklilik veya düzenleme kararları doğrudan vatandaşın cebini ve iş dünyasının kurallarını belirler.",
+      background: "Bir yasa teklifi önce ilgili meclis komisyonunda tartışılır, ardından TBMM Genel Kurulu'nda oylanır ve Resmî Gazete'de yayımlanarak yürürlüğe girer.",
+      crossConnection: "🔗 Tarih & Ekonomi Bağlantısı: Türkiye'de meclis ve anayasa geleneği 1876'dan ve 1920'de Ankara'da açılan ilk TBMM'den gelir. Kuralların açık ve öngörülebilir olması, yatırımcıların ülkeye güven duymasını sağlar."
     },
     {
       keywords: ["nato", "bm", "birleşmiş milletler", "avrupa birliği", "ab ", "ukrayna", "rusya", "gazze", "israil", "suriye", "iran", "çin", "tayvan", "abd", "trump", "putin", "diplomasi", "ateşkes", "yaptırım", "zirve"],
-      conceptTitle: "Caydırıcılık, İttifaklar ve Küresel Diplomasi",
-      whyImportant: "Büyük güçlerin diplomatik ve askerî adımları; enerji fiyatlarını, küresel ticaret rotalarını ve Türkiye'nin bölgesel güvenlik ortamını doğrudan etkiler.",
-      background: "Modern uluslararası ilişkilerde caydırıcılık, ekonomik yaptırımlar ve NATO gibi kolektif güvenlik anlaşmaları çatışma riskini yönetmenin temel araçlarıdır.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Boğazlar, Kızıldeniz veya Doğu Avrupa gerilimleri sigorta/navlun maliyetlerini ve altın gibi güvenli liman talebini yükseltir; tıpkı Soğuk Savaş ittifaklarında ve Tarihî İpek Yolu rekabetinde olduğu gibi ticaret yollarını kontrol eden güç diplomatik avantaj sağlar."
+      conceptTitle: "Ülkeler Arası Denge ve Diplomasi",
+      whyImportant: "Büyük ülkelerin anlaşmaları veya yaptırımları; akaryakıt fiyatlarını, gemi taşımacılığını, ihracatı ve Türkiye'nin sınır güvenliğini doğrudan etkiler.",
+      background: "Devletler çıkarlarını korumak için hem NATO gibi askerî ittifaklar kurar hem de ticaret kısıtlamaları (yaptırım) ve görüşmeler yoluyla baskı oluşturur.",
+      crossConnection: "🔗 Finans & Tarih Bağlantısı: Deniz yollarında veya sınır bölgelerinde gerginlik çıkınca sigorta ve nakliye masrafı artar, altın yükselir. Geçmişte İpek Yolu ve Soğuk Savaş'ta da ticaret yollarını kontrol eden ülkeler avantaj kazanmıştı."
     },
     {
       keywords: ["yapay zeka", "yapay zekâ", "kuantum", "uzay", "nasa", "teleskop", "mars", "ay ", "arkeoloji", "fosil", "evrim", "genetik", "dna", "hücre", "fizik", "iklim", "tıp", "kanser", "nöron", "bilim"],
-      conceptTitle: "Bilimsel Yöntem ve Teknolojik Sıçrama",
-      whyImportant: "Temel bilim ve teknoloji araştırmalarındaki ilerlemeler; önümüzdeki yıllarda sağlık, enerji, üretim ve günlük yaşam standartlarını dönüştürür.",
-      background: "Bilimsel bilgi gözlem, ölçüm ve hakemli tekrarlanabilirlik üzerine kuruludur; yeni kanıtlar ortaya çıktıkça mevcut modeller güncellenir.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Buhar makinesi (Sanayi Devrimi) ve matbaa (Rönesans) nasıl üretim ve bilgi tekellerini dağıttıysa, bugün de yapay zekâ ve yarı iletken yatırımları borsalarda sermaye dağılımını ve ülkeler arası teknolojik egemenlik yarışını belirliyor."
+      conceptTitle: "Bilimdeki Gelişmeler Ne Değiştirir?",
+      whyImportant: "Bugün laboratuvarda bulunan bir yöntem veya yeni bir teknoloji, birkaç yıl içinde yeni ilaçlara, daha hızlı cihazlara ve yeni mesleklere dönüşür.",
+      background: "Bilimsel haberleri okurken tek bir iddiaya değil, deneyin kaç kişi/örnek üzerinde yapıldığına ve başka bilim insanlarınca doğrulanıp doğrulanmadığına bakmak gerekir.",
+      crossConnection: "🔗 Ekonomi & Tarih Bağlantısı: Geçmişte matbaa ve buhar makinesi dünyayı nasıl değiştirdiyse, bugün de yapay zekâ ve çip teknolojileri ülkelerin zenginliğini ve borsadaki en büyük şirketleri belirliyor."
     }
   ],
 
   defaultContextByCategory: {
     "Bilim": {
-      conceptTitle: "Bilimsel Okuryazarlık ve Kanıt Değerlendirmesi",
-      whyImportant: "Bilimsel bulgular yalnızca laboratuvarda kalmaz; uzun vadede tıp, mühendislik ve kamu politikalarının temelini oluşturur.",
-      background: "Tek bir haber başlığı yerine araştırmanın örneklem büyüklüğüne, yöntemine ve hakemli dergi kaynağına bakmak doğru yorumlamayı sağlar.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Tarih boyunca bilimsel keşifler (pusula, telgraf, yarı iletken) yeni endüstriler yaratarak küresel ekonomik liderliği belirlemiştir."
+      conceptTitle: "Bilimi Günlük Dille Okumak",
+      whyImportant: "Bilimsel keşifler zamanla sağlığımızı, kullandığımız enerjiyi ve günlük hayatımızı kolaylaştıran ürünlere dönüşür.",
+      background: "Tek bir çarpıcı başlık yerine çalışmanın gerçek kanıtlarına ve resmî üniversite veya dergi kaynağına bakmak en doğru yaklaşımı verir.",
+      crossConnection: "🔗 Ekonomi & Tarih Bağlantısı: Tarih boyunca pusula, elektrik ve bilgisayar gibi buluşları geliştiren toplumlar hem ticarette hem sanayide öne geçmiştir."
     },
     "Türkiye Siyaseti & Gündem": {
-      conceptTitle: "İç Politika ve Kurumsal Denge",
-      whyImportant: "Siyasi aktörlerin açıklamaları ve kurumsal kararlar; ekonomi, hukuk ve toplumsal gündemin önceliklerini doğrudan etkiler.",
-      background: "Haberleri değerlendirirken resmî kurum açıklamaları (Olgu) ile parti/köşe yorumlarını ve teyit edilmemiş kulisleri (İddia) ayırmak gerekir.",
-      crossConnection: "🔗 Finans & Dünya Siyaseti Bağlantısı: İç politika kararları ve reform adımları yabancı sermaye akışını, kredi notunu ve dış politika müzakere zeminini yakından ilgilendirir."
+      conceptTitle: "İç Siyaset ve Günlük Hayat",
+      whyImportant: "Siyasi kararlar ve açıklamalar; yasaları, kamu harcamalarını, vergileri ve halkın günlük gündemini doğrudan şekillendirir.",
+      background: "Siyaset haberlerini okurken resmî kurumların açıkladığı kesin bilgiler ile parti yorumlarını veya henüz doğrulanmamış iddiaları birbirinden ayırmak gerekir.",
+      crossConnection: "🔗 Ekonomi & Dış Politika Bağlantısı: İçerideki siyasi istikrar ve ekonomik kararlar, döviz kurundan yabancı yatırıma ve dış ilişkilerdeki pazarlık gücüne kadar her alanı etkiler."
     },
     "Dünya Siyaseti & Gündem": {
-      conceptTitle: "Jeopolitik ve Uluslararası Çıkarlar",
-      whyImportant: "Küresel siyasetteki kırılmalar; tedarik zincirleri, enerji maliyetleri ve bölgesel güvenlik üzerinden yerel ekonomilere de yansır.",
-      background: "Ülkelerin dış politika hamleleri çoğunlukla güvenlik kaygıları, ticaret yolları ve bölgesel nüfuz dengeleri çerçevesinde şekillenir.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Büyük güç rekabeti hem tarihte (1914 öncesi bloklaşma, Soğuk Savaş) hem bugün ticaret tarifeleri, enerji güvenliği ve altın/rezerv para tercihlerini doğrudan şekillendirir."
+      conceptTitle: "Dünyadaki Olayların Bize Etkisi",
+      whyImportant: "Uzak bir bölgedeki kriz veya ticaret anlaşması; enerji fiyatlarını, gıda tedarikini ve Türkiye'nin ihracatını etkileyerek bize kadar ulaşır.",
+      background: "Ülkeler dış politikada genellikle kendi güvenliklerini, ticaret yollarını ve enerji ihtiyaçlarını korumaya göre hareket eder.",
+      crossConnection: "🔗 Finans & Tarih Bağlantısı: Büyük devletler arasındaki rekabet hem tarihte (I. Dünya Savaşı öncesi ve Soğuk Savaş) hem bugün altın fiyatlarını, gümrük vergilerini ve piyasaları yönlendirir."
     },
     "Finans": {
-      conceptTitle: "Risk, Getiri ve Fiyatlama Mekanizması",
-      whyImportant: "Makroekonomik veriler ve şirket gelişmeleri; yatırım araçlarının fiyatlamasını ve bireysel birikim stratejilerini doğrudan etkiler.",
-      background: "Piyasalar yalnızca bugünkü veriyi değil, merkez bankaları ve şirketlerin gelecek dönem beklentilerini de önceden fiyatlar.",
-      crossConnection: "🔗 Dünya Siyaseti & Tarih Bağlantısı: Piyasalardaki oynaklık çoğu zaman jeopolitik riskler ve enerji/tedarik şoklarıyla tetiklenir; 1929 Buhranı ve 1973 petrol krizi bu iki alanın birbirinden ayrılamayacağını gösterir."
+      conceptTitle: "Piyasaları Basitçe Anlamak",
+      whyImportant: "Ekonomi haberleri birikimlerimizin enflasyon karşısında eriyip erimediğini ve borsadaki şirketlerin gidişatını anlamamızı sağlar.",
+      background: "Borsa, altın ve döviz yalnızca bugünkü habere göre değil, insanların önümüzdeki aylarda faiz ve enflasyonun ne olacağına dair beklentisine göre de hareket eder.",
+      crossConnection: "🔗 Siyaset & Tarih Bağlantısı: Piyasalardaki ani yükseliş ve düşüşlerin arkasında çoğu zaman merkez bankası kararları ve dünyadaki siyasi gerilimler bulunur."
     }
   },
 
   financeConcepts: [
     {
-      title: "Reel Getiri vs. Nominal Getiri",
-      summary: "Bir yatırımın kâğıt üzerindeki kazancı (nominal) değil, enflasyon düşüldükten sonra sağladığı gerçek alım gücü artışı (reel) önemlidir. Formül: ((1 + Nominal) / (1 + Enflasyon)) - 1.",
+      title: "Gerçek (Reel) Kazanç Nedir?",
+      summary: "Paranız bir yılda %40 artmış olabilir; ancak aynı yılda market ve yaşam masrafları %45 zamlandıysa aslında alım gücünüz azalmıştır. Yatırımda önemli olan enflasyonun üzerinde kazanç sağlamaktır.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/r/realrateofreturn.asp"
     },
     {
-      title: "Bileşik Getiri (Compound Interest)",
-      summary: "Elde edilen faiz veya kârın ana paraya eklenerek sonraki dönemlerde kendisinin de getiri üretmesidir. Uzun vadede sermaye büyümesinin temel motorudur.",
+      title: "Bileşik Getiri (Kartopu Etkisi)",
+      summary: "Kazandığınız kârı harcamayıp ana paranın üzerine eklediğinizde, sonraki dönemlerde o kâr da sizin için yeniden kâr üretir. Uzun vadede birikimi büyüten en güçlü yöntem budur.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/c/compoundinterest.asp"
     },
     {
-      title: "F/K Oranı (Price-to-Earnings / P/E Ratio)",
-      summary: "Bir şirketin hisse fiyatının yıllık hisse başı kârına bölünmesiyle bulunur. Yatırımcının şirketin 1 birim kârı için kaç birim fiyat ödemeye razı olduğunu gösterir.",
+      title: "F/K Oranı (Şirket Pahalı mı Ucuz mu?)",
+      summary: "Bir hissenin fiyatının, şirketin hisse başına yıllık kârına bölünmesiyle bulunur. Örneğin F/K 5 ise şirket bugünkü kârıyla kendi değerini kabaca 5 yılda çıkarıyor demektir.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/p/price-earningsratio.asp"
     },
     {
-      title: "Likidite (Liquidity)",
-      summary: "Bir varlığın değerinden büyük kayıp yaşamadan ne kadar hızlı nakde çevrilebildiğidir. Nakit ve kısa vadeli tahviller yüksek likiditeye, gayrimenkul düşük likiditeye sahiptir.",
+      title: "Nakit Olabilme Hızı (Likidite)",
+      summary: "Bir varlığı değerinden büyük zarar etmeden ne kadar çabuk nakit paraya çevirebildiğinizdir. Bankadaki para ve büyük hisseler hemen satılabilir; ev veya arsa satışı ise zaman alır.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/l/liquidity.asp"
     },
     {
-      title: "Portföy Çeşitlendirmesi (Diversification)",
-      summary: "Riski azaltmak için yatırımları birbiriyle aynı yönde hareket etmeyen farklı varlık sınıflarına (hisse, tahvil, altın, nakit) dağıtmaktır.",
+      title: "Sepet Yapmak (Riski Dağıtmak)",
+      summary: "Tüm yumurtaları tek sepete koymamaktır. Birikimi aynı anda yükselmeyen farklı alanlara (hisse, altın, faiz/nakit gibi) bölerek bir taraf düşse bile diğer tarafla denge sağlamaktır.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/d/diversification.asp"
     },
     {
-      title: "Enflasyon ve Satın Alma Gücü",
-      summary: "Mal ve hizmet fiyatlarının genel düzeyindeki sürekli artıştır. Enflasyon yükseldikçe aynı miktardaki parayla alınabilecek ürün miktarı azalır.",
+      title: "Enflasyon ve Alım Gücü",
+      summary: "Çarşı pazardaki ürün ve hizmetlerin genel olarak sürekli pahalanmasıdır. Enflasyon yüksekken nakitte bekleyen paranın alım gücü zamanla azalır.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/i/inflation.asp"
     },
     {
-      title: "Temettü Verimi (Dividend Yield)",
-      summary: "Şirketin yıllık dağıttığı nakit kâr payının hisse fiyatına oranıdır. Düzenli nakit akışı arayan uzun vadeli yatırımcılar için temel ölçüttür.",
+      title: "Temettü (Kâr Payı Dağıtımı)",
+      summary: "Kâr eden bazı borsa şirketleri yıl sonunda kazancının bir kısmını ortaklarına (hisse sahiplerine) nakit olarak öder. Düzenli temettü veren sağlam şirketler uzun vadede tercih edilir.",
       source: "Finansal Okuryazarlık Rehberi",
       url: "https://www.investopedia.com/terms/d/dividendyield.asp"
+    }
+  ],
+
+  stockTips: [
+    {
+      title: "1. Acil İhtiyaç Parasıyla Borsaya Girmeyin",
+      summary: "Önümüzdeki 6–12 ay içinde kira, borç veya ev masrafı için gerekecek parayı hisseye yatırmak risklidir. Borsa geçici olarak düştüğünde zararına satmak zorunda kalabilirsiniz."
+    },
+    {
+      title: "2. Tek Şirkete Değil, Farklı Sektörlere Bölün",
+      summary: "Tüm paranızı tek bir hisseye bağlarsanız o şirkette çıkacak tek bir sorun tüm birikiminizi sarsar. Banka, gıda, sanayi veya enerji gibi farklı alanlara bölerek riski azaltın."
+    },
+    {
+      title: "3. Sadece Fiyatı Düşük Diye Almayın; Kârına ve Borcuna Bakın",
+      summary: "15 TL olan bir hisse pahalı, 400 TL olan bir hisse ucuz olabilir. Önemli olan fiyat etiketi değil; şirketin satışlarını artırıp kâr etmesi ve ağır borç altında olmamasıdır."
+    },
+    {
+      title: "4. Sosyal Medya Söylentisiyle İşlem Yapmayın",
+      summary: "'Yarın uçacak, kaçacak' denilen hisselerde küçük yatırımcı genellikle yüksek fiyattan alım yapar. Şirket haberlerini mutlaka resmî KAP açıklamalarından ve bilançolardan kontrol edin."
+    },
+    {
+      title: "5. Tek Seferde Değil, Kademeli Alım Yapın",
+      summary: "Borsaya ayırdığınız parayı tek günde yatırmak yerine 3–4 parçaya bölüp farklı zamanlarda almak, fiyat düştüğünde daha uygun seviyelerden ortalama düşürme şansı verir."
+    },
+    {
+      title: "6. Düşüşlerde Panik Satışı Zararı Kesinleştirir",
+      summary: "Sağlam şirketlerin hisseleri bile piyasa genelinde ara sıra %10–15 geri çekilebilir. Şirketin işlerinde kalıcı bir bozulma yoksa günlük dalgalanmalarla panik yapmamak gerekir."
+    }
+  ],
+
+  marketSignals: [
+    {
+      label: "Faiz Artarsa / Düşerse",
+      effect: "Faiz yükseldiğinde banka mevduatı risksiz ve cazip hâle gelir; bu yüzden borsaya giren para azalabilir. Faiz indirim sürecine girildiğinde ise şirketlerin kredi yükü hafifler ve borsaya ilgi artabilir."
+    },
+    {
+      label: "Dolar Yükselirse Kim Etkilenir?",
+      effect: "Yurt dışına ürün satan (ihracatçı) şirketlerin TL bazlı geliri artar. Buna karşılık ham maddesini veya enerjisini dolarla ithal eden şirketlerin maliyeti yükselir."
+    },
+    {
+      label: "Altın Ne Zaman Yükselir veya Düşer?",
+      effect: "Dünyada savaş/kriz korkusu arttığında veya ABD faiz indirimi beklenince yatırımcılar güvenli liman olarak altına yönelir. Gram altın hem dünya ons fiyatına hem de Türkiye'deki dolar kuruna bağlıdır."
+    },
+    {
+      label: "BIST 100 ve Bilanço Etkisi",
+      effect: "Bilanço dönemlerinde satışları ve net kârı beklentinin üzerinde gelen şirketlerin hisseleri genelde alım görür. Beklentinin altında kâr açıklayan hisselerde ise kısa süreli satış baskısı oluşabilir."
     }
   ],
 
@@ -176,20 +229,20 @@ window.BRIEFING_STATIC = {
       category: "Türk & İslam Tarihi",
       era: "14. – 15. Yüzyıl",
       period: "1336 – 1405",
-      geography: "Maveraünnehir (Özbekistan), İran, Kafkasya, Hindistan ve Anadolu",
+      geography: "Orta Asya (Özbekistan), İran, Kafkasya, Hindistan ve Anadolu",
       title: "Emir Timur ve Timur İmparatorluğu: Bozkırdan Cihan Hakimiyetine",
-      howItStarted: "TDV İslam Ansiklopedisi ve Britannica kayıtlarına göre Timur, 1336'da bugünkü Özbekistan sınırlarındaki Keş (Şehrisebz) yakınlarında Türkleşmiş Moğol Barlas boyuna mensup yerel bir bey olan Taragay'ın oğlu olarak doğdu. Döneminde Cengiz Han soyundan gelen Çağatay Hanlığı iç çekişmelerle parçalanmıştı. Gençlik yıllarında girdiği bir çatışmada sağ bacağından ve elinden yaralandığı için rakipleri ona Farsça 'Timurlenk' (Aksak Timur) adını verdi. Cengiz soyundan gelmediği için 'Han' unvanı alamadı; bunun yerine 'Emir' ve Cengiz soyundan bir prensesle evlenerek 'Gürkan' (Damat) unvanını kullandı.",
-      turningPoint: "Asıl kırılma 1369–1370'te yaşandı. Timur önce ittifak yaptığı kayınbiraderi Emir Hüseyin ile birlikte Maveraünnehir'deki rakiplerini saf dışı bıraktı, ardından Belh'te Emir Hüseyin'i yenerek bölgenin tek hâkimi oldu ve Semerkant'ı başkent ilan etti. Bu zaferle yerel bir kabile liderliğinden düzenli imparatorluk ordusu kuran devlet kurucusuna dönüştü.",
+      howItStarted: "Timur, 1336 yılında bugünkü Özbekistan topraklarındaki Şehrisebz yakınlarında, yerel bir bey olan Taragay'ın oğlu olarak dünyaya geldi. O dönemde Orta Asya'daki büyük Moğol devleti iç kavgalar yüzünden parçalanmış durumdaydı. Gençliğinde girdiği bir çatışmada sağ bacağından ve elinden yaralandığı için rakipleri ona 'Aksak Timur' anlamına gelen Timurlenk adını verdi. Cengiz Han soyundan gelmediği için 'Han' unvanı yerine 'Emir' ve hanedan damadı anlamında 'Gürkan' unvanını kullandı.",
+      turningPoint: "Timur önce kayınbiraderi Emir Hüseyin ile güç birliği yaparak bölgedeki rakip beyleri devre dışı bıraktı. Ardından 1370 yılında Belh şehrinde Emir Hüseyin'i de yenerek Maveraünnehir bölgesinin tek hakimi oldu, Semerkant'ı başkent seçti ve dağınık boylardan düzenli, çok güçlü bir ordu kurdu.",
       warsAndRivals: [
-        "Harezm ve İran Seferleri (1379–1393): Celayirliler ve Muzafferîlerle savaştı; İran, Irak ve Azerbaycan'ı topraklarına kattı (Kazanan: Timur).",
-        "Altın Orda / Toktamış (1391 Kunduzca & 1395 Terek Muharebeleri): Tahta çıkmasına yardım ettiği Altın Orda Hanı Toktamış'ın kendisine karşı sefere çıkması üzerine kuzeye yürüdü ve iki büyük meydan savaşını da kazandı. Altın Orda'nın zayıflaması dolaylı olarak Moskova Knezliği'nin yükselişini kolaylaştırdı.",
-        "Delhi Sultanlığı (1398): Kuzey Hindistan'a yürüyerek Tuğluklu Sultanı II. Mahmud Han'ın ordusunu yendi ve Delhi'ye girdi (Kazanan: Timur).",
-        "Memlük Devleti (1400–1401): Suriye'de Halep ve Şam önlerinde Memlük kuvvetlerini mağlup etti (Kazanan: Timur).",
-        "Osmanlı Devleti / Yıldırım Bayezid — 1402 Ankara Savaşı: Anadolu beyliklerinin Timur'a sığınması ve iki hükümdar arasındaki sert mektuplaşmalar savaşı tetikledi. 28 Temmuz 1402'de Çubuk Ovası'nda Osmanlı safındaki bazı Anadolu beylik askerleri ve Kara Tatarların saf değiştirmesiyle Timur kesin zafer kazandı; Yıldırım Bayezid esir düştü."
+        "İran ve Harezm Seferleri (1379–1393): İran, Irak ve Azerbaycan bölgesindeki devletleri yenerek tüm İran coğrafyasını egemenliğine aldı.",
+        "Altın Orda / Toktamış Savaşları (1391 & 1395): Tahta çıkmasına yardım ettiği Altın Orda hükümdarı Toktamış kendisine cephe alınca kuzeye yürüdü ve iki büyük savaşı da kazandı. Altın Orda'nın dağılması sonraki yıllarda Moskova Knezliği'nin (Rusya'nın) güçlenmesinin önünü açtı.",
+        "Hindistan Seferi (1398): Kuzey Hindistan'daki Delhi Sultanlığı ordusunu mağlup edip Delhi şehrine girdi.",
+        "Memlük Seferi (1400–1401): Suriye'de Halep ve Şam önlerinde dönemin güçlü Mısır-Suriye devleti Memlükleri yendi.",
+        "Osmanlı ile Ankara Savaşı (1402): Anadolu beyliklerinin Timur'a sığınması ve iki hükümdar arasındaki sert mektuplaşmalar sonucu 28 Temmuz 1402'de Ankara Çubuk Ovası'nda Yıldırım Bayezid ile karşılaştı. Savaş sırasında bazı Anadolu askerlerinin saf değiştirmesiyle Timur kesin bir zafer kazandı ve Bayezid esir düştü."
       ],
-      howTableChanged: "Timur meydan savaşlarında yenilgi almadı; 1405'te Çin (Ming Hanedanı) seferine çıkarken Otrar'da hastalanarak öldü. Sonrasında Anadolu'da Osmanlı Devleti 11 yıl süren 'Fetret Devri'ne girdi ve İstanbul'un fethi yaklaşık yarım yüzyıl gecikti. Öte yandan Timur'un Semerkant'ta topladığı bilgin ve sanatçılar sayesinde torunu Uluğ Bey döneminde astronomi ve mimaride 'Timurlu Rönesansı' yaşandı; torunlarından Babür Şah ise 1526'da Hindistan'da Babür İmparatorluğu'nu kurdu.",
-      crossConnection: "Orta Asya ticaret koridorları (bugünkü Orta Koridor / Kuşak-Yol tartışmaları) ve Semerkant eksenli bölgesel güç dengeleri, Timur döneminden günümüze jeopolitik stratejinin değişmeyen eksenlerindendir; Rusya'nın yükselişinde Altın Orda'nın dağılmasının oynadığı rol bugün de Avrasya jeopolitiğini anlamada anahtardır.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Timur' maddesi, İsmail Aka); Encyclopaedia Britannica ('Timur'); Wikipedia TR ('Timur', 'Ankara Savaşı').",
+      howTableChanged: "Girdiği büyük meydan savaşlarının hiçbirini kaybetmeyen Timur, 1405 yılında Çin seferine giderken yolda hastalanarak hayatını kaybetti. Ankara yenilgisinin ardından Osmanlı Devleti 11 yıl süren bir taht kavgası dönemine (Fetret Devri) girdi ve İstanbul'un fethi yaklaşık 50 yıl gecikti. Öte yandan Timur'un Semerkant'ta topladığı bilim insanları sayesinde torunu Uluğ Bey döneminde astronomi ve mimaride büyük bir parlama yaşandı; bir başka torunu Babür Şah ise Hindistan'da Babür İmparatorluğu'nu kurdu.",
+      crossConnection: "Orta Asya ticaret koridorları (bugünkü Orta Koridor ve Kuşak-Yol projeleri) Timur döneminden bugüne Avrasya ticaretinin kalbi olmayı sürdürüyor. Altın Orda'nın yıkılışıyla Rusya'nın büyümesi de bugünkü Doğu Avrupa dengelerini anlamak için önemli bir arka plandır.",
+      sourcesCited: "TDV İslam Ansiklopedisi ('Timur', İsmail Aka); Encyclopaedia Britannica ('Timur'); Wikipedia TR ('Timur', 'Ankara Savaşı').",
       links: [
         { label: "TDV İslam Ansiklopedisi: Timur", url: "https://islamansiklopedisi.org.tr/timur" },
         { label: "Wikipedia: Timur", url: "https://tr.wikipedia.org/wiki/Timur" },
@@ -202,15 +255,15 @@ window.BRIEFING_STATIC = {
       era: "15. Yüzyıl (Orta Çağ → Yeni Çağ)",
       period: "6 Nisan – 29 Mayıs 1453",
       geography: "İstanbul, Boğazlar ve Marmara Havzası",
-      title: "İstanbul'un Fethi (1453): Bizans'tan Osmanlı Cihan İmparatorluğuna",
-      howItStarted: "TDV İslam Ansiklopedisi'ne göre 1453'te Bizans İmparatorluğu yalnızca İstanbul sur içi, Mora'nın bir bölümü ve birkaç adadan ibaret küçük bir devlete dönüşmüştü. Ancak şehir, Osmanlı'nın Anadolu ve Rumeli topraklarını ikiye bölüyordu. 1451'de ikinci kez tahta çıkan 19 yaşındaki Sultan II. Mehmed, başkenti Edirne'den buraya taşıyıp devleti merkezî bir imparatorluğa dönüştürmek için Boğazkesen (Rumeli Hisarı) inşasıyla hazırlıklara başladı.",
-      turningPoint: "Bizans'ın Haliç girişini kalın bir zincirle kapatması üzerine Osmanlı donanması şehrin zayıf deniz surlarına yanaşamadı. Kırılma noktası 22 Nisan 1453 gecesi II. Mehmed'in yaklaşık 70 gemiyi Dolmabahçe'den Kasımpaşa'ya yağlı kızaklar üzerinden karadan yürüterek Haliç'e indirmesi ve Macar usta Urban'ın döktüğü büyük kuşatma toplarıyla kara surlarında gedikler açması oldu.",
+      title: "İstanbul'un Fethi (1453): Fatih Sultan Mehmed ve Cihan Devleti",
+      howItStarted: "1453 yılına gelindiğinde bin yıllık Bizans İmparatorluğu yalnızca İstanbul surlarının içi ve birkaç küçük adadan ibaret kalmıştı; ancak şehir konumu gereği Osmanlı'nın Anadolu ile Rumeli topraklarını birbirinden ayırıyordu. 1451'de henüz 19 yaşındayken ikinci kez tahta çıkan II. Mehmed, başkenti İstanbul'a taşımak amacıyla Boğaz'ın dar yerine Rumeli Hisarı'nı yaptırdı ve büyük kuşatma hazırlıklarını tamamladı.",
+      turningPoint: "Bizans ordusu Haliç girişini kalın bir demir zincirle kapatarak Osmanlı gemilerinin içeri girmesini engellemişti. Bunun üzerine II. Mehmed, 22 Nisan 1453 gecesi yaklaşık 70 gemiyi Dolmabahçe kıyısından yağlı kızaklar üzerinde karadan yürüterek Kasımpaşa'dan Haliç'e indirdi; eş zamanlı olarak dev kuşatma toplarıyla güçlü kara surlarında gedikler açıldı.",
       warsAndRivals: [
-        "Osmanlı Devleti (II. Mehmed) vs. Bizans İmparatorluğu (XI. Konstantinos) ve Cenevizli Giovanni Giustiniani komutasındaki savunma birlikleri: 53 gün süren kuşatma sonucunda 29 Mayıs 1453 sabahı Osmanlı ordusu şehre girdi (Kazanan: Osmanlı Devleti)."
+        "Osmanlı Devleti (II. Mehmed) ve Bizans İmparatorluğu (XI. Konstantinos ile Cenevizli Giovanni Giustiniani komutasındaki savunma güçleri): 53 gün süren kuşatmanın ardından 29 Mayıs 1453 sabahı Osmanlı ordusu şehri fethetti."
       ],
-      howTableChanged: "Doğu Roma (Bizans) İmparatorluğu resmen sona erdi. İstanbul Osmanlı başkenti oldu ve Osmanlı bir bölgesel güçten cihan imparatorluğuna yükseldi. Büyük kuşatma toplarının kalın kale surlarını yıkabileceğinin kanıtlanması Avrupa'da feodal şatoların önemini azaltırken, Doğu ticaret yollarının Osmanlı denetimine geçmesi Avrupalı denizcilerin okyanuslara açılarak Coğrafi Keşifleri başlatmasında etkili oldu.",
-      crossConnection: "Ticaret yollarının jeopolitik kontrolünün alternatif rota ve finans merkezleri doğurması bugünkü deniz taşımacılığı ve ticaret savaşlarıyla birebir örtüşür; İstanbul Boğazı'nın stratejik statüsü Montrö Sözleşmesi'ne uzanan küresel deniz ticaretinin kalbinde yer almayı sürdürmektedir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Mehmed II' maddesi, Halil İnalcık); Wikipedia TR ('İstanbul'un Fethi').",
+      howTableChanged: "Bin yılı aşkın Doğu Roma (Bizans) İmparatorluğu tarih sahnesinden silindi, İstanbul Osmanlı'nın yeni başkenti oldu ve Osmanlı bir beylik-devletten cihan imparatorluğuna dönüştü. Dev topların kalın kale surlarını yıkabildiğinin görülmesi Avrupa'da derebeylik kalelerinin devrini kapattı. İpek ve Baharat ticaret yollarının Osmanlı denetimine girmesi üzerine Avrupalı denizciler yeni ticaret rotaları aramak için okyanuslara açıldı ve Coğrafi Keşifler başladı.",
+      crossConnection: "Ticaret yolları tek bir gücün kontrolüne geçtiğinde rakip ülkelerin yeni deniz rotaları ve ticaret koridorları araması bugünkü küresel deniz taşımacılığı ve ticaret rekabetiyle birebir aynıdır; İstanbul Boğazı ise günümüzde hâlâ dünya deniz ticaretinin kilit noktalarından biridir.",
+      sourcesCited: "TDV İslam Ansiklopedisi ('Mehmed II', Halil İnalcık); Wikipedia TR ('İstanbul'un Fethi').",
       links: [
         { label: "TDV İslam Ansiklopedisi: II. Mehmed", url: "https://islamansiklopedisi.org.tr/mehmed-ii" },
         { label: "Wikipedia: İstanbul'un Fethi", url: "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27un_Fethi" }
@@ -222,15 +275,15 @@ window.BRIEFING_STATIC = {
       era: "11. Yüzyıl",
       period: "26 Ağustos 1071",
       geography: "Muş / Malazgirt Ovası (Doğu Anadolu)",
-      title: "Malazgirt Meydan Muharebesi (1071): Anadolu'nun Kapısı Nasıl Açıldı?",
-      howItStarted: "11. yüzyılda Orta Asya'dan batıya göç eden Oğuz Türkleri, Büyük Selçuklu Devleti çatısı altında İran ve Irak'a hâkim olmuştu. Türkmen akıncıları Doğu Anadolu sınırlarına seferler düzenliyordu. Bu akınları kalıcı olarak durdurmak isteyen Bizans İmparatoru IV. Romen Diyojen, aralarında Peçenek ve Uz paralı askerlerinin de bulunduğu büyük bir orduyla doğuya yürüdü.",
-      turningPoint: "Sultan Alparslan asıl olarak Mısır/Suriye seferindeyken Bizans ordusunun Doğu Anadolu'ya ilerlediğini öğrenince yönünü kuzeye çevirdi. Savaş günü Bizans ordusundaki Türk kökenli Uz ve Peçenek birliklerinin Selçuklu tarafına geçmesi ve Alparslan'ın uyguladığı sahte ricat (Turan/Hilal) taktiği Bizans merkezini kuşatarak sonucu belirledi.",
+      title: "Malazgirt Meydan Muharebesi (1071): Anadolu'nun Türklere Açılışı",
+      howItStarted: "11. yüzyılda Orta Asya'dan batıya göç eden Oğuz Türkleri, Büyük Selçuklu Devleti yönetiminde İran ve Irak coğrafyasına yerleşmişti. Selçuklu akıncılarının Doğu Anadolu'ya düzenlediği seferleri durdurmak isteyen Bizans İmparatoru IV. Romen Diyojen, aralarında farklı milletlerden paralı askerlerin de bulunduğu çok büyük bir ordu toplayarak doğuya doğru harekete geçti.",
+      turningPoint: "O sırada Suriye seferinde olan Büyük Selçuklu Sultanı Alparslan, Bizans ordusunun yaklaştığını öğrenince hızla kuzeye, Malazgirt'e döndü. 26 Ağustos 1071'deki savaş sırasında Bizans ordusundaki Türk kökenli Uz ve Peçenek askerlerinin Selçuklu safına geçmesi ve Alparslan'ın uyguladığı 'sahte geri çekilme ile çembere alma' (Hilal) taktiği Bizans ordusunu tamamen dağıttı.",
       warsAndRivals: [
-        "Büyük Selçuklu Devleti (Sultan Alparslan) vs. Bizans İmparatorluğu (IV. Romen Diyojen): 26 Ağustos 1071'de Malazgirt'te karşı karşıya geldiler. Bizans ordusu bozguna uğradı ve İmparator Romen Diyojen esir alındı (Kazanan: Büyük Selçuklu Devleti)."
+        "Büyük Selçuklu Devleti (Sultan Alparslan) ve Bizans İmparatorluğu (IV. Romen Diyojen): Malazgirt Ovası'nda yapılan meydan savaşını Büyük Selçuklu Devleti kazandı ve Bizans İmparatoru tarihte ilk kez bir Türk hükümdara esir düştü."
       ],
-      howTableChanged: "Bizans'ın doğu sınır savunması çöktü. Kısa süre içinde Anadolu'da ilk Türk beylikleri (Danişmentliler, Saltuklular, Mengücekliler) ve İznik merkezli Türkiye Selçuklu Devleti kuruldu. Anadolu'nun Türkleşmesi ve İslamlaşması süreci hızlanırken, Bizans'ın Batı'dan yardım istemesi 1096'da Haçlı Seferleri'nin başlamasına giden yolu açtı.",
-      crossConnection: "Anadolu'nun Asya ile Avrupa arasında bir geçiş ve enerji/ticaret köprüsü olma özelliği bin yıl sonra da Türkiye'nin dış politika ve lojistik öneminin temelini oluşturmaktadır.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Malazgirt Savaşı' maddesi); Wikipedia TR ('Malazgirt Meydan Muharebesi').",
+      howTableChanged: "Bizans'ın doğu sınır savunması çöktü. Bu zaferden kısa süre sonra Anadolu'da Danişmentliler, Saltuklular, Mengücekliler gibi ilk Türk beylikleri ve ardından İznik merkezli Türkiye Selçuklu Devleti kuruldu. Anadolu'nun kalıcı Türk yurdu hâline gelme süreci başladı; Bizans'ın Avrupa'dan yardım istemesi ise 1096'da Haçlı Seferleri'nin başlamasına zemin hazırladı.",
+      crossConnection: "Anadolu'nun Asya ile Avrupa arasında bir geçiş köprüsü olması bin yıl önce olduğu gibi bugün de Türkiye'nin ticaret, enerji ve dış politika öneminin ana nedenidir.",
+      sourcesCited: "TDV İslam Ansiklopedisi ('Malazgirt Savaşı'); Wikipedia TR ('Malazgirt Meydan Muharebesi').",
       links: [
         { label: "TDV İslam Ansiklopedisi: Malazgirt", url: "https://islamansiklopedisi.org.tr/malazgirt-savasi" },
         { label: "Wikipedia: Malazgirt", url: "https://tr.wikipedia.org/wiki/Malazgirt_Meydan_Muharebesi" }
@@ -242,14 +295,14 @@ window.BRIEFING_STATIC = {
       era: "18. Yüzyıl (Yakın Çağ)",
       period: "1789 – 1799",
       geography: "Fransa ve Avrupa",
-      title: "Fransız İhtilali (1789): Kralın Tebası Olmaktan Yurttaşlığa",
-      howItStarted: "1780'lerde Fransa ağır bir mali kriz içindeydi; Yedi Yıl Savaşları ve Amerika Bağımsızlık Savaşı'na yapılan harcamalar hazineyi tüketmiş, kötü tarım sezonları kıtlığa yol açmıştı. Toplum üç zümreye ayrılmıştı: vergi muafiyetine sahip Ruhban ve Soylular ile tüm vergi yükünü taşıyan halk/burjuvazi. Kral XVI. Louis yeni vergiler için meclisi (Etats-Généraux) toplamak zorunda kaldı.",
-      turningPoint: "Üçüncü Meclis temsilcilerinin kendilerini 'Ulusal Meclis' ilan etmesinin ardından 14 Temmuz 1789'da Paris halkının monarşinin baskı simgesi Bastille Kalesi'ni basması ve Ağustos 1789'da 'İnsan ve Yurttaş Hakları Bildirisi'nin kabul edilmesi geri dönüşsüz kırılmayı oluşturdu.",
+      title: "Fransız İhtilali (1789): Kral Yönetiminden Yurttaş Haklarına Geçiş",
+      howItStarted: "1780'lerde Fransa büyük bir ekonomik krizin ve açlığın içindeydi. Din adamları ve soylular vergi ödemezken tüm vergi yükü sıradan halkın ve tüccarların sırtındaydı. Kral XVI. Louis yeni vergi toplayabilmek için uzun yıllar sonra meclisi toplamak zorunda kalınca halk temsilcileri haksız düzene itiraz etti.",
+      turningPoint: "Halk temsilcilerinin kendilerini 'Ulusal Meclis' ilan etmesinin hemen ardından 14 Temmuz 1789'da Paris halkı kralın baskı sembolü olan Bastille Hapishanesi'ni bastı. Kısa süre sonra herkesin eşit haklara sahip olduğunu ilan eden 'İnsan ve Yurttaş Hakları Bildirisi' kabul edildi.",
       warsAndRivals: [
-        "Devrimci Fransa vs. Avrupa Monarşileri Koalisyonu (Avusturya, Prusya, İngiltere): Devrimin yayılmasını engellemek isteyen krallıklar Fransa ile savaştı; iç politikada ise Jakoben döneminde Kral XVI. Louis idam edildi ve 1799'da Napolyon Bonapart iktidarı devraldı."
+        "Devrimci Fransa ve Avrupa Krallıkları (Avusturya, Prusya, İngiltere): Halkın kralı devirmesi kendi tahtlarını tehlikeye attığı için Avrupa krallıkları Fransa'ya savaş açtı. İçerideki çalkantılar sonrası Kral XVI. Louis idam edildi ve 1799'da ordu komutanı Napolyon Bonapart yönetimi devraldı."
       ],
-      howTableChanged: "Ulusal egemenlik, milliyetçilik, laiklik ve anayasal haklar fikri tüm dünyaya yayıldı. Osmanlı ve Avusturya-Macaristan gibi çok uluslu imparatorluklar milliyetçilik akımlarıyla sarsıldı; modern siyasetteki 'sağ' ve 'sol' kavramları bile Fransız Meclisi'ndeki oturma düzeninden doğdu.",
-      crossConnection: "Devletin kamu borcu ve vergi adaletsizliğinin büyük toplumsal/siyasal kırılmalara dönüşebilmesi (1789 Fransa mali krizi) bugün de enflasyon, vergi politikası ve bütçe disiplini tartışmalarının temel tarihsel dersidir.",
+      howTableChanged: "Kralın tek başına karar verdiği dönem kapanmaya başladı; özgürlük, eşitlik, millet egemenliği ve anayasal haklar fikri tüm Avrupa'ya yayıldı. Çok uluslu imparatorluklarda (Osmanlı ve Avusturya gibi) milletlerin kendi devletini kurma isteği güçlendi. Bugün siyasette kullandığımız 'sağ' ve 'sol' kavramları bile Fransız Meclisi'ndeki oturma düzeninden doğdu.",
+      crossConnection: "Ağır vergi yükü, hayat pahalılığı ve gelir adaletsizliğinin büyük toplumsal sarsıntılara yol açabilmesi (1789 Fransa krizi), bugün de ülkelerin bütçe ve vergi politikalarını oluştururken göz önünde bulundurduğu en önemli tarihsel derstir.",
       sourcesCited: "Encyclopaedia Britannica ('French Revolution'); Wikipedia TR ('Fransız Devrimi').",
       links: [
         { label: "Wikipedia: Fransız Devrimi", url: "https://tr.wikipedia.org/wiki/Frans%C4%B1z_Devrimi" },
@@ -262,16 +315,16 @@ window.BRIEFING_STATIC = {
       era: "20. Yüzyıl (Cumhuriyet)",
       period: "1919 – 1923",
       geography: "Anadolu ve Trakya",
-      title: "Türk Kurtuluş Savaşı ve Cumhuriyetin İlanı: Millî Mücadele",
-      howItStarted: "I. Dünya Savaşı sonrası 30 Ekim 1918'de imzalanan Mondros Mütarekesi'nin ardından İtilaf Devletleri stratejik noktaları işgal etti; 15 Mayıs 1919'da İzmir'e Yunan kuvvetleri çıktı. Anadolu'da bölgesel Müdafaa-i Hukuk cemiyetleri ve Kuvâ-yi Milliye birlikleri oluştu.",
-      turningPoint: "Mustafa Kemal Paşa'nın 19 Mayıs 1919'da Samsun'a çıkması, Amasya Genelgesi ile Erzurum ve Sivas Kongreleri'nde yerel direnişi ulusal çatı altında birleştirmesi ve 23 Nisan 1920'de Ankara'da TBMM'nin açılması düzenli orduya ve millî egemenliğe geçişin dönüm noktası oldu.",
+      title: "Türk Kurtuluş Savaşı ve Cumhuriyetin İlanı (1919–1923)",
+      howItStarted: "I. Dünya Savaşı sonunda Osmanlı orduları dağıtılıp Anadolu'nun dört bir yanı işgal edilmeye başlanınca, 15 Mayıs 1919'da İzmir'e Yunan ordusu çıktı. Mustafa Kemal Paşa'nın 19 Mayıs 1919'da Samsun'a çıkışıyla yerel direniş grupları tek bir merkezde birleştirildi; Erzurum ve Sivas Kongreleri ile ulusal bağımsızlık kararı alındı.",
+      turningPoint: "23 Nisan 1920'de Ankara'da Türkiye Büyük Millet Meclisi'nin açılmasıyla halk kendi yönetimini kurdu ve dağınık milis güçlerinden düzenli orduya geçildi. Üç cephede yürütülen zorlu mücadelelerle işgal güçleri geri püskürtüldü.",
       warsAndRivals: [
-        "Doğu Cephesi (1920): Kâzım Karabekir komutasındaki birlikler doğu sınırını güvenceye aldı ve Gümrü Antlaşması imzalandı.",
-        "Güney Cephesi (1919–1921): Antep, Maraş ve Urfa'daki direnişin ardından Sakarya zaferi sonrası Fransa ile Ankara Antlaşması imzalandı.",
-        "Batı Cephesi (1921–1922): I. ve II. İnönü, Sakarya Meydan Muharebesi ve 26–30 Ağustos 1922 Büyük Taarruz (Başkomutanlık Meydan Muharebesi) ile Yunan ordusu Anadolu'dan çıkarıldı (Kazanan: TBMM Orduları)."
+        "Doğu Cephesi (1920): Kâzım Karabekir komutasındaki birlikler doğu sınırını güvence altına aldı ve Gümrü Antlaşması imzalandı.",
+        "Güney Cephesi (1919–1921): Antep, Maraş ve Urfa'daki halk direnişlerinin ardından Sakarya zaferi sonrası Fransa ile Ankara Antlaşması yapıldı.",
+        "Batı Cephesi (1921–1922): I. ve II. İnönü savaşları, Sakarya Meydan Muharebesi ve 26–30 Ağustos 1922 Büyük Taarruz sonucunda Yunan ordusu Anadolu'dan çıkarıldı ve Türkiye Büyük Millet Meclisi orduları kesin zafer kazandı."
       ],
-      howTableChanged: "24 Temmuz 1923 Lozan Barış Antlaşması ile yeni Türk devletinin bağımsızlığı ve sınırları uluslararası alanda tescillendi, kapitülasyonlar kaldırıldı. 29 Ekim 1923'te Cumhuriyet ilan edilerek laik, anayasal ve ulus egemenliğine dayalı Türkiye Cumhuriyeti kuruldu.",
-      crossConnection: "Kapitülasyonların kaldırılmasıyla kazanılan ekonomik ve gümrük egemenliği, bugün Türkiye'nin AB Gümrük Birliği, merkez bankası bağımsızlığı ve sanayi politikası tartışmalarının hukuki ve iktisadi zeminini oluşturur.",
+      howTableChanged: "24 Temmuz 1923 Lozan Barış Antlaşması ile yeni Türk devletinin bağımsızlığı ve sınırları tüm dünyaya kabul ettirildi; yabancı devletlere tanınan ekonomik ayrıcalıklar (kapitülasyonlar) tamamen kaldırıldı. 29 Ekim 1923'te Cumhuriyet ilan edilerek modern Türkiye Cumhuriyeti kuruldu.",
+      crossConnection: "Lozan'da yabancı ekonomik ayrıcalıkların kaldırılması, bugün Türkiye'nin kendi gümrük kurallarını, sanayi politikasını ve ekonomik bağımsızlığını belirleyebilmesinin temel hukuki dayanağıdır.",
       sourcesCited: "TDV İslam Ansiklopedisi ('Millî Mücadele'); Türk Tarih Kurumu / Wikipedia TR ('Türk Kurtuluş Savaşı').",
       links: [
         { label: "Wikipedia: Türk Kurtuluş Savaşı", url: "https://tr.wikipedia.org/wiki/T%C3%BCrk_Kurtulu%C5%9F_Sava%C5%9F%C4%B1" },
@@ -284,16 +337,16 @@ window.BRIEFING_STATIC = {
       era: "20. Yüzyıl",
       period: "1947 – 1991",
       geography: "Küresel (Avrupa, Kore, Küba, Vietnam, Afganistan, Uzay)",
-      title: "Soğuk Savaş: ABD ile SSCB Rekabeti Nasıl Başladı ve Bitti?",
-      howItStarted: "II. Dünya Savaşı'nın 1945'te sona ermesinden hemen sonra savaşın iki büyük galibi ABD ve Sovyetler Birliği arasında ideolojik ve jeopolitik rekabet başladı. Doğu Avrupa'da Sovyet etkisindeki yönetimler, Batı'da ise Marshall Planı ve NATO (1949) kuruldu; Almanya ve Berlin ikiye bölündü.",
-      turningPoint: "İki tarafın da nükleer silahlara sahip olması ('Karşılıklı Kesin Yıkım') doğrudan sıcak savaşı caydırdı; bunun yerine 1962 Küba Füze Krizi gibi diplomatik gerilimler, üçüncü ülkelerde vekâlet savaşları ve Uzay Yarışı öne çıktı.",
+      title: "Soğuk Savaş (1947–1991): ABD ile Sovyetler Birliği Rekabeti",
+      howItStarted: "II. Dünya Savaşı 1945'te bittikten hemen sonra savaşın iki büyük galibi ABD (kapitalist blok) ile Sovyetler Birliği (komünist blok) arasında dünyayı paylaşma yarışı başladı. Batı'da NATO ittifakı, Doğu'da ise Varşova Paktı kuruldu; Almanya ve Berlin duvarlarla ikiye ayrıldı.",
+      turningPoint: "İki süper gücün de nükleer silahlara sahip olması doğrudan savaşmalarını engelledi; çünkü açılacak bir nükleer savaş iki tarafı da yok edecekti. Bu yüzden doğrudan çatışmak yerine 1962 Küba Füze Krizi gibi diplomatik gerginlikler, Uzay Yarışı ve başka ülkelerdeki yerel savaşlarda birbirlerinin rakiplerini destekleme yolu seçildi.",
       warsAndRivals: [
-        "Kore Savaşı (1950–1953): Kuzey Kore (Çin/SSCB destekli) vs. Güney Kore (BM/ABD ve Türkiye Tugayı) — 38. paralelde ateşkesle sonlandı.",
-        "Vietnam Savaşı (1955–1975): ABD güneyi destekledi ancak 1973'te çekildi; Kuzey Vietnam birleşmeyi sağladı.",
-        "Uzay Yarışı: SSCB ilk yapay uydu Sputnik (1957) ve Yuri Gagarin (1961) ile öne geçti; ABD 1969'da Apollo 11 ile Ay'a insan indirdi."
+        "Kore Savaşı (1950–1953): Kuzey Kore (Sovyet ve Çin destekli) ile Güney Kore (ABD, BM ve Türkiye Tugayı) savaştı; ülke 38. paralelde ikiye bölünerek ateşkes yapıldı.",
+        "Vietnam Savaşı (1955–1975): ABD güneyi destekledi ancak ağır kayıplar sonrası 1973'te çekildi ve Kuzey Vietnam tüm ülkeyi birleştirdi.",
+        "Uzay Yarışı: Sovyetler 1957'de ilk uyduyu ve 1961'de ilk insanı (Yuri Gagarin) uzaya gönderdi; ABD ise 1969'da Apollo 11 ile Ay'a insan indirdi."
       ],
-      howTableChanged: "Ekonomik durgunluk, silahlanma maliyeti ve Afganistan müdahalesinin ardından Gorbaçov'un reformları SSCB'yi koruyamadı. 1989'da Berlin Duvarı yıkıldı, 1991'de SSCB 15 devlete bölündü. Bugünkü internetin öncülü ARPANET ve GPS altyapısı da bu dönemdeki savunma araştırmalarından doğdu.",
-      crossConnection: "Bugün ABD-Çin çip/yapay zekâ rekabeti ve Doğu Avrupa'daki NATO güvenlik gerilimleri sıkça 'Yeni Soğuk Savaş' terimiyle karşılaştırılıyor; ayrıca devletlerin Ar-Ge harcamalarının (internet, GPS) sonradan özel sektör borsalarını büyütmesi bilim-finans bağının en net örneğidir.",
+      howTableChanged: "Aşırı silahlanma harcamaları ve ekonomik durgunluk Sovyetler Birliği'ni içeriden zayıflattı. 1989'da Berlin Duvarı yıkıldı, 1991'de Sovyetler Birliği dağılarak 15 bağımsız devlete ayrıldı. Bugün günlük hayatta kullandığımız internetin temeli ve navigasyon (GPS) sistemleri de o dönemdeki savunma araştırmalarından doğdu.",
+      crossConnection: "Bugün ABD ile Çin arasındaki çip ve yapay zekâ yarışı sıkça 'Yeni Soğuk Savaş' olarak adlandırılıyor. Ayrıca devletlerin savunma için yaptığı teknoloji yatırımlarının (internet, GPS) sonradan milyarlarca dolarlık dev borsa şirketleri doğurması bilim-ekonomi bağının en net örneğidir.",
       sourcesCited: "Encyclopaedia Britannica ('Cold War'); Wikipedia TR ('Soğuk Savaş').",
       links: [
         { label: "Wikipedia: Soğuk Savaş", url: "https://tr.wikipedia.org/wiki/So%C4%9Fuk_Sava%C5%9F" },
@@ -306,16 +359,16 @@ window.BRIEFING_STATIC = {
       era: "13. Yüzyıl",
       period: "1206 – 1227",
       geography: "Moğolistan Bozkırlarından Çin, Orta Asya, İran ve Doğu Avrupa'ya",
-      title: "Cengiz Han ve Moğol İmparatorluğu: Tarihin En Büyük Bitişik Devleti",
-      howItStarted: "Britannica ve TDV İslam Ansiklopedisi'ne göre asıl adı Temücin (y. 1162) olan Cengiz Han, babası Yesügey'in öldürülmesinin ardından bozkırda ailesiyle hayatta kalma mücadelesi verdi. O dönemde Moğolistan'daki kabileler birbirleriyle kan davası içindeydi. Temücin, soy yerine yeteneğe (liyakate) dayalı bir ordu kurarak boyları birleştirdi ve 1206 kurultayında 'Cengiz Han' ilan edildi.",
-      turningPoint: "İlk büyük batı kırılması 1218'de Harzemşahlar Devleti ile yaşandı. Cengiz Han başlangıçta ticaret anlaşması istemişti; ancak Otrar valisinin Moğol ticaret kervanını casusluk suçlamasıyla katletmesi ve ardından gönderilen elçilerin öldürülmesi batıya yönelik büyük Moğol seferini başlattı.",
+      title: "Cengiz Han ve Moğol İmparatorluğu: Bozkırdan Dünyaya Yayılış",
+      howItStarted: "Asıl adı Temücin (y. 1162) olan Cengiz Han, babası öldürüldükten sonra Moğolistan bozkırlarında ailesiyle büyük yokluk içinde büyüdü. O dönemde birbirine düşman Moğol kabilelerini soy yerine yetenek ve sadakate dayalı bir ordu kurarak tek çatı altında topladı ve 1206 yılında büyük kurultayda 'Cengiz Han' ilan edildi.",
+      turningPoint: "Cengiz Han başlangıçta batıdaki Harzemşah Devleti ile ticaret yapmak istemişti; ancak Otrar valisinin Moğol ticaret kervanını yağmalayıp elçileri öldürmesi üzerine büyük batı seferini başlattı. Çinli mühendislerden öğrendiği mancınık ve kuşatma silahlarıyla surlarla çevrili dev şehirleri birer birer ele geçirdi.",
       warsAndRivals: [
-        "Kuzey Çin / Jin Hanedanı (1211–1215): Çinli mühendislerden öğrenilen kuşatma teknolojisiyle Pekin dahil büyük şehirler alındı (Kazanan: Moğollar).",
-        "Harzemşahlar (1219–1221): Semerkant, Buhara ve Merv fethedildi; Harzemşah Devleti yıkıldı (Kazanan: Moğollar).",
-        "Kalka Nehri (1223): Cengiz'in komutanları Cebe ve Subutay, Rus knezlikleri ile Kıpçak ordusunu yendi (Kazanan: Moğollar)."
+        "Kuzey Çin Seferi (1211–1215): Pekin dâhil Kuzey Çin şehirleri alındı.",
+        "Harzemşahlar Savaşı (1219–1221): Semerkant, Buhara ve Merv fethedildi; Harzemşah Devleti yıkıldı.",
+        "Kalka Nehri Savaşı (1223): Cengiz Han'ın komutanları Cebe ve Subutay, Rus prenslikleri ile Kıpçak ordularını mağlup etti."
       ],
-      howTableChanged: "Ölümünden sonra imparatorluk dört ulusa (Altın Orda, İlhanlılar, Çağatay, Kubilay) bölündü. Büyük yıkımların ardından sağlanan güvenlik ortamı ('Pax Mongolica') Çin ile Avrupa arasındaki İpek Yolu ticaretini canlandırdı.",
-      crossConnection: "Bölgesel güvenliğin ve ortak hukuk kurallarının kıtalararası ticareti büyütmesi ('Pax Mongolica'), günümüz küresel tedarik zinciri ve lojistik koridor güvenliği tartışmalarıyla doğrudan paraleldir.",
+      howTableChanged: "Cengiz Han tarihin sınırları birbirine bitişik en büyük kara imparatorluğunu kurdu. Ölümünden sonra devlet dört büyük kola (Altın Orda, İlhanlılar, Çağatay, Kubilay) ayrıldı. Büyük fetihlerin ardından sağlanan yol güvenliği sayesinde Çin ile Avrupa arasındaki İpek Yolu ticareti tarihin en canlı dönemlerinden birini yaşadı.",
+      crossConnection: "Yol güvenliği ve ortak ticaret kuralları sağlandığında uzak ülkeler arasında ticaretin hızla büyümesi, bugünkü küresel kargo hatları ve ticaret koridorları için hâlâ geçerli bir örnektir.",
       sourcesCited: "TDV İslam Ansiklopedisi ('Cengiz Han'); Encyclopaedia Britannica ('Genghis Khan'); Wikipedia TR ('Cengiz Han').",
       links: [
         { label: "TDV İslam Ansiklopedisi: Cengiz Han", url: "https://islamansiklopedisi.org.tr/cengiz-han" },
@@ -329,15 +382,15 @@ window.BRIEFING_STATIC = {
       period: "1520 – 1566",
       geography: "Orta Avrupa, Akdeniz, Irak ve Kızıldeniz",
       title: "Kanuni Sultan Süleyman: Mohaç'tan Preveze'ye Osmanlı Zirvesi",
-      howItStarted: "Yavuz Sultan Selim'in doğuda Safevî ve Memlük sınırlarını güvenceye alıp dolu bir hazine bırakmasının ardından 1520'de 26 yaşındaki I. Süleyman tahta çıktı. Batıda Osmanlı'nın karşısında Habsburg İmparatorluğu (Şarlken) ve Macaristan Krallığı, doğuda ise Safevî Devleti bulunuyordu.",
-      turningPoint: "1526 Mohaç Meydan Muharebesi ve 1538 Preveze Deniz Savaşı iki ana kırılmadır. Macaristan'ın Osmanlı kontrolüne girmesi Osmanlı'yı doğrudan Habsburglarla komşu yaptı; Barbaros Hayreddin Paşa'nın Preveze zaferi ise Akdeniz'de Osmanlı deniz üstünlüğünü kurdu.",
+      howItStarted: "Babası Yavuz Sultan Selim'in doğu sınırlarını güvenceye alıp dolu bir hazine bırakmasının ardından 1520'de 26 yaşındaki I. Süleyman Osmanlı tahtına çıktı. Avrupa'da en büyük rakibi Habsburg İmparatoru Şarlken, doğuda ise Safevî Devleti idi. Adaleti ve yasa düzenlemeleri nedeniyle halk arasında 'Kanuni' adıyla anıldı.",
+      turningPoint: "1526 Mohaç zaferiyle Macaristan'ın Osmanlı kontrolüne girmesi Avrupa içlerine giden kapıyı açtı; 1538'de Barbaros Hayreddin Paşa'nın Preveze Deniz Savaşı'nı kazanması ise Akdeniz'i bir Osmanlı iç denizi hâline getirdi.",
       warsAndRivals: [
-        "Mohaç Meydan Muharebesi (1526): Kanuni komutasındaki Osmanlı ordusu Macar Kralı II. Lajos'u yaklaşık 2 saatte yendi (Kazanan: Osmanlı).",
-        "Preveze Deniz Muharebesi (1538): Barbaros Hayreddin Paşa, Andrea Doria komutasındaki Haçlı donanmasını yendi (Kazanan: Osmanlı).",
-        "Irakeyn Seferi (1533–1535): Safevîlerden Bağdat ve Tebriz alındı; doğu sınırı 1555 Amasya Antlaşması'yla çizildi."
+        "Mohaç Meydan Muharebesi (1526): Osmanlı ordusu Macar ordusunu yaklaşık iki saat gibi kısa bir sürede yenerek Orta Avrupa'da büyük üstünlük kurdu.",
+        "Preveze Deniz Muharebesi (1538): Barbaros Hayreddin Paşa, Andrea Doria yönetimindeki birleşik Haçlı donanmasını bozguna uğrattı.",
+        "Irakeyn Seferi (1533–1535): Bağdat ve Tebriz alındı; doğu sınırları 1555 Amasya Antlaşması ile belirlendi."
       ],
-      howTableChanged: "Osmanlı, Avrupa güç dengelerinin belirleyici aktörüne dönüştü; Fransa ile ittifak kurularak Habsburg kuşatması kırıldı. Mimar Sinan'ın eserleri (Süleymaniye) ve Ebussuud Efendi'nin kanun çalışmalarıyla devlet teşkilatı klasik zirvesine ulaştı.",
-      crossConnection: "16. yüzyıl Akdeniz deniz hâkimiyeti ve ticari imtiyazlar (ilk Fransız kapitülasyonları), ekonomik ortaklıkların askerî ittifakları güçlendirmesi bakımından modern diplomatik anlaşmaların erken örneğidir.",
+      howTableChanged: "Osmanlı Devleti 46 yıl süren bu dönemde hem karada hem denizde dünya siyasetinin belirleyici gücü oldu; Fransa ile yapılan ittifakla Avrupa'daki rakip kuşatma kırıldı. Mimar Sinan'ın Süleymaniye gibi şaheserleri ve hukuk düzenlemeleriyle Osmanlı kültürü ve devlet yapısı zirve dönemini yaşadı.",
+      crossConnection: "Osmanlı'nın Fransa'ya ticaret ayrıcalığı vererek Avrupa'da askerî ittifak kurması, bugün de ülkelerin ticaret anlaşmalarını dış politika aracı olarak kullanmasının en erken örneklerinden biridir.",
       sourcesCited: "TDV İslam Ansiklopedisi ('Süleyman I', Feridun Emecen); Wikipedia TR ('I. Süleyman').",
       links: [
         { label: "TDV İslam Ansiklopedisi: I. Süleyman", url: "https://islamansiklopedisi.org.tr/suleyman-i" },
@@ -350,15 +403,15 @@ window.BRIEFING_STATIC = {
       era: "12. Yüzyıl (Haçlı Seferleri)",
       period: "1174 – 1193",
       geography: "Mısır, Suriye ve Kudüs",
-      title: "Selahaddin Eyyubi ve Hıttin Savaşı (1187): Kudüs'ün Geri Alınışı",
-      howItStarted: "1099'da I. Haçlı Seferi sonucunda Kudüs Haçlıların eline geçmiş ve bölgede Kudüs Krallığı kurulmuştu. İslam dünyası kendi içinde parçalıydı. Nureddin Mahmud Zengi'nin komutanı olarak Mısır'a gönderilen Selahaddin Eyyubi, Fatımî Halifeliği'ne son verip Mısır ve Suriye'yi tek yönetim altında birleştirdi.",
-      turningPoint: "Haçlı komutanı Renaud de Châtillon'un ateşkesi bozarak Müslüman hacı ve ticaret kervanlarına saldırması üzerine Selahaddin 1187'de büyük sefer başlattı. 4 Temmuz 1187'de Hıttin'de Haçlı ordusunu su kaynaklarından keserek kuşatması tüm dengeleri değiştirdi.",
+      title: "Selahaddin Eyyubi ve Kudüs'ün Geri Alınışı (1187)",
+      howItStarted: "1099'daki I. Haçlı Seferi sonrasında Kudüs Haçlıların eline geçmiş, İslam dünyası ise kendi içinde dağınık beyliklere bölünmüştü. Komutan olarak gönderildiği Mısır'da yönetimi devralan Selahaddin Eyyubi, önce Mısır ve Suriye'yi tek bayrak altında birleştirerek güçlü bir birlik kurdu.",
+      turningPoint: "Haçlı komutanlarından Renaud de Châtillon'un ateşkesi bozup sivil hacı ve ticaret kervanlarına saldırması üzerine Selahaddin 1187'de sefere çıktı. 4 Temmuz 1187'de Hıttin Savaşı'nda Haçlı ordusunun su kaynaklarına ulaşmasını keserek rakip orduyu tamamen etkisiz hâle getirdi ve aynı yıl Kudüs'ü geri aldı.",
       warsAndRivals: [
-        "Hıttin Muharebesi (1187): Selahaddin Eyyubi, Kudüs Kralı Guy de Lusignan'ın ordusunu ağır yenilgiye uğrattı ve Ekim 1187'de Kudüs'ü fethetti (Kazanan: Eyyubiler).",
-        "III. Haçlı Seferi (1189–1192): İngiltere Kralı Aslan Yürekli Richard ile yaşanan mücadeleler sonucunda 1192 Yafa/Ramla Antlaşması imzalandı; Kudüs Müslümanlarda kaldı, Hristiyan hacılara ziyaret serbestliği tanındı."
+        "Hıttin Muharebesi (1187): Selahaddin Eyyubi, Kudüs Kralı'nın ordusunu yendi ve Ekim 1187'de Kudüs şehri Eyyubilere geçti.",
+        "III. Haçlı Seferi (1189–1192): Kudüs'ü geri almak için gelen İngiltere Kralı Aslan Yürekli Richard ile yapılan uzun savaşların ardından 1192'de antlaşma imzalandı; Kudüs Müslüman yönetiminde kaldı, Hristiyan hacılara ise serbest ziyaret hakkı tanındı."
       ],
-      howTableChanged: "88 yıl sonra Kudüs yeniden Müslüman yönetimine geçti. Selahaddin'in fetihte intikam yerine af ve güvenlik sağlaması hem Doğu hem Batı kaynaklarında şövalyelik ve devlet adamlığı örneği olarak kayda geçti.",
-      crossConnection: "Orta Doğu'da kutsal mekânlar, ticaret kervan hatları ve bölgesel ittifaklar üzerindeki çatışma dinamikleri, XII. yüzyıldan modern dönem diplomasisine uzanan kalıcı bir tarihsel süreklilik taşır.",
+      howTableChanged: "88 yıllık Haçlı yönetiminin ardından Kudüs yeniden Müslümanların eline geçti. Selahaddin'in şehre girerken intikam yerine halkın canını ve malını koruması hem Doğu hem de Batı tarihçilerinin kitaplarında büyük bir devlet adamlığı ve hoşgörü örneği olarak yer aldı.",
+      crossConnection: "Orta Doğu'daki kutsal şehirlerin statüsü, kervan-ticaret yolları ve bölgesel ittifaklar üzerindeki hassas dengeler, 12. yüzyıldan günümüze uzanan köklü bir tarihsel süreklilik taşır.",
       sourcesCited: "TDV İslam Ansiklopedisi ('Selahaddin-i Eyyubi'); Encyclopaedia Britannica ('Saladin'); Wikipedia TR ('Selahaddin Eyyubi').",
       links: [
         { label: "TDV İslam Ansiklopedisi: Selahaddin", url: "https://islamansiklopedisi.org.tr/selahaddin-i-eyyubi" },
@@ -371,15 +424,15 @@ window.BRIEFING_STATIC = {
       era: "18. – 19. Yüzyıl",
       period: "1760 – 1840",
       geography: "İngiltere'den Avrupa ve Kuzey Amerika'ya",
-      title: "Sanayi Devrimi: Kas Gücünden Buhar ve Makine Çağına",
-      howItStarted: "18. yüzyılın ortasına kadar insanlık binlerce yıl boyunca tarım ekonomisi ve insan/hayvan kas gücüyle yaşadı. İngiltere'de bol kömür-demir yatakları, deniz ticaretinden biriken sermaye ve patent/mülkiyet haklarını koruyan hukuk sistemi aynı anda bir araya geldi.",
-      turningPoint: "James Watt'ın 1760'lar–1770'lerde buhar makinesini yüksek verimli hâle getirmesi ve mekanik dokuma tezgâhlarına bağlanması üretimi ev atölyelerinden büyük fabrikalara taşıdı.",
+      title: "Sanayi Devrimi (1760–1840): Kas Gücünden Fabrika ve Buhar Çağına",
+      howItStarted: "18. yüzyılın ortasına kadar insanlar binlerce yıl boyunca tarımla uğraşıp el emeğiyle üretim yaptı. İngiltere'de bol kömür-demir madenleri, deniz ticaretinden gelen sermaye ve icatları koruyan yasalar bir araya gelince üretim biçimi kökten değişmeye başladı.",
+      turningPoint: "James Watt'ın 1760'larda buhar makinesini verimli hâle getirip dokuma tezgâhlarına ve trenlere uyarlamasıyla üretim ev atölyelerinden dev fabrikalara taşındı; bir işçinin haftalarca ürettiği kumaşı makineler saatler içinde çıkarabilir hâle geldi.",
       warsAndRivals: [
-        "Ekonomik & Sosyal Mücadele: İşsiz kalmaktan endişe eden işçilerin makine kırma hareketleri (Luddizm, 1811–1816) yaşandı; ardından sendikal haklar ve iş kanunları doğdu.",
-        "Küresel Rekabet: Sanayileşen Avrupa güçleri hammadde ve pazar için Asya ve Afrika'da sömürge yarışına girdi."
+        "Sosyal Mücadeleler: İşini kaybeden dokuma işçileri 1811–1816 yılları arasında makineleri kırma eylemleri (Luddizm) başlattı; bu süreç sonunda sendikalar ve işçi haklarını koruyan ilk kanunlar ortaya çıktı.",
+        "Hammadde Rekabeti: Fabrikalarına pamuk, kömür ve yeni müşteri arayan sanayileşmiş Avrupa ülkeleri Asya ve Afrika'da büyük bir sömürge yarışına girdi."
       ],
-      howTableChanged: "Kişi başına düşen ekonomik üretim tarihte ilk kez sürekli artışa geçti. Demiryolları ve buharlı gemiler dünyayı küçülttü; modern şehirleşme, işçi sınıfı, zorunlu eğitim ve sosyal devlet kurumları bu dönüşümün içinde şekillendi.",
-      crossConnection: "Bugün enerji dönüşümü (yeşil hidrojen/güneş) ve yapay zekâ otomasyonu hakkındaki istihdam-verimlilik tartışmaları, 18. yüzyıl Sanayi Devrimi'ndeki makineleşme şokunun modern devamıdır.",
+      howTableChanged: "Dünya tarihinde ilk kez insan başına düşen üretim sürekli artmaya başladı. Trenler ve buharlı gemiler uzak mesafeleri kısalttı; köylerden büyük şehirlere göç hızlandı, modern işçi sınıfı, zorunlu eğitim ve bugünkü günlük çalışma düzeni oluştu.",
+      crossConnection: "Bugün yapay zekânın 'bazı meslekleri ortadan kaldırır mı, yoksa verimliliği mi artırır?' tartışması, 18. yüzyıl Sanayi Devrimi'nde makineler çıktığında yaşanan tartışmaların günümüzdeki birebir karşılığıdır.",
       sourcesCited: "Encyclopaedia Britannica ('Industrial Revolution'); Wikipedia TR ('Sanayi Devrimi').",
       links: [
         { label: "Wikipedia: Sanayi Devrimi", url: "https://tr.wikipedia.org/wiki/Sanayi_Devrimi" },
@@ -393,13 +446,13 @@ window.BRIEFING_STATIC = {
       period: "1450 – 1600",
       geography: "İtalya (Floransa, Venedik, Roma) ve Batı Avrupa",
       title: "Rönesans ve Matbaa Devrimi: Bilim ile Sanatın Yeniden Doğuşu",
-      howItStarted: "Orta Çağ sonlarında İtalyan şehir devletleri Akdeniz ticareti sayesinde zenginleşmişti. Floransa'da Medici gibi aileler sanatçıları ve düşünürleri himaye etti; Bizans'tan İtalya'ya göç eden bilginler ise Antik Yunan ve Roma metinlerini yanlarında getirdi.",
-      turningPoint: "Johannes Gutenberg'in 1450 civarında hareketli metal harfli matbaayı geliştirmesi asıl sıçramayı yarattı. Aylarca elle kopyalanan kitaplar haftalar içinde yüzlerce basılabilir hâle gelince bilgi tekel olmaktan çıktı.",
+      howItStarted: "Orta Çağ'ın sonuna doğru İtalya'nın Floransa ve Venedik gibi ticaret şehirleri deniz ticaretiyle zenginleşmişti. Varlıklı aileler ressamları, heykeltıraşları ve bilim insanlarını desteklemeye başladı; Doğu'dan göç eden bilginler de Antik Yunan ve Roma döneminin unutulmuş kitaplarını İtalya'ya getirdi.",
+      turningPoint: "1450 civarında Johannes Gutenberg'in metal harfli matbaayı geliştirmesi büyük sıçramayı yarattı. Eskiden elle kopyalanması aylar süren kitaplar haftalar içinde yüzlerce basılabilince, okuma ve bilim bilgisi sadece küçük bir zümrenin tekelinden çıkıp halka yayıldı.",
       warsAndRivals: [
-        "Düşünce Mücadelesi: Skolastik dogmalara karşı gözlem ve deney yöntemini savunan Galileo, Kopernik ve Kepler ile kilise otoritesi arasında büyük entelektüel çatışmalar yaşandı."
+        "Düşünce Mücadelesi: Eski kitapları sorgulamadan kabul etmek yerine gözlem ve deney yapılmasını savunan Galileo ve Kopernik gibi bilim insanları, dönemlerinin katı kilise yasaklarıyla karşı karşıya kaldı."
       ],
-      howTableChanged: "Leonardo da Vinci ve Michelangelo ile sanatta perspektif ve insan anatomisi zirveye çıktı; matbaa sayesinde okuryazarlık arttı ve Reform hareketleri ile 17. yüzyıl Bilim Devrimi'nin yolu açıldı.",
-      crossConnection: "Matbaanın bilgiye erişim maliyetini düşürerek ekonomik ve siyasal gücü dağıtması, bugün internet ve açık yapay zekâ araçlarının sermaye ve eğitim üzerindeki dönüştürücü etkisiyle paraleldir.",
+      howTableChanged: "Leonardo da Vinci ve Michelangelo gibi sanatçılarla resim ve heykelde insan bedeni ve derinlik (perspektif) anlayışı zirveye ulaştı. Matbaa sayesinde okuryazarlık arttı ve ilerleyen yüzyıllardaki modern bilimin önü açıldı.",
+      crossConnection: "Matbaa kitap fiyatlarını düşürüp bilgiyi herkese nasıl ulaştırdıysa, bugün de internet ve yapay zekâ araçları bilgiye erişim maliyetini sıfırlayarak iş dünyasını ve eğitimi benzer şekilde değiştiriyor.",
       sourcesCited: "Encyclopaedia Britannica ('Renaissance', 'Printing Press'); Wikipedia TR ('Rönesans').",
       links: [
         { label: "Wikipedia: Rönesans", url: "https://tr.wikipedia.org/wiki/R%C3%B6nesans" },
@@ -412,14 +465,14 @@ window.BRIEFING_STATIC = {
       era: "19. Yüzyıl (Osmanlı Modernleşmesi)",
       period: "1839 – 1876",
       geography: "Osmanlı İmparatorluğu (İstanbul, Balkanlar, Anadolu)",
-      title: "Tanzimat'tan Kanun-i Esasi'ye: Osmanlı'da Anayasal Hukuk Arayışı",
-      howItStarted: "18. ve 19. yüzyıl başlarında askerî yenilgiler, Mısır Valisi Kavalalı Mehmed Ali Paşa krizi ve Balkanlar'daki milliyetçi ayaklanmalar Osmanlı yönetimini köklü idari ve hukuki reforma mecbur bıraktı.",
-      turningPoint: "3 Kasım 1839'da Gülhane Parkı'nda okunan Tanzimat Fermanı ile padişah ilk kez kendi yetkilerini kanunla sınırlayıp tüm tebaaya can, mal, namus güvenliği ve adil vergi sözü verdi; 1876'da ise ilk Osmanlı anayasası Kanun-i Esasi ilan edildi.",
+      title: "Tanzimat'tan İlk Anayasaya (1839–1876): Osmanlı'da Reform Çağı",
+      howItStarted: "19. yüzyıla girerken savaş yenilgileri, devlet borçları ve Balkanlar'daki ayaklanmalar Osmanlı yönetimini devleti yenileme zorunluluğuyla karşı karşıya bıraktı. Yönetim, hem ülkeyi güçlendirmek hem de tüm vatandaşları yasalar önünde güvenceye almak için köklü adımlar attı.",
+      turningPoint: "3 Kasım 1839'da Gülhane Parkı'nda okunan Tanzimat Fermanı ile padişah ilk kez kendi yetkilerini yasalarla sınırlandırdı ve herkese can, mal güvenliği ile adil vergi sözü verdi. Bu süreç 1876 yılında ilk Osmanlı anayasası olan Kanun-i Esasi'nin ilan edilmesi ve ilk meclisin açılmasıyla taçlandı.",
       warsAndRivals: [
-        "Siyasi Mücadele: Reformcu bürokratlar (Mustafa Reşid Paşa, Mithat Paşa) ve Genç Osmanlılar anayasal meşrutiyeti savunurken, muhafazakâr ve mutlakiyetçi çevrelerle gerilim yaşandı; 1877–78 Osmanlı-Rus Savaşı (93 Harbi) sonrası meclis uzun süre tatil edildi."
+        "İç Siyasi Tartışmalar: Yenilikçi devlet adamları (Mustafa Reşid Paşa, Mithat Paşa ve Genç Osmanlılar) meclis ve anayasa sistemini savunurken, eski düzeni korumak isteyen çevrelerle karşı karşıya geldi. 1877–1878 Osmanlı-Rus Savaşı (93 Harbi) sonrasında meclis uzun süre kapatıldı."
       ],
-      howTableChanged: "Modern mahkemeler, bakanlıklar, rüştiyeler ve ilk meclis (Meclis-i Mebusan) deneyimi ortaya çıktı. Cumhuriyet dönemi hukuk ve eğitim reformları bu bir asırlık modernleşme birikimi üzerinde yükseldi.",
-      crossConnection: "Osmanlı'nın dış borçlanma ve Kırım Savaşı finansmanı sürecinde hukuki güvence ve bütçe şeffaflığı araması, bugün de yabancı yatırım ile hukuk devleti güveni arasındaki doğrudan bağı hatırlatır.",
+      howTableChanged: "Bugünkü anlamda modern bakanlıklar, mahkemeler, ortaokullar (rüştiyeler) ve ilk meclis tecrübesi bu dönemde ortaya çıktı. Daha sonra Cumhuriyet döneminde yapılan hukuk ve eğitim yeniliklerinin altyapısı bu birikim üzerine kuruldu.",
+      crossConnection: "Osmanlı'nın dış borçlanma döneminde yatırımcıya güven vermek için bütçe şeffaflığı ve hukuk güvencesi araması, bugün de yabancı yatırımın neden güçlü hukuk kurallarına bağlı olduğunu gösterir.",
       sourcesCited: "TDV İslam Ansiklopedisi ('Tanzimat', Halil İnalcık); Wikipedia TR ('Tanzimat').",
       links: [
         { label: "TDV İslam Ansiklopedisi: Tanzimat", url: "https://islamansiklopedisi.org.tr/tanzimat" },
@@ -432,15 +485,15 @@ window.BRIEFING_STATIC = {
       era: "20. Yüzyıl",
       period: "1914 – 1918",
       geography: "Avrupa, Çanakkale, Kafkasya, Orta Doğu ve Okyanuslar",
-      title: "I. Dünya Savaşı ve Çanakkale (1915): Eski Dünyanın Çöküşü",
-      howItStarted: "20. yüzyıl başında Avrupa iki silahlı ittifaka bölünmüştü: İtilaf (İngiltere, Fransa, Rusya) ve İttifak (Almanya, Avusturya-Macaristan). Sömürge rekabeti ve Balkanlar'daki milliyetçilik gerilimi büyük bir patlamaya hazırdı.",
-      turningPoint: "28 Haziran 1914'te Saraybosna'da Avusturya-Macaristan veliahdı Franz Ferdinand'ın suikasta uğramasıyla ittifak antlaşmaları zincirleme devreye girdi. Osmanlı Kasım 1914'te Almanya safında savaşa katıldı.",
+      title: "I. Dünya Savaşı ve Çanakkale Zaferi (1914–1918)",
+      howItStarted: "20. yüzyılın başında Avrupa iki büyük gruba ayrılmıştı: İngiltere, Fransa ve Rusya bir tarafta; Almanya ve Avusturya-Macaristan diğer taraftaydı. Sömürge paylaşımı ve sınır gerilimleri yüzünden büyük bir kıvılcım bekleniyordu.",
+      turningPoint: "28 Haziran 1914'te Avusturya-Macaristan veliahdının Saraybosna'da suikasta uğramasıyla ülkeler peş peşe birbirine savaş ilan etti. Osmanlı Devleti Kasım 1914'te Almanya yanında savaşa girdi ve Çanakkale'den Kafkasya'ya kadar çok geniş cephelerde savaştı.",
       warsAndRivals: [
-        "Çanakkale Cephesi (1915): İtilaf donanması ve kara kuvvetleri Boğaz'ı geçip İstanbul'u alarak Çarlık Rusyası'na yardım ulaştırmak istedi; Mustafa Kemal ve Osmanlı ordusu geçit vermedi (Kazanan: Osmanlı).",
-        "Genel Sonuç (1918): ABD'nin İtilaf safında savaşa girmesi ve Rusya'daki 1917 Bolşevik Devrimi'nin ardından İttifak bloku yenildi."
+        "Çanakkale Cephesi (1915): İngiltere ve Fransa, Boğaz'ı geçip İstanbul'u alarak müttefikleri Rusya'ya yardım götürmek istedi. Mustafa Kemal ve Osmanlı askerlerinin olağanüstü savunmasıyla İtilaf güçleri geçemedi ve Osmanlı kesin zafer kazandı.",
+        "Savaşın Genel Sonucu (1918): ABD'nin İtilaf devletleri safında savaşa katılması ve Rusya'da ihtilal çıkıp savaştan çekilmesinin ardından Almanya, Avusturya ve Osmanlı grubu yenilgiyi kabul etti."
       ],
-      howTableChanged: "Dört imparatorluk (Osmanlı, Alman, Avusturya-Macaristan, Rus Çarlığı) yıkıldı. Orta Doğu manda sınırlarına bölündü; Sevr dayatmasına karşı Anadolu'da Türk Kurtuluş Savaşı başladı.",
-      crossConnection: "I. Dünya Savaşı sonrası çizilen Orta Doğu sınırları, petrol havzalarının paylaşımı ve boğazlar statüsü, bugün küresel gündemi meşgul eden pek çok enerji ve güvenlik krizinin doğrudan tarihsel arka planıdır.",
+      howTableChanged: "Savaş bittiğinde dünya haritası baştan çizildi; Osmanlı, Alman, Avusturya-Macaristan ve Rus imparatorlukları tarihe karıştı. Orta Doğu İngiltere ve Fransa arasında yeni sınırlara bölündü; Anadolu'daki ağır işgal şartlarına karşı ise Türk Kurtuluş Savaşı başlatıldı.",
+      crossConnection: "Bugün Orta Doğu'da devam eden pek çok sınır tartışması ve petrol bölgeleri üzerindeki rekabet, doğrudan I. Dünya Savaşı sonrasında çizilen haritaların sonucudur.",
       sourcesCited: "Encyclopaedia Britannica ('World War I'); TDV İslam Ansiklopedisi ('Çanakkale Muharebeleri'); Wikipedia TR.",
       links: [
         { label: "TDV İslam Ansiklopedisi: Çanakkale", url: "https://islamansiklopedisi.org.tr/canakkale-muharebeleri" },
@@ -453,14 +506,14 @@ window.BRIEFING_STATIC = {
       era: "Tarih Öncesi (Neolitik Çağ)",
       period: "M.Ö. 9600 – 8200",
       geography: "Şanlıurfa / Güneydoğu Anadolu (Taş Tepeler)",
-      title: "Göbeklitepe ve Tarım Devrimi: Uygarlık Nasıl Başladı?",
-      howItStarted: "Uzun yıllar boyunca arkeolojide hâkim görüş, insanların önce tarımı öğrenip köyler kurduğu, ardından tapınaklar inşa ettiği yönündeydi. İnsanlık yaklaşık 200 bin yıl boyunca küçük göçebe avcı-toplayıcı gruplar hâlinde yaşamıştı.",
-      turningPoint: "Alman arkeolog Klaus Schmidt'in 1995'te Şanlıurfa yakınlarındaki Göbeklitepe'de başlattığı kazılar, tarım ve çanak çömlekten bile yaklaşık bin yıl öncesine tarihlenen 10-12 tonluk T biçimli dikilitaşlı anıtsal yapıları ortaya çıkardı.",
+      title: "Göbeklitepe ve Tarım Devrimi: İlk Yerleşik Uygarlığın Doğuşu",
+      howItStarted: "Uzun yıllar boyunca tarih kitaplarında insanların önce tarımı öğrenip köyler kurduğu, daha sonra büyük anıtlar ve tapınaklar yaptığı yazılırdı. İnsanlık yüz binlerce yıl boyunca tarım yapmadan, avlanarak ve doğadan meyve-tahıl toplayarak küçük gruplar hâlinde yaşamıştı.",
+      turningPoint: "Alman arkeolog Klaus Schmidt'in 1995 yılında Şanlıurfa yakınlarındaki Göbeklitepe'de başlattığı kazılar tarih bilgisini değiştirdi. Burada tarımın ve çanak çömleğin ortaya çıkışından bile yaklaşık bin yıl öncesine ait, 10–12 ton ağırlığında T biçimli taş sütunlardan oluşan dev yapılar gün yüzüne çıkarıldı.",
       warsAndRivals: [
-        "Devletler arası bir savaş değil, doğa ve organizasyon mücadelesi: Bu devasa taşları yontup taşımak için yüzlerce avcı-toplayıcının ortak bir inanç ve iş bölümü etrafında örgütlenmesi gerekti."
+        "Ortak Organizasyon Başarısı: Devletlerin veya şehirlerin henüz kurulmadığı bir çağda, bu ağır taşları kesip kilometrelerce taşımak için yüzlerce insanın ortak bir inanç ve iş bölümüyle birlikte çalışması gerekti."
       ],
-      howTableChanged: "Bu büyük toplanma merkezlerine gelen kalabalıkları besleme ihtiyacı yabani tahılların evcilleştirilmesini (tarım devrimini) hızlandırmış olabilir. Göbeklitepe ve Karahantepe keşifleri uygarlık tarihinin başlangıcını Anadolu merkezli olarak yeniden yorumlattı.",
-      crossConnection: "Tarım devrimiyle artı ürün ve yerleşik mülkiyetin doğması ekonomi ve vergi tarihinin başlangıcı sayılır; aynı zamanda Şanlıurfa Taş Tepeler kazıları bugün Türkiye'nin kültür turizmi ve bilimsel diplomasi alanındaki en güçlü varlıklarındandır.",
+      howTableChanged: "Bu büyük buluşma merkezlerine gelen kalabalık insan gruplarını doyurma ihtiyacı, yabani buğday ve arpanın tarlalarda ekilip biçilmesini (tarım devrimini) hızlandırdı. Göbeklitepe ve çevresindeki Taş Tepeler kazıları, insanlık tarihinin dönüm noktasının Anadolu topraklarında yaşandığını tüm dünyaya gösterdi.",
+      crossConnection: "Tarımın başlamasıyla insanların ürettiği fazla ürünün depolanması ve takas edilmesi ekonomi tarihinin de ilk adımı oldu. Şanlıurfa'daki bu keşifler bugün Türkiye'nin kültür turizmi ve bilimsel mirası açısından en değerli varlıkları arasındadır.",
       sourcesCited: "UNESCO Dünya Mirası Listesi ('Göbekli Tepe'); German Archaeological Institute (DAI); Wikipedia TR ('Göbeklitepe').",
       links: [
         { label: "Wikipedia: Göbeklitepe", url: "https://tr.wikipedia.org/wiki/G%C3%B6beklitepe" },
