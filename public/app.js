@@ -609,7 +609,7 @@
       <div class="card-media">
         <div class="media-fallback ${fb.cls}" aria-hidden="true">${fb.icon}</div>
         ${hasImg
-        ? `<div class="media-shimmer"></div><img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || category || "")}" loading="lazy" decoding="async" onload="this.classList.add('loaded'); if(this.previousElementSibling) this.previousElementSibling.remove();" onerror="this.style.display='none'; if(this.previousElementSibling) this.previousElementSibling.remove();" />`
+        ? `<div class="media-shimmer"></div><img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || category || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){if(this.previousElementSibling)this.previousElementSibling.remove();this.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="if(this.previousElementSibling)this.previousElementSibling.remove();this.remove();" />`
         : ""
       }
         <div class="media-overlay-top">
@@ -624,7 +624,7 @@
     if (!imgUrl || !/^https?:\/\//i.test(imgUrl.trim())) return "";
     return `
       <figure class="sheet-figure">
-        <img src="${escapeHtml(imgUrl.trim())}" alt="${escapeHtml(caption || "")}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none';" />
+        <img src="${escapeHtml(imgUrl.trim())}" alt="${escapeHtml(caption || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.remove();" />
         ${caption ? `<figcaption>${escapeHtml(caption)}</figcaption>` : ""}
       </figure>
     `;
@@ -2446,6 +2446,18 @@
     }
 
     container.innerHTML = html;
+
+    container.querySelectorAll(".card-media img").forEach((img) => {
+      if (img.complete) {
+        if (img.naturalWidth === 0) {
+          if (img.previousElementSibling) img.previousElementSibling.remove();
+          img.remove();
+        } else {
+          img.classList.add("loaded");
+          if (img.previousElementSibling) img.previousElementSibling.remove();
+        }
+      }
+    });
 
     container.querySelectorAll("[data-open-sheet]").forEach((card) => {
       card.addEventListener("click", (e) => {
