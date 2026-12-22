@@ -1,4 +1,4 @@
-const CACHE_NAME = "gunluk-brifing-shell-v10";
+const CACHE_NAME = "gunluk-brifing-shell-v11";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -7,8 +7,10 @@ const SHELL_ASSETS = [
   "./app.js",
   "./manifest.json",
   "./icon.svg",
+  "./favicon-32.png",
   "./icon-180.png",
-  "./icon-192.png"
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

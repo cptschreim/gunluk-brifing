@@ -1,10 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="24" fill="#1e293b"/>
-  <rect x="18" y="22" width="92" height="84" rx="10" fill="#f8f7f4"/>
-  <rect x="28" y="34" width="46" height="10" rx="3" fill="#1e293b"/>
-  <rect x="28" y="52" width="72" height="7" rx="3" fill="#64748b"/>
-  <rect x="28" y="65" width="72" height="7" rx="3" fill="#64748b"/>
-  <rect x="28" y="78" width="48" height="7" rx="3" fill="#64748b"/>
-  <circle cx="92" cy="84" r="14" fill="#0f766e"/>
-  <path d="M86 84l4 4 8-8" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="emerald-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="spark-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#emerald-bg)"/>
+  <!-- Minimalist Open Book Leaves (safe-zone padded for iOS/Android maskable) -->
+  <path d="M126 326 C164 294 212 294 256 330 C300 294 348 294 386 326"
+        fill="none" stroke="#FAF9F6" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126 258 C168 230 214 234 256 270 C298 234 344 230 386 258"
+        fill="none" stroke="#FAF9F6" stroke-opacity="0.72" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Insight Spark Above Book Spine -->
+  <path d="M256 120 L272 162 L314 178 L272 194 L256 236 L240 194 L198 178 L240 162 Z"
+        fill="url(#spark-gold)"/>
 </svg>

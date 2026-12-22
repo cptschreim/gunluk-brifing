@@ -1,12 +1,12 @@
 {
-  "name": "Günlük Brifing & Kişisel Gelişim",
+  "name": "Bugünün Brifingi — Günlük Gelişim",
   "short_name": "Günlük Brifing",
-  "description": "Güvenilir resmi kaynaklardan günlük 30 dakikalık sade bilgi ve gelişim akışı.",
+  "description": "Güvenilir resmi kaynaklardan sade, mobil uyumlu günlük bilgi ve gelişim akışı.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#f8f7f4",
-  "theme_color": "#1e293b",
+  "background_color": "#FAF9F6",
+  "theme_color": "#064E3B",
   "lang": "tr",
   "icons": [
     {
@@ -24,7 +24,8 @@
     {
       "src": "icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
