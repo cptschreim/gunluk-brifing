@@ -311,6 +311,1174 @@ window.BRIEFING_STATIC = {
     }
   ],
 
+  // 56+ Tarihi Sahsiyet & Bilim/Kultur Figuru (canli Wikipedia TR REST + MediaWiki extract kaynakli)
+  historicalFiguresCatalog: [
+    {
+      id: "timur",
+      wikiTitle: "Timur",
+      name: "Emir Timur",
+      years: "1336–1405",
+      role: "Timur İmparatorluğu Kurucusu",
+      era: "14. – 15. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Maveraünnehir, Semerkant (Başkent), İran, Kafkasya, Anadolu ve Kuzey Hindistan",
+      milestones: [
+        "Terek Savaşı (1395): Altın Orda Hükümdarı Toktamış'ı yenerek kuzey bozkırlarındaki dengeyi değiştirdi.",
+        "Delhi Seferi (1398): Tuğluk Sultanlığı ordusunu savaş fillerine rağmen mağlup etti.",
+        "Ankara Savaşı (1402): Yıldırım Bayezid karşısında galip gelerek Osmanlı'da Fetret Devri'ni başlattı."
+      ],
+      legacy: "Semerkant'ı bilim, astronomi ve mimarinin küresel merkezine dönüştürdü; Uluğ Bey'in açacağı Timur Rönesansı'nın temelini attı.",
+      death: "1405 yılında Ming Hanedanı üzerine başlattığı Çin seferi sırasında Otrar'da hastalanarak hayatını kaybetti; naaşı Semerkant'taki Gur-i Emir Türbesi'ne defnedildi."
+    },
+    {
+      id: "fatih",
+      wikiTitle: "II._Mehmed",
+      name: "Fatih Sultan Mehmet",
+      years: "1432–1481",
+      role: "7. Osmanlı Padişahı",
+      era: "15. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Rumeli, Anadolu, İstanbul (Başkent), Karadeniz ve Balkanlar",
+      milestones: [
+        "İstanbul'un Fethi (1453): Bizans İmparatorluğu'na son verip Orta Çağ'ın kapanış simgelerinden birine imza attı.",
+        "Otlukbeli Savaşı (1473): Uzun Hasan komutasındaki Akkoyunluları yenerek Doğu Anadolu güvenliğini sağladı.",
+        "Kırım'ın Osmanlı'ya Bağlanması (1475): Karadeniz'i ticari ve askerî açıdan Osmanlı kontrolüne aldı."
+      ],
+      legacy: "Topkapı Sarayı ve Fatih Külliyesi'ni kurdu, Ali Kuşçu gibi bilginleri İstanbul'a davet etti ve Kanunname-i Âl-i Osman ile merkezi devlet düzenini sistemleştirdi.",
+      death: "1481'de yeni bir sefere çıktığı sırada Gebze yakınlarındaki Hünkâr Çayırı'nda hastalanarak vefat etti."
+    },
+    {
+      id: "kanuni",
+      wikiTitle: "I._Süleyman",
+      name: "Kanuni Sultan Süleyman",
+      years: "1494–1566",
+      role: "10. Osmanlı Padişahı",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Balkanlar'dan Irak'a, Kuzey Afrika'dan Macaristan'a uzanan üç kıta hâkimiyeti",
+      milestones: [
+        "Mohaç Meydan Muharebesi (1526): Macar Krallığı ordusunu iki saat içinde yenilgiye uğrattı.",
+        "Preveze Deniz Zaferi (1538): Barbaros Hayreddin Paşa aracılığıyla Akdeniz üstünlüğünü Osmanlı lehine kurdu.",
+        "Irakeyn Seferi (1534–1535): Bağdat ve Mezopotamya'yı Osmanlı topraklarına kattı."
+      ],
+      legacy: "Mimar Sinan'a Süleymaniye Külliyesi başta olmak üzere anıtsal eserler yaptırdı; hukuk reformları nedeniyle Batı'da 'Muhteşem', Doğu'da 'Kanuni' unvanıyla anıldı.",
+      death: "1566 yılında Zigetvar Kuşatması'nın son gününde otağında 71 yaşında hayatını kaybetti; ölümünün ardından Sokollu Mehmed Paşa geçişi gizlilikle yönetti."
+    },
+    {
+      id: "yavuz",
+      wikiTitle: "I._Selim",
+      name: "Yavuz Sultan Selim",
+      years: "1470–1520",
+      role: "9. Osmanlı Padişahı",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Anadolu, Suriye, Filistin, Mısır ve Hicaz",
+      milestones: [
+        "Çaldıran Muharebesi (1514): Safevi Hükümdarı Şah İsmail karşısında ateşli silah üstünlüğüyle zafer kazandı.",
+        "Mercidabık (1516) ve Ridaniye (1517): Memlük Devleti'ne son vererek Suriye ve Mısır'ı Osmanlı'ya kattı."
+      ],
+      legacy: "Sekiz yıllık kısa saltanatında Osmanlı hazinesini doldurdu ve Baharat Yolu ile kutsal toprakların yönetimini devlete bağladı.",
+      death: "1520'de Tekirdağ Çorlu yakınlarında şirpençe hastalığı nedeniyle hayatını kaybetti; tahta tek oğlu Süleyman geçti."
+    },
+    {
+      id: "alparslan",
+      wikiTitle: "Alp_Arslan",
+      name: "Sultan Alparslan",
+      years: "1029–1072",
+      role: "Büyük Selçuklu Devleti'nin 2. Sultanı",
+      era: "11. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "İran (Rey ve Isfahan), Horasan, Kafkasya ve Doğu Anadolu",
+      milestones: [
+        "Ani Kuşatması (1064): Kafkasya'daki stratejik Ani kalesini alarak Anadolu kapısına dayandı.",
+        "Malazgirt Meydan Muharebesi (1071): Bizans İmparatoru Romen Diyojen'i yenerek Türklerin Anadolu'ya yerleşmesini başlattı."
+      ],
+      legacy: "Vezir Nizamülmülk ile birlikte Nizamiye Medreseleri'nin önünü açtı; Malazgirt zaferi Anadolu tarihinin dönüm noktası oldu.",
+      death: "1072'de Karahanlı seferi sırasında esir alınan kale komutanının ani saldırısı sonucu ağır yaralanarak öldü; yerine oğlu Melikşah geçti."
+    },
+    {
+      id: "mete",
+      wikiTitle: "Mete_Han",
+      name: "Mete Han",
+      years: "MÖ y. 234–174",
+      role: "Büyük Hun İmparatorluğu'nun Kurucusu",
+      era: "Antik Çağ",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Orta Asya Bozkırları, Moğolistan, Tarım Havzası ve Kuzey Çin sınırı",
+      milestones: [
+        "MÖ 209: Teşkilatlı Türk askerî yapısının temeli sayılan onlu sistemi kurdu.",
+        "Baideng Kuşatması (MÖ 200): Çin'in Han İmparatoru Gaozu'yu kuşatıp Hanedanlığı vergi ve antlaşmaya zorladı."
+      ],
+      legacy: "Asya Hunlarını tek çatı altında topladı, İpek Yolu'nun doğu geçitlerini kontrol etti ve bozkır devlet geleneğini şekillendirdi.",
+      death: "MÖ 174'te hayatını kaybetti; ölümünden sonra Asya Hun Devleti kuzey-güney bölünmesine kadar bölgedeki ana güç olarak kaldı."
+    },
+    {
+      id: "attila",
+      wikiTitle: "Attila",
+      name: "Attila",
+      years: "y. 406–453",
+      role: "Avrupa Hun İmparatorluğu Hükümdarı",
+      era: "Geç Antik Çağ (5. Yüzyıl)",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Orta Avrupa (Pannonia), Balkanlar ve Ren Nehri doğusundaki bozkır konfederasyonu",
+      milestones: [
+        "Margus ve Anatolius Antlaşmaları: Doğu Roma'yı (Bizans) yüksek yıllık vergiye bağladı.",
+        "Katalon Muharebesi (451): Galya'da Batı Roma ve Vizigot koalisyonuyla karşılaştı.",
+        "İtalya Seferi (452): Aquileia'yı ele geçirip Roma kapılarına kadar ilerledi."
+      ],
+      legacy: "Kavimler Göçü ve Batı Roma'nın çözülme sürecini hızlandırarak Orta Çağ Avrupası'nın siyasi haritasının oluşmasında belirleyici rol oynadı.",
+      death: "453 yılında düğün gecesinde geçirdiği ani bir iç kanama sonucu hayatını kaybetti; ardından oğulları arasındaki taht mücadeleleriyle Hun birliği dağıldı."
+    },
+    {
+      id: "bilge_kagan",
+      wikiTitle: "Bilge_Kağan",
+      name: "Bilge Kağan",
+      years: "683–734",
+      role: "II. Göktürk Kağanlığı Hükümdarı",
+      era: "8. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Ötüken Merkezli Orta Asya, Baykal'dan Sır Derya'ya uzanan bozkır",
+      milestones: [
+        "Kardeşi Kül Tigin ve Vezir Tonyukuk ile II. Göktürk Kağanlığı'nı iç isyanlardan koruyup istikrara kavuşturdu.",
+        "Orhun Yazıtları (732–735): Türk tarihinin bilinen ilk yazılı devlet beyannamelerini taşlara kazıttı."
+      ],
+      legacy: "Devletin nasıl korunacağına dair halka seslenen Orhun Kitabeleri sayesinde Türk dili ve siyasi düşüncesinin en eski yazılı kaynağını bıraktı.",
+      death: "734 yılında zehirlenerek hayatını kaybetti; kısa süre sonra yazıtlarının tamamlanmasının ardından Göktürk kağanlığı zayıfladı."
+    },
+    {
+      id: "osman_gazi",
+      wikiTitle: "I._Osman",
+      name: "Osman Gazi",
+      years: "1258–1324",
+      role: "Osmanlı Beyliği'nin Kurucusu",
+      era: "13. – 14. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Söğüt, Domaniç, Eskişehir, Bilecik ve Bursa çevresi",
+      milestones: [
+        "Karacahisar'ın Fethi: Beylik adına ilk bağımsız idari adımları attı.",
+        "Koyunhisar (Bapheus) Muharebesi (1302): Bizans'a karşı ilk büyük meydan zaferini kazandı."
+      ],
+      legacy: "Küçük bir uç beyliğinden altı yüzyıl sürecek Osmanlı Devleti'nin kurumsal ve coğrafi temelini oluşturdu.",
+      death: "1324 civarında Söğüt'te vefat etti; kısa süre sonra oğlu Orhan Gazi tarafından fethedilen Bursa'ya defnedildi."
+    },
+    {
+      id: "ataturk",
+      wikiTitle: "Mustafa_Kemal_Atatürk",
+      name: "Mustafa Kemal Atatürk",
+      years: "1881–1938",
+      role: "Türkiye Cumhuriyeti'nin Kurucusu ve İlk Cumhurbaşkanı",
+      era: "20. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Türkiye Cumhuriyeti (Başkent Ankara)",
+      milestones: [
+        "Çanakkale Cephesi (1915): Anafartalar ve Conkbayırı savunmalarıyla işgal güçlerinin geçişini durdurdu.",
+        "Kurtuluş Savaşı (1919–1922): Sakarya ve Büyük Taarruz ile ulusal bağımsızlığı sağladı.",
+        "Cumhuriyet'in İlanı (1923): Saltanatın kaldırılması, hukuk, eğitim ve alfabe devrimleriyle modern ulus devleti kurdu."
+      ],
+      legacy: "Laik cumhuriyet, halk egemenliği, kadın hakları ve bilimsel eğitim temelli modern Türkiye'nin kurucu mimarı oldu.",
+      death: "10 Kasım 1938'de İstanbul Dolmabahçe Sarayı'nda siroz hastalığı nedeniyle hayatını kaybetti; 1953'te Anıtkabir'e nakledildi."
+    },
+    {
+      id: "barbaros",
+      wikiTitle: "Barbaros_Hayreddin_Paşa",
+      name: "Barbaros Hayreddin Paşa",
+      years: "1478–1546",
+      role: "Osmanlı Kaptan-ı Deryası",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Cezayir, Tunus ve tüm Akdeniz havzası",
+      milestones: [
+        "Cezayir'i Osmanlı himayesine kazandırarak Kuzey Afrika deniz üssünü oluşturdu.",
+        "Preveze Deniz Muharebesi (1538): Andrea Doria komutasındaki Kutsal İttifak donanmasını kesin yenilgiye uğrattı."
+      ],
+      legacy: "Osmanlı deniz stratejisini okyanus ve Akdeniz ölçeğine taşıdı; zafer günü Türk Deniz Kuvvetleri Günü olarak anılmaktadır.",
+      death: "1546'da İstanbul'da vefat etti; Mimar Sinan tarafından yapılan Beşiktaş'taki türbesine defnedildi."
+    },
+    {
+      id: "selahaddin",
+      wikiTitle: "Selahaddin_Eyyubi",
+      name: "Selahaddin Eyyubi",
+      years: "1137–1193",
+      role: "Eyyubi Devleti'nin Kurucusu",
+      era: "12. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Mısır (Kahire), Suriye, Filistin ve Hicaz",
+      milestones: [
+        "1174 sonrası Mısır ve Suriye'yi tek yönetim altında birleştirerek Haçlılara karşı ortak cephe kurdu.",
+        "Hıttin Muharebesi (1187) ve Kudüs'ün Fethi: 88 yıl sonra Kudüs'ü Haçlılardan geri aldı.",
+        "Üçüncü Haçlı Seferi (1189–1192): Aslan Yürekli Richard ile çarpışıp Yafa Antlaşması'nı imzaladı."
+      ],
+      legacy: "Kudüs'ün alınışı sırasında sivil halka gösterdiği hoşgörü ve şövalye ahlakı hem Doğu hem Batı kaynaklarında övgüyle yer aldı.",
+      death: "1193'te Şam'da yakalandığı humma sonucu 55 yaşında öldü; hazinesinin çoğunu yoksullara bağışladığı için cenaze masrafları borçla karşılandı."
+    },
+    {
+      id: "halid",
+      wikiTitle: "Halid_bin_Velid",
+      name: "Halid bin Velid",
+      years: "592–642",
+      role: "İslam Tarihi Komutanı (Seyfullah)",
+      era: "7. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Arap Yarımadası, Mezopotamya ve Suriye",
+      milestones: [
+        "Ridde Savaşları: Yarımadadaki siyasi birliğin korunmasını sağladı.",
+        "Yermük Muharebesi (636): Bizans ordusuna karşı manevra ve süvari taktiğiyle tarihî zafer elde etti."
+      ],
+      legacy: "Askerî tarihte kuşatma, hızlı çöl geçişi ve yedek süvari kullanımıyla girdiği meydan muharebelerinin hiçbirini kaybetmeyen komutanlar arasında anılır.",
+      death: "642 yılında Humus'ta yatağında doğal nedenlerle hayatını kaybetti; ölüm döşeğinde şehit düşememekten duyduğu üzüntüyü dile getirmiştir."
+    },
+    {
+      id: "yildirim",
+      wikiTitle: "I._Bayezid",
+      name: "Yıldırım Bayezid",
+      years: "1360–1403",
+      role: "4. Osmanlı Padişahı",
+      era: "14. – 15. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Balkanlar ve Batı/Orta Anadolu",
+      milestones: [
+        "Niğbolu Muharebesi (1396): Avrupa'nın büyük Haçlı ordusunu Tuna kıyısında ağır yenilgiye uğrattı.",
+        "Anadolu Türk Siyasi Birliğini büyük ölçüde sağladı ve İstanbul'u ilk kez ciddi biçimde kuşattı.",
+        "Ankara Savaşı (1402): Timur karşısında yenilerek esir düştü."
+      ],
+      legacy: "Anadolu Hisarı'nı yaptırdı ve hızlı askerî intikal yeteneğiyle 'Yıldırım' lakabını aldı; Bursa Ulu Camii'ni inşa ettirdi.",
+      death: "1403 yılında Akşehir'de esaret altındayken vefat etti; naaşı Bursa'daki türbesine nakledildi ve ardından 11 yıllık Fetret Devri başladı."
+    },
+    {
+      id: "meliksah",
+      wikiTitle: "Melikşah",
+      name: "Sultan Melikşah",
+      years: "1055–1092",
+      role: "Büyük Selçuklu Devleti'nin 3. Sultanı",
+      era: "11. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Kaşgar ve Seyhun'dan Akdeniz kıyıları ve Yemen'e kadar tüm Orta Doğu",
+      milestones: [
+        "Büyük Selçuklu Devleti'ni sınırları bakımından tarihin en geniş dönemine ulaştırdı.",
+        "Ömer Hayyam'a Celâlî Takvimi'ni hazırlattı ve ticaret yollarını güvenli hâle getirdi."
+      ],
+      legacy: "Vezir Nizamülmülk yönetiminde ilim, astronomi ve mimariye altın çağını yaşattı; Bağdat ve Isfahan başlıca kültür merkezleri oldu.",
+      death: "1092 yılında Bağdat'ta Nizamülmülk'ün suikastından kısa süre sonra şüpheli biçimde öldü; ardından Selçuklu Devleti taht kavgalarıyla sarsıldı."
+    },
+    {
+      id: "abdulhamid",
+      wikiTitle: "II._Abdülhamid",
+      name: "II. Abdülhamid",
+      years: "1842–1918",
+      role: "34. Osmanlı Padişahı",
+      era: "19. – 20. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Balkanlar, Anadolu, Suriye, Irak, Hicaz ve Trablusgarp",
+      milestones: [
+        "1876 Kanun-ı Esasi'nin ilanı ve ardından 93 Harbi (1877–1878) sonrası denge siyaseti.",
+        "Hicaz Demiryolu Projesi: İstanbul'dan kutsal topraklara kadar uzanan demiryolu hattını dış borçsuz finanse etti."
+      ],
+      legacy: "Modern okullar, telgraf ağı, hastaneler ve demiryolları kurarak imparatorluğun dağılmasını 33 yıl boyunca diplomasiyle geciktirdi.",
+      death: "1909'da tahttan indirildikten sonra 1918'de İstanbul Beylerbeyi Sarayı'nda zatürre nedeniyle vefat etti."
+    },
+    {
+      id: "cengiz_han",
+      wikiTitle: "Cengiz_Han",
+      name: "Cengiz Han",
+      years: "y. 1162–1227",
+      role: "Moğol İmparatorluğu'nun Kurucusu",
+      era: "12. – 13. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Kore kıyılarından Hazar Denizi'ne ve Karadeniz kuzeyine kadar Avrasya",
+      milestones: [
+        "1206 Büyük Kurultayı: Dağınık bozkır kabilelerini tek devlet ve Yasalar (Büyük Yasa) altında birleştirdi.",
+        "Kuzey Çin (Jin) ve Harezmşah Seferleri: Hızlı süvari manevraları ve kuşatma mühendisliğiyle kaleleri düşürdü."
+      ],
+      legacy: "Liyakate dayalı ordu, Yam adlı kıtalararası posta ağı ve İpek Yolu ticaret güvenliği (Pax Mongolica) ile Avrasya'yı birbirine bağladı.",
+      death: "1227'de Tangut seferi sırasında öldü; vasiyeti üzerine mezar yeri gizli tutuldu ve imparatorluk dört ulus hâlinde miras kaldı."
+    },
+    {
+      id: "kubilay",
+      wikiTitle: "Kubilay_Han",
+      name: "Kubilay Han",
+      years: "1215–1294",
+      role: "Moğol Büyük Kağanı ve Yuan Hanedanı Kurucusu",
+      era: "13. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Çin, Moğolistan, Kore ve Tibet",
+      milestones: [
+        "Song Hanedanlığı'na son vererek tüm Çin'i ilk kez tek bir Moğol hanedanlığı altında birleştirdi.",
+        "Başkent Hanbalık'ı (bugünkü Pekin) inşa edip kâğıt para kullanımını yaygınlaştırdı."
+      ],
+      legacy: "Marco Polo'nun yıllarca hizmetinde bulunduğu sarayı, Doğu ile Batı arasındaki kültür ve ticaret aktarımının en görünür merkezi oldu.",
+      death: "1294'te Hanbalık'ta gut ve yaşlılığa bağlı hastalıklarla vefat etti; ölümünden birkaç on yıl sonra Yuan Hanedanı zayıfladı."
+    },
+    {
+      id: "iskender",
+      wikiTitle: "Büyük_İskender",
+      name: "Büyük İskender",
+      years: "MÖ 356–323",
+      role: "Makedonya Kralı ve Antik İmparatorluk Kurucusu",
+      era: "Antik Çağ",
+      tags: ["dunya", "komutanlar"],
+      realm: "Yunanistan, Anadolu, Mısır, İran, Afganistan ve İndus Vadisi",
+      milestones: [
+        "İssos (MÖ 333) ve Gaugamela (MÖ 331): III. Darius'u yenerek Ahameniş Pers İmparatorluğu'na son verdi.",
+        "İskenderiye'nin Kuruluşu (MÖ 331): Akdeniz dünyasının en önemli ilim ve ticaret kentini kurdu.",
+        "Hydaspes Savaşı (MÖ 326): Hindistan sınırında Kral Porus'a karşı galip geldi."
+      ],
+      legacy: "32 yıllık yaşamında Yunan, Mısır ve Doğu kültürlerini harmanlayan Helenistik Çağı başlattı; ondan fazla şehir kurdu.",
+      death: "MÖ 323'te Babil'de yüksek ateş sonucu aniden öldü; ölümünün ardından generalleri (Diadochi) imparatorluğu kendi aralarında paylaştı."
+    },
+    {
+      id: "sezar",
+      wikiTitle: "Jül_Sezar",
+      name: "Jül Sezar",
+      years: "MÖ 100–44",
+      role: "Roma Cumhuriyeti Diktatörü ve Komutan",
+      era: "Antik Çağ",
+      tags: ["dunya", "komutanlar"],
+      realm: "İtalya, Galya (Fransa), İspanya, Yunanistan ve Mısır etkisi",
+      milestones: [
+        "Galya Savaşları (MÖ 58–50): Bugünkü Fransa ve Belçika topraklarını Roma'ya bağladı.",
+        "Rubicon Nehrini Geçişi (MÖ 49): Roma iç savaşını başlatıp Pompeius'u yendi.",
+        "Jülyen Takvimi Reformu: Bugün kullandığımız 365 günlük takvimin temelini attı."
+      ],
+      legacy: "Cumhuriyet kurumlarının yerini alacak Roma İmparatorluğu düzenine geçişi hızlandırdı; unvanı 'Kayzer' ve 'Çar' sözcüklerine köken oldu.",
+      death: "15 Mart MÖ 44'te Roma Senatosu'nda aralarında Marcus Brutus'un da bulunduğu senatörler tarafından bıçaklanarak öldürüldü."
+    },
+    {
+      id: "augustus",
+      wikiTitle: "Augustus",
+      name: "İmparator Augustus",
+      years: "MÖ 63 – MS 14",
+      role: "Roma İmparatorluğu'nun İlk İmparatoru",
+      era: "Antik Çağ",
+      tags: ["dunya"],
+      realm: "İspanya'dan Suriye'ye ve Mısır'dan Ren-Tuna sınırına tüm Akdeniz Havzası",
+      milestones: [
+        "Actium Deniz Savaşı (MÖ 31): Marcus Antonius ve Kleopatra'yı yenerek Mısır'ı Roma eyaleti yaptı.",
+        "Pax Romana (Roma Barışı): Yaklaşık iki yüzyıl sürecek istikrar, yol ağı ve ticaret dönemini başlattı."
+      ],
+      legacy: "'Tuğla olarak bulduğum Roma'yı mermer olarak bırakıyorum' sözüyle anılır; vergi, posta ve daimî ordu sistemini kurdu.",
+      death: "MS 14 yılında Nola'da hayatını kaybetti; yerine üvey oğlu Tiberius geçerek imparatorluk düzenini sürdürdü."
+    },
+    {
+      id: "hannibal",
+      wikiTitle: "Hannibal",
+      name: "Hannibal Barca",
+      years: "MÖ 247–183",
+      role: "Kartaca Başkomutanı",
+      era: "Antik Çağ",
+      tags: ["dunya", "komutanlar"],
+      realm: "Kuzey Afrika (Kartaca), İspanya ve Güney İtalya sefer alanı",
+      milestones: [
+        "Alpler Geçişi (MÖ 218): Filleriyle kış şartlarında Alpler'i aşarak Roma'yı kuzeyden şaşırttı.",
+        "Cannae Muharebesi (MÖ 216): Çift taraflı kuşatma taktiğiyle kendisinden kalabalık Roma ordusunu imha etti.",
+        "Zama Muharebesi (MÖ 202): Scipio Africanus karşısında yenilerek II. Pön Savaşı'nı kaybetti."
+      ],
+      legacy: "Cannae'de uyguladığı hilal/kuşatma manevrası 2000 yıl boyunca askerî akademilerde ders olarak okutuldu.",
+      death: "Roma'ya teslim edilmek istendiği sırada MÖ 183'te Bitinya'da (bugünkü Kocaeli Gebze dolayları) zehir içerek hayatına son verdi."
+    },
+    {
+      id: "scipio",
+      wikiTitle: "Scipio_Africanus",
+      name: "Scipio Africanus",
+      years: "MÖ 236–183",
+      role: "Roma Cumhuriyeti Komutanı",
+      era: "Antik Çağ",
+      tags: ["dunya", "komutanlar"],
+      realm: "İtalya, İber Yarımadası ve Kuzey Afrika",
+      milestones: [
+        "İspanya Seferi: Kartaca'nın gümüş madenlerini ve ikmal üslerini ele geçirdi.",
+        "Zama Muharebesi (MÖ 202): Hannibal'in fillerine karşı koridor açma taktiğiyle Kartaca'yı dize getirdi."
+      ],
+      legacy: "Roma'yı Kartaca tehdidinden kurtararak Akdeniz süper gücü olmasının kapısını açtı.",
+      death: "Siyasi rakiplerinin baskısıyla çekildiği Liternum'da MÖ 183 yılında hayatını kaybetti."
+    },
+    {
+      id: "kleopatra",
+      wikiTitle: "VII._Kleopatra",
+      name: "VII. Kleopatra",
+      years: "MÖ 69–30",
+      role: "Ptolemaios Mısır'ının Son Kraliçesi",
+      era: "Antik Çağ",
+      tags: ["dunya"],
+      realm: "Mısır (İskenderiye Başkent), Kıbrıs ve Doğu Akdeniz kıyıları",
+      milestones: [
+        "Dokuz dil bilen ilk Ptolemaios hükümdarı olarak Mısır halkıyla doğrudan Yunanca dışında Mısırca da konuştu.",
+        "Jül Sezar ve Marcus Antonius ile kurduğu ittifaklarla Mısır'ın bağımsızlığını 20 yıl korudu."
+      ],
+      legacy: "Antik Mısır'ın son aktif Helenistik kraliçesi olarak bilim merkezi İskenderiye'yi ayakta tutmaya çalıştı.",
+      death: "Actium yenilgisinin ardından Augustus'un zafer alayında sergilenmemek için MÖ 30'da İskenderiye'de intihar etti; Mısır Roma'ya bağlandı."
+    },
+    {
+      id: "marcus_aurelius",
+      wikiTitle: "Marcus_Aurelius",
+      name: "Marcus Aurelius",
+      years: "121–180",
+      role: "Roma İmparatoru ve Stoacı Filozof",
+      era: "Antik Çağ (2. Yüzyıl)",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Roma İmparatorluğu ve Tuna Sınırı",
+      milestones: [
+        "Markoman Savaşları: Cermen kabilelerine karşı imparatorluğun kuzey sınırlarını yıllarca ordu başında savundu.",
+        "Kendime Düşünceler: Cephe çadırında kendi kendine yazdığı felsefi notlar Stoacılığın başyapıtı oldu."
+      ],
+      legacy: "Platon'un 'filozof kral' idealine en çok yaklaşan yöneticilerden biri olarak kabul edilir; Beş İyi İmparator döneminin son halkasıdır.",
+      death: "180 yılında Viyana (Vindobona) ordugâhında salgın hastalık sırasında vefat etti; yerine oğlu Commodus geçti."
+    },
+    {
+      id: "hammurabi",
+      wikiTitle: "Hammurabi",
+      name: "Hammurabi",
+      years: "MÖ y. 1810–1750",
+      role: "Babil İmparatorluğu'nun 6. Kralı",
+      era: "Antik Çağ",
+      tags: ["dunya"],
+      realm: "Fırat ve Dicle havzası boyunca tüm Mezopotamya",
+      milestones: [
+        "Parçalı Mezopotamya şehir devletlerini Babil merkezli tek imparatorluk hâline getirdi.",
+        "Hammurabi Kanunları: 282 maddelik hukuk kurallarını herkesin görebileceği bazalt taş sütunlara yazdırdı."
+      ],
+      legacy: "Suç ve cezanın yazılı, kamuya açık kanunlara bağlanmasıyla dünya hukuk tarihinin en ünlü erken belgelerinden birini bıraktı.",
+      death: "MÖ 1750 civarında vefat etti; ölümünden kısa süre sonra Babil İmparatorluğu Hitit ve Kassit akınlarıyla küçüldü."
+    },
+    {
+      id: "justinianus",
+      wikiTitle: "I._Justinianus",
+      name: "I. Justinianus",
+      years: "482–565",
+      role: "Bizans (Doğu Roma) İmparatoru",
+      era: "6. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Anadolu, Balkanlar, İtalya, Kuzey Afrika ve Suriye",
+      milestones: [
+        "Corpus Juris Civilis (Justinianus Kanunları): Roma hukukunu derleyerek modern Avrupa medeni hukukunun temelini attı.",
+        "Ayasofya'nın İnşası (532–537): Nika Ayaklanması sonrası mimar Anthemius ve İsidoros'a eşsiz kubbeli mabedi yaptırdı."
+      ],
+      legacy: "Hem hukuk düzeni hem de İstanbul'daki Ayasofya ile dünya mimari ve devlet tarihinde silinmez iz bıraktı.",
+      death: "565 yılında Konstantinopolis'te 83 yaşında hayatını kaybetti; ölümünden sonra fethedilen batı eyaletleri zamanla kaybedildi."
+    },
+    {
+      id: "sarlman",
+      wikiTitle: "Şarlman",
+      name: "Şarlman (Büyük Karl)",
+      years: "742–814",
+      role: "Frank Kralı ve Batı İmparatoru",
+      era: "8. – 9. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Fransa, Almanya, Kuzey İtalya ve Benelüks (Aachen Başkent)",
+      milestones: [
+        "Batı Avrupa'nın büyük bölümünü yüzyıllar sonra tek yönetim altında yeniden topladı.",
+        "MS 800'de Papa III. Leo tarafından Roma'da taç giydirilerek Kutsal Roma düzeninin öncüsü oldu."
+      ],
+      legacy: "Karolenj Rönesansı ile el yazmalarını, okulları ve bugün kullandığımız küçük Latin harfi biçimini (Karolenj miniskülü) korudu.",
+      death: "814'te Aachen'da öldü; imparatorluğu torunları arasında üç parçaya (bugünkü Fransa ve Almanya'nın temeli) bölündü."
+    },
+    {
+      id: "elizabeth",
+      wikiTitle: "I._Elizabeth",
+      name: "Kraliçe I. Elizabeth",
+      years: "1533–1603",
+      role: "İngiltere ve İrlanda Kraliçesi",
+      era: "16. Yüzyıl",
+      tags: ["dunya"],
+      realm: "İngiltere ve İrlanda Krallıkları",
+      milestones: [
+        "İspanyol Armadası'nın Yenilgisi (1588): İngiltere'yi denizlerde küresel bir güç hâline getirdi.",
+        "45 yıllık saltanatıyla din savaşları arasındaki İngiltere'ye iç istikrar sağladı."
+      ],
+      legacy: "Shakespeare tiyatrosunun, deniz ticaretinin ve İngiliz Rönesansı'nın ('Elizabeth Çağı') koruyucusu olarak anılır.",
+      death: "1603'te Richmond Sarayı'nda hiç evlenmeden vefat etti ve Tudor Hanedanı onunla sona erdi."
+    },
+    {
+      id: "louis14",
+      wikiTitle: "XIV._Louis",
+      name: "XIV. Louis (Güneş Kral)",
+      years: "1638–1715",
+      role: "Fransa Kralı",
+      era: "17. – 18. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Fransa Krallığı ve Kuzey Amerika'daki Yeni Fransa kolonileri",
+      milestones: [
+        "72 yıllık saltanatıyla Avrupa tarihinin en uzun süre tahtta kalan hükümdarı oldu.",
+        "Versay Sarayı'nı inşa edip soyluları saray çevresine bağlayarak mutlak monarşiyi zirveye taşıdı."
+      ],
+      legacy: "Fransız kültürünü, mimarisini ve diplomasisini Avrupa'nın ortak ölçütü hâline getirdi; ancak uzun savaşlar hazineyi yordu.",
+      death: "1715'te Versay'da kangren nedeniyle 76 yaşında vefat etti; ardından tahta 5 yaşındaki torununun oğlu XV. Louis çıktı."
+    },
+    {
+      id: "petro",
+      wikiTitle: "I._Petro",
+      name: "Büyük Petro (Deli Petro)",
+      years: "1672–1725",
+      role: "Rus Çarı ve İmparatoru",
+      era: "17. – 18. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Baltık kıyılarından Pasifik Okyanusu'na uzanan Rus İmparatorluğu",
+      milestones: [
+        "Batı Avrupa'da bizzat tersanelerde çalışarak Rusya'nın ilk modern donanmasını kurdu.",
+        "Büyük Kuzey Savaşı: İsveç'i yenerek Baltık Denizi'ne açıldı ve 1703'te Sankt-Peterburg'u başkent yaptı."
+      ],
+      legacy: "İdari, eğitim, takvim ve ordu reformlarıyla Rusya'yı geleneksel çarlıktan Avrupa çapında modern bir imparatorluğa dönüştürdü.",
+      death: "1725'te soğuk suda kurtarma çalışması sırasında kaptığı iltihap sonrası Sankt-Peterburg'da hayatını kaybetti."
+    },
+    {
+      id: "washington",
+      wikiTitle: "George_Washington",
+      name: "George Washington",
+      years: "1732–1799",
+      role: "ABD'nin Kurucu Komutanı ve İlk Başkanı",
+      era: "18. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "On Üç Koloni / Amerika Birleşik Devletleri",
+      milestones: [
+        "Amerikan Bağımsızlık Savaşı (1775–1783): Yorktown Zaferi ile Britanya'dan bağımsızlığı kazandı.",
+        "1789'da ilk ABD Başkanı seçildi ve iki dönem sonunda gönüllü olarak görevi devredip gelenek oluşturdu."
+      ],
+      legacy: "Askerî gücü sivil anayasal düzene tabi kılarak ömür boyu liderlik yerine iki dönemlik demokratik devir teslim geleneğini yerleştirdi.",
+      death: "1799 yılında Virginia'daki Mount Vernon çiftliğinde boğaz enfeksiyonu sonucu hayatını kaybetti."
+    },
+    {
+      id: "napolyon",
+      wikiTitle: "Napolyon_Bonapart",
+      name: "Napolyon Bonapart",
+      years: "1769–1821",
+      role: "Fransız İmparatoru ve Mareşal",
+      era: "18. – 19. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Fransa, İtalya, Almanya Konfederasyonu, İspanya ve Polonya üzerindeki Fransız nüfuzu",
+      milestones: [
+        "Austerlitz Muharebesi (1805): Rus ve Avusturya imparatorlarının ortak ordusunu askerî dehasıyla bozguna uğrattı.",
+        "Rusya Seferi (1812): Moskova'ya girmesine rağmen ağır kış ve ikmal çöküşüyle ordusunun çoğunu kaybetti.",
+        "Waterloo Muharebesi (1815): Sürgünden döndüğü Yüz Gün sonunda Wellington ve Blücher koalisyonuna yenildi."
+      ],
+      legacy: "Fransız Medeni Kanunu (Code Napoléon) ile tüm Avrupa'da yurttaşlık hukukunu modernleştirdi ve metrik sistemin yayılmasını sağladı.",
+      death: "1821 yılında Atlas Okyanusu'ndaki Saint Helena Adası'nda sürgündeyken 51 yaşında hayatını kaybetti."
+    },
+    {
+      id: "lincoln",
+      wikiTitle: "Abraham_Lincoln",
+      name: "Abraham Lincoln",
+      years: "1809–1865",
+      role: "16. Amerika Birleşik Devletleri Başkanı",
+      era: "19. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Amerika Birleşik Devletleri",
+      milestones: [
+        "Amerikan İç Savaşı (1861–1865): Güney eyaletlerinin ayrılmasını engelleyerek Birliğin bölünmesini önledi.",
+        "Özgürlük Bildirgesi (1863): ABD'de köleliğin resmen sona ermesinin yolunu açtı."
+      ],
+      legacy: "Gettysburg Söylevi ve anayasal demokrasiye bağlılığıyla modern insan hakları ve federal birlik tarihinin simgesi oldu.",
+      death: "14 Nisan 1865'te İç Savaş'ın bitiminden günler sonra Washington'da bir tiyatro locasında John Wilkes Booth tarafından vurularak öldürüldü."
+    },
+    {
+      id: "bismarck",
+      wikiTitle: "Otto_von_Bismarck",
+      name: "Otto von Bismarck",
+      years: "1815–1898",
+      role: "Alman İmparatorluğu'nun İlk Şansölyesi",
+      era: "19. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Prusya ve Birleşik Alman İmparatorluğu",
+      milestones: [
+        "Danimarka, Avusturya ve Fransa savaşlarıyla dağınık Alman devletçiklerini 1871'de tek imparatorluk hâlinde birleştirdi.",
+        "Avrupa dengesini 'Realpolitik' ittifaklar ağıyla 20 yıl büyük savaş çıkmadan yönetti."
+      ],
+      legacy: "Modern sağlık, kaza ve emeklilik sigortasını dünyada ilk kez devlet sosyal güvenlik sistemi olarak yürürlüğe koydu.",
+      death: "1898 yılında Friedrichsruh'ta hayatını kaybetti; görevden alınmasının ardından dengeleri bozulan Avrupa 1914'te dünya savaşına sürüklendi."
+    },
+    {
+      id: "akbar",
+      wikiTitle: "Ekber_Şah",
+      name: "Ekber Şah",
+      years: "1542–1605",
+      role: "3. Babür İmparatoru",
+      era: "16. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Kuzey ve Orta Hindistan ile Afganistan (Fetihpur Sikri & Agra)",
+      milestones: [
+        "II. Panipat Muharebesi (1556): Genç yaşta Babür hâkimiyetini yeniden kurdu.",
+        "Dini ve toplumsal hoşgörü politikası (Sulh-ı Küll) ile farklı inanç gruplarını yönetime ortak etti."
+      ],
+      legacy: "Merkezi vergi sistemi, mimari (Agra ve Fetihpur Sikri) ve edebiyat hamiliğiyle Babür İmparatorluğu'nun altın çağını başlattı.",
+      death: "1605 yılında Agra'da dizanteri sonucu hayatını kaybetti; tahta oğlu Cihangir geçti."
+    },
+    {
+      id: "nelson",
+      wikiTitle: "Horatio_Nelson",
+      name: "Amiral Horatio Nelson",
+      years: "1758–1805",
+      role: "Britanya Kraliyet Donanması Amirali",
+      era: "18. – 19. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Akdeniz, Nil Deltası ve Atlantik deniz hatları",
+      milestones: [
+        "Nil (Ebûkır) Deniz Savaşı (1798): Napolyon'un Mısır ordusunun Fransa ile bağlantısını kesti.",
+        "Trafalgar Deniz Savaşı (1805): Fransız-İspanyol birleşik donanmasını yenerek İngiltere işgal ihtimalini sona erdirdi."
+      ],
+      legacy: "Alışılagelmiş paralel hat dizilişi yerine düşman filosunu ikiye yaran cesur taktiğiyle deniz harp tarihine geçti.",
+      death: "1805'teki Trafalgar Zaferi'nin tam ortasında HMS Victory gemisinin güvertesinde keskin nişancı ateşiyle hayatını kaybetti."
+    },
+    {
+      id: "yi_sunsin",
+      wikiTitle: "Yi_Sun-sin",
+      name: "Amiral Yi Sun-sin",
+      years: "1545–1598",
+      role: "Joseon Kore Donanması Başamirali",
+      era: "16. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Kore Yarımadası güney denizleri ve Sarı Deniz boğazları",
+      milestones: [
+        "Kaplumbağa Gemiler (Geobukseon): Üstü zırhlı ve dikenli savaş gemilerini geliştirerek yakın bordalamayı önledi.",
+        "Myeongnyang Zaferi (1597): Sadece 13 gemiyle 130'dan fazla Japon savaş gemisini boğaz akıntılarını kullanarak durdurdu."
+      ],
+      legacy: "Katıldığı 23 deniz muharebesinin tek bir tanesini bile kaybetmeden tek bir gemisini dahi düşmana kaptırmadı.",
+      death: "1598'de savaşın son çatışması olan Noryang Deniz Muharebesi'nde zafer anında kurşunla vurularak öldü."
+    },
+    {
+      id: "churchill",
+      wikiTitle: "Winston_Churchill",
+      name: "Winston Churchill",
+      years: "1874–1965",
+      role: "Birleşik Krallık Başbakanı ve Nobel Ödüllü Yazar",
+      era: "20. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Birleşik Krallık ve II. Dünya Savaşı Müttefik Cephesi",
+      milestones: [
+        "1940'ta Avrupa'nın çoğu işgal altındayken İngiltere'nin teslim olmayacağını ilan ederek direnişe liderlik etti.",
+        "1953'te tarih ve hitabet eserleriyle Nobel Edebiyat Ödülü'ne layık görüldü."
+      ],
+      legacy: "II. Dünya Savaşı'nın en karanlık yılında kurduğu cümleler kriz liderliği ve siyasal retoriğin klasikleri arasında yer alır.",
+      death: "1965'te Londra'da 90 yaşında geçirdiği inme sonucu hayatını kaybetti."
+    },
+    {
+      id: "gandhi",
+      wikiTitle: "Mahatma_Gandhi",
+      name: "Mahatma Gandhi",
+      years: "1869–1948",
+      role: "Hindistan Bağımsızlık Hareketi Lideri",
+      era: "19. – 20. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Hindistan Alt Kıtası",
+      milestones: [
+        "Tuz Yürüyüşü (1930): Britanya tuz tekeline karşı yüzlerce kilometrelik barışçıl yürüyüş düzenledi.",
+        "Sivil itaatsizlik (Satyagraha) yöntemiyle 1947'de Hindistan'ın bağımsızlık sürecini hızlandırdı."
+      ],
+      legacy: "Şiddetsiz direniş anlayışıyla daha sonra Martin Luther King Jr. ve Nelson Mandela gibi liderlere doğrudan ilham verdi.",
+      death: "30 Ocak 1948'de Yeni Delhi'de düzenlediği bir dua buluşmasına yürürken aşırı milliyetçi bir suikastçı tarafından öldürüldü."
+    },
+    {
+      id: "mandela",
+      wikiTitle: "Nelson_Mandela",
+      name: "Nelson Mandela",
+      years: "1918–2013",
+      role: "Güney Afrika Cumhuriyeti'nin İlk Siyahi Cumhurbaşkanı",
+      era: "20. – 21. Yüzyıl",
+      tags: ["dunya"],
+      realm: "Güney Afrika",
+      milestones: [
+        "Irkçı Apartheid rejimine karşı mücadelesi nedeniyle 27 yıl Robben Adası ve diğer cezaevlerinde hapis yattı.",
+        "1990'da özgürlüğüne kavuşup 1993 Nobel Barış Ödülü'nü aldı ve 1994'te ilk demokratik seçimle Cumhurbaşkanı seçildi."
+      ],
+      legacy: "İntikam yerine 'Hakikat ve Uzlaşma Komisyonu' kurarak ülkenin iç savaşa sürüklenmesini önledi.",
+      death: "2013'te Johannesburg'da 95 yaşında hayatını kaybetti."
+    },
+    {
+      id: "ibn_sina",
+      wikiTitle: "İbn_Sina",
+      name: "İbn Sina (Avicenna)",
+      years: "980–1037",
+      role: "Hekim, Filozof ve Bilim İnsanı",
+      era: "10. – 11. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Buhara, Rey, Hemedan ve Isfahan ilim merkezleri",
+      milestones: [
+        "El-Kanun fi't-Tıb (Tıbbın Kanunu): Hastalıkların bulaşma yollarını, karantinayı ve deneysel ilaç testlerini tanımladı.",
+        "Kitabü'ş-Şifa ile mantık, fizik, metafizik ve astronomiyi kapsayan devasa bir ansiklopedi kaleme aldı."
+      ],
+      legacy: "Latinceye çevrilen El-Kanun eseri Avrupa üniversitelerinde 17. yüzyıla dek yaklaşık 600 yıl boyunca temel tıp ders kitabı olarak okutuldu.",
+      death: "1037'de Hemedan yolculuğu sırasında geçirdiği bağırsak rahatsızlığı sonucu 57 yaşında öldü."
+    },
+    {
+      id: "harezmi",
+      wikiTitle: "Hârizmî",
+      name: "El-Harezmi",
+      years: "y. 780–850",
+      role: "Matematikçi, Astronom ve Coğrafyacı",
+      era: "9. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Harezm ve Bağdat (Beytü'l-Hikme)",
+      milestones: [
+        "El-Kitabü'l-Muhtasar fi Hisabi'l-Cebr ve'l-Mukabele: Denklemleri çözme yöntemleriyle 'Cebir' (Algebra) bilimini kurdu.",
+        "Hint-Arap onluk sayı sistemini ve sıfır (0) kullanımını dünyaya tanıtan eserler yazdı."
+      ],
+      legacy: "İsminin Latinceye çevrilmiş biçimi olan 'Algoritmi' bugün tüm bilgisayar bilimlerinin temel kavramı olan 'algoritma'ya adını verdi.",
+      death: "850 yılı dolaylarında Bağdat'ta hayatını kaybetti; mirası hem İslam dünyasında hem Avrupa Rönesans matematiğinde temel oluşturdu."
+    },
+    {
+      id: "ulug_bey",
+      wikiTitle: "Uluğ_Bey",
+      name: "Uluğ Bey",
+      years: "1394–1449",
+      role: "Astronom, Matematikçi ve Timur Devleti Hükümdarı",
+      era: "15. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Semerkant ve Maveraünnehir",
+      milestones: [
+        "Semerkant Rasathanesi'ni (1420) ve medresesini kurarak Ali Kuşçu ile gökyüzü ölçümleri yaptı.",
+        "Zîc-i Uluğ Bey: Çıplak gözle 994 yıldızın konumunu ve yıl uzunluğunu 1 dakikanın altında yanılmayla hesapladı."
+      ],
+      legacy: "İslam dünyasının ve Orta Çağ'ın en hassas astronomik cetvelini hazırladı; aydaki bir kratere onun adı verilmiştir.",
+      death: "1449'da siyasi otorite çatışması sonucu oğlu Abdüllatif'in onayıyla Semerkant dışında öldürüldü; ardından Ali Kuşçu İstanbul'a göç etti."
+    },
+    {
+      id: "ali_kuscu",
+      wikiTitle: "Ali_Kuşçu",
+      name: "Ali Kuşçu",
+      years: "1403–1474",
+      role: "Astronom, Matematikçi ve Dil Bilgini",
+      era: "15. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Semerkant, Tebriz ve İstanbul (Fatih Dönemi)",
+      milestones: [
+        "Uluğ Bey Rasathanesi'nde yetişip Zîc kataloglarının tamamlanmasına katkı sundu.",
+        "Fatih Sultan Mehmet'in davetiyle İstanbul'a gelip Ayasofya Medresesi'nde müderrislik yaptı ve matematik ders müfredatını yeniledi."
+      ],
+      legacy: "Dünyanın eksen eğikliğini hesaplayan eserleri ve Ayasofya dersleriyle Osmanlı'da pozitif bilim geleneğini kökleştirdi.",
+      death: "1474'te İstanbul'da hayatını kaybetti ve Eyüp Sultan Türbesi haziresine defnedildi."
+    },
+    {
+      id: "piri_reis",
+      wikiTitle: "Pîrî_Reis",
+      name: "Piri Reis",
+      years: "y. 1465–1553",
+      role: "Osmanlı Denizcisi ve Kartograf (Haritacı)",
+      era: "15. – 16. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Akdeniz, Kızıldeniz, Basra Körfezi ve Hint Okyanusu",
+      milestones: [
+        "1513 Dünya Haritası: Amerika kıtasını gösteren döneminin en ileri Portolan haritalarından birini çizdi.",
+        "Kitab-ı Bahriye (1521): Akdeniz limanlarını, rüzgârları ve sığlıkları anlatan ayrıntılı denizcilik rehberini kaleme aldı."
+      ],
+      legacy: "Topkapı Sarayı'nda 1929'da yeniden bulunan haritası ile modern okyanus haritacılığının öncü isimlerinden kabul edilir.",
+      death: "1553 yılında Mısır'da Hint deniz seferindeki stratejik anlaşmazlıklar nedeniyle 80'li yaşlarının sonunda idam edildi."
+    },
+    {
+      id: "mimar_sinan",
+      wikiTitle: "Mimar_Sinan",
+      name: "Mimar Sinan",
+      years: "y. 1489–1588",
+      role: "Osmanlı Başmimarı ve İnşaat Mühendisi",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "İstanbul, Edirne, Anadolu, Balkanlar ve Mekke-Şam hattı",
+      milestones: [
+        "Yeniçeri ocağında köprü ve kale mühendisi olarak ordu seferlerine katıldıktan sonra Hassa Başmimarı oldu.",
+        "Şehzade (çıraklık), Süleymaniye (kalfalık) ve Edirne Selimiye (ustalık) camileri dahil 350'den fazla yapı tasarladı."
+      ],
+      legacy: "Akustik, deprem dayanımı, ışık kullanımı ve büyük merkezi kubbe statiğiyle dünya mimarlık tarihinde zirve isimlerden biridir.",
+      death: "1588'de yaklaşık 98 yaşında İstanbul'da vefat etti; Süleymaniye Külliyesi'nin yanı başındaki sade türbesine defnedildi."
+    },
+    {
+      id: "cezeri",
+      wikiTitle: "El-Cezerî",
+      name: "El-Cezerî (Ebul-İz)",
+      years: "1136–1206",
+      role: "Makine Mühendisi ve Mucit",
+      era: "12. – 13. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Cizre, Diyarbakır (Artuklu Sarayı) ve Güneydoğu Anadolu",
+      milestones: [
+        "25 yıl Artuklu Sarayı'nda başmühendislik yaparak su saatleri, otomatlar ve su pompaları inşa etti.",
+        "Kitabü'l-Hiyel: Krank-biyel mekanizması, eksantrik mil ve geri beslemeli otomatik vanaları ayrıntılı teknik çizimlerle açıkladı."
+      ],
+      legacy: "Bilgisayar öncesi sibernetik, robotik ve mekanik mühendisliğinin öncüsü sayılır; su kaldırma makineleri yüzyıllarca kullanıldı.",
+      death: "1206 yılında doğduğu yer olan Cizre'de vefat etti."
+    },
+    {
+      id: "ibn_haldun",
+      wikiTitle: "İbn_Haldun",
+      name: "İbn Haldun",
+      years: "1332–1406",
+      role: "Tarihçi, Sosyolog ve Devlet Adamı",
+      era: "14. – 15. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Tunus, Endülüs (Granada), Cezayir, Şam ve Mısır (Kahire)",
+      milestones: [
+        "Mukaddime (1377): Tarihin yalnızca olay sıralaması olmadığını, toplumların yükseliş ve çöküş yasalarını inceleyen bilim (Umran) olduğunu yazdı.",
+        "1401'de Şam önünde Emir Timur ile bizzat görüşüp tarih ve devlet felsefesi üzerine sohbet etti."
+      ],
+      legacy: "Modern sosyoloji, iktisat ve tarih felsefesinin (asabiyet ve vergi eğrisi kuramları) en önemli öncüsü kabul edilir.",
+      death: "1406'da Kahire'de Maliki Başkadısı olarak görev yaparken 73 yaşında hayatını kaybetti."
+    },
+    {
+      id: "davinci",
+      wikiTitle: "Leonardo_da_Vinci",
+      name: "Leonardo da Vinci",
+      years: "1452–1519",
+      role: "Rönesans Sanatçısı, Bilim İnsanı ve Mühendis",
+      era: "15. – 16. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Floransa, Milano, Roma ve Fransa (Amboise)",
+      milestones: [
+        "Mona Lisa ve Son Akşam Yemeği eserleriyle perspektif ve gölge (sfumato) tekniğinde resim sanatını dönüştürdü.",
+        "Anatomi diseksiyonları, uçuş kanadı tasarımları ve zırhlı araç eskizleriyle binlerce sayfalık bilimsel not defteri bıraktı."
+      ],
+      legacy: "Sanatı gözlem ve mühendislik bilimiyle birleştirerek 'Rönesans İnsanı' (hezarfen) kavramının evrensel simgesi oldu.",
+      death: "1519 yılında Fransa Kralı I. François'nın misafiri olarak bulunduğu Amboise yakınlarındaki Clos Lucé şatosunda öldü."
+    },
+    {
+      id: "arsimet",
+      wikiTitle: "Arşimet",
+      name: "Arşimet",
+      years: "MÖ y. 287–212",
+      role: "Matematikçi, Fizikçi ve Mühendis",
+      era: "Antik Çağ",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Siraküza (Sicilya) ve İskenderiye bilim çevresi",
+      milestones: [
+        "Sıvıların kaldırma kuvvetini, kaldıraç yasalarını, makaraları ve Arşimet burgusunu matematiksel olarak ispatladı.",
+        "Siraküza Kuşatması'nda geliştirdiği mancınık ve vinç makineleriyle Roma donanmasını iki yıl durdurdu."
+      ],
+      legacy: "Pi sayısına bugüne çok yakın aralık hesaplaması ve integral hesabın öncüsü tükenme yöntemiyle Antik Çağ'ın en büyük matematikçisi sayılır.",
+      death: "MÖ 212'de Roma askerleri Siraküza'ya girdiğinde kuma çizdiği geometrik şekiller üzerinde çalışırken bir asker tarafından öldürüldü."
+    },
+    {
+      id: "aristoteles",
+      wikiTitle: "Aristoteles",
+      name: "Aristoteles",
+      years: "MÖ 384–322",
+      role: "Filozof ve Sistematik Bilimin Kurucularından",
+      era: "Antik Çağ",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Atina (Lykeion Okulu) ve Makedonya Sarayı",
+      milestones: [
+        "Genç Büyük İskender'in özel hocası oldu ve Atina'da doğa gözlemlerine dayalı Lykeion okulunu kurdu.",
+        "Mantık (Organon), Etik, Politika ve Biyoloji alanlarında insanlık düşüncesini 2000 yıl etkileyen eserler yazdı."
+      ],
+      legacy: "Biçimsel mantığı ve bilimleri sınıflandırma sistemini kurarak hem İslam felsefesini hem Avrupa skolastiğini şekillendirdi.",
+      death: "MÖ 322'de Atina'daki siyasi gerilim nedeniyle çekildiği Eğriboz Adası'ndaki Kalkis kentinde öldü."
+    },
+    {
+      id: "galileo",
+      wikiTitle: "Galileo_Galilei",
+      name: "Galileo Galilei",
+      years: "1564–1642",
+      role: "Astronom, Fizikçi ve Modern Bilim Öncüsü",
+      era: "16. – 17. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Pisa, Padova, Venedik ve Floransa",
+      milestones: [
+        "1609'da geliştirdiği teleskopla Ay dağlarını, Jüpiter'in dört uydusunu ve Venüs evrelerini gözlemledi.",
+        "Serbest düşme deneyleri ve Kopernik güneş merkezli modelini savunmasıyla gözlemsel fiziği başlattı."
+      ],
+      legacy: "Doğanın matematik diliyle yazıldığını savunarak deneysel bilimsel yöntemin modern mimarlarından biri oldu.",
+      death: "Engizisyon yargılaması sonrası ev hapsindeyken 1642'de Floransa yakınlarında 77 yaşında hayatını kaybetti."
+    },
+    {
+      id: "newton",
+      wikiTitle: "Isaac_Newton",
+      name: "Isaac Newton",
+      years: "1643–1727",
+      role: "Fizikçi, Matematikçi ve Astronom",
+      era: "17. – 18. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Cambridge Üniversitesi ve Londra (Kraliyet Cemiyeti)",
+      milestones: [
+        "Principia Mathematica (1687): Evrensel kütleçekim yasası ve üç hareket yasasıyla gök ve yer fiziğini birleştirdi.",
+        "Kalkülüs matematiğini ve ilk pratik aynalı teleskopu geliştirdi; ışığın prizmada renklere ayrıldığını gösterdi."
+      ],
+      legacy: "Üç yüz yıl boyunca mühendislik ve uzay uçuşları dahil klasik mekaniğin temel yasalarını kurdu.",
+      death: "1727 yılında Londra'da 84 yaşında öldü ve Westminster Manastırı'na devlet töreniyle defnedildi."
+    },
+    {
+      id: "darwin",
+      wikiTitle: "Charles_Darwin",
+      name: "Charles Darwin",
+      years: "1809–1882",
+      role: "Doğa Tarihçisi ve Evrim Kuramcısı",
+      era: "19. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "HMS Beagle Güney Amerika & Galapagos Seferi ve İngiltere",
+      milestones: [
+        "HMS Beagle yolculuğunda (1831–1836) Galapagos ispinozları ve fosilleri üzerine beş yıllık saha gözlemi yaptı.",
+        "Türlerin Kökeni (1859): Doğal seçilim mekanizmasıyla biyolojik çeşitliliğin nasıl oluştuğunu açıkladı."
+      ],
+      legacy: "Modern biyoloji, genetik ve ekoloji bilimlerinin birleştirici temel çerçevesini oluşturdu.",
+      death: "1882 yılında Kent bölgesindeki Down House'ta vefat etti ve Isaac Newton'ın yakınına, Westminster Manastırı'na defnedildi."
+    },
+    {
+      id: "curie",
+      wikiTitle: "Marie_Curie",
+      name: "Marie Curie",
+      years: "1867–1934",
+      role: "Fizikçi ve Kimyager (İki Farklı Bilimde Nobel)",
+      era: "19. – 20. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Varşova ve Paris (Sorbonne Üniversitesi)",
+      milestones: [
+        "Radyoaktivite kavramını tanımladı ve polonyum ile radyum elementlerini ayrıştırdı.",
+        "1903'te Fizik, 1911'de Kimya Nobel Ödülü'nü kazanarak iki farklı alanda Nobel alan ilk kişi oldu.",
+        "I. Dünya Savaşı'nda cepheye taşınabilir röntgen cihazları ('Küçük Curie') kurdu."
+      ],
+      legacy: "Nükleer fizik, kanser radyoterapisi ve kadınların bilim akademilerindeki temsili açısından çığır açtı.",
+      death: "1934'te yaşam boyu korumasız radyasyon maruziyetine bağlı aplastik anemi nedeniyle Fransa'da hayatını kaybetti."
+    },
+    {
+      id: "tesla",
+      wikiTitle: "Nikola_Tesla",
+      name: "Nikola Tesla",
+      years: "1856–1943",
+      role: "Elektrik-Elektronik Mühendisi ve Mucit",
+      era: "19. – 20. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Avrupa, New York ve Niagara Şelaleleri santral dönemi",
+      milestones: [
+        "Çok fazlı Alternatif Akım (AC) sistemi ve endüksiyon motorunu geliştirerek elektriğin uzun mesafelere taşınmasını sağladı.",
+        "Tesla bobini, kablosuz enerji aktarım deneyleri ve radyo frekansı temellerinde 300'e yakın patent aldı."
+      ],
+      legacy: "Bugün tüm dünyadaki elektrik şebekeleri onun tasarladığı alternatif akım altyapısı üzerine kuruludur.",
+      death: "7 Ocak 1943'te New York'ta yaşadığı otel odasında 86 yaşında kalp yetmezliği sonucu hayatını kaybetti."
+    },
+    {
+      id: "einstein",
+      wikiTitle: "Albert_Einstein",
+      name: "Albert Einstein",
+      years: "1879–1955",
+      role: "Kuramsal Fizikçi",
+      era: "20. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "İsviçre (Bern, Zürih), Berlin ve Princeton",
+      milestones: [
+        "1905 Mucize Yılı'nda özel görelilik (E = mc²), fotoelektrik etki ve Brown hareketini yayımladı.",
+        "1915 Genel Görelilik Kuramı ile kütleçekimin uzay-zamanın bükülmesi olduğunu gösterdi."
+      ],
+      legacy: "Fotoelektrik etki açıklamasıyla 1921 Nobel Fizik Ödülü'nü aldı; GPS uydularından kara delik gözlemlerine modern fiziği kurdu.",
+      death: "1955 yılında ABD'nin Princeton kentinde aort anevrizması nedeniyle 76 yaşında vefat etti."
+    },
+    {
+      id: "gutenberg",
+      wikiTitle: "Johannes_Gutenberg",
+      name: "Johannes Gutenberg",
+      years: "y. 1400–1468",
+      role: "Hareketli Metal Matbaa Mucidi",
+      era: "15. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Mainz ve Strazburg (Almanya)",
+      milestones: [
+        "1450 civarında değiştirilebilir metal harf kalıpları, yağ bazlı matbaa mürekkebi ve baskı presini birleştirdi.",
+        "Avrupa'da seri baskı çağını başlatan Gutenberg İncili'ni bastı."
+      ],
+      legacy: "Kitap maliyetini dramatik biçimde düşürerek Rönesans'ın, Bilimsel Devrim'in ve okuryazarlığın Avrupa çapında yayılmasını sağladı.",
+      death: "1468'de Mainz'da öldü; matbaa teknolojisi sonraki 50 yıl içinde tüm Avrupa kentlerine yayıldı."
+    },
+    {
+      id: "kasgarli",
+      wikiTitle: "Kâşgarlı_Mahmud",
+      name: "Kaşgarlı Mahmud",
+      years: "1008–1105",
+      role: "Türkoloji Kurucusu ve Dil Bilgini",
+      era: "11. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Karahanlı Türkistanı (Kaşgar) ve Bağdat",
+      milestones: [
+        "Türk boylarını bizzat gezerek lehçeleri, atasözlerini ve sözlü kültürü yıllarca derledi.",
+        "Divânu Lügati't-Türk (1072–1074): İlk kapsamlı Türkçe sözlüğü ve ilk Türk dünyası haritasını hazırladı."
+      ],
+      legacy: "Karahanlı ve Oğuz Türkçesi söz varlığını ve 11. yüzyıl bozkır coğrafyasını kayıt altına alan benzersiz eseri bıraktı.",
+      death: "1105 dolaylarında Kaşgar yakınlarındaki Opal kasabasında 97 yaşında hayatını kaybetti."
+    },
+    {
+      id: "orhan_gazi",
+      wikiTitle: "Orhan_Gazi",
+      name: "Orhan Gazi",
+      years: "1281–1362",
+      role: "2. Osmanlı Padişahı",
+      era: "14. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Bursa (Başkent), İznik, İzmit ve Gelibolu (Rumeli geçidi)",
+      milestones: [
+        "1326'da Bursa'yı fethedip beylikten devletleşme sürecini başlattı; ilk Osmanlı parasını bastırdı ve İznik'te ilk medreseyi kurdu.",
+        "1354'te Çimpe Kalesi ile Osmanlı'nın kalıcı Rumeli fetihlerini başlattı."
+      ],
+      legacy: "Divan teşkilatı, düzenli Yaya-Müsellem ordusu ve İznik ilim çevresiyle beyliği kurumsal devlete dönüştürdü.",
+      death: "1362 yılında Bursa'da vefat etti; yerine oğlu I. Murad geçti."
+    },
+    {
+      id: "belisarius",
+      wikiTitle: "Belisarius",
+      name: "General Belisarius",
+      years: "y. 500–565",
+      role: "Bizans Başkomutanı",
+      era: "6. Yüzyıl",
+      tags: ["dunya", "komutanlar"],
+      realm: "Anadolu, Mezopotamya, Kuzey Afrika ve İtalya",
+      milestones: [
+        "Dara Savaşı (530): Sasani ordusunu akıllı siper hendekleriyle durdurdu.",
+        "Azizliğiyle Vandallar Krallığı'nı (Kuzey Afrika) tek seferde yıkıp Roma ve Napoli'yi Bizans'a geri aldı."
+      ],
+      legacy: "Kıt imkânlarla çok cephede kazandığı harekâtlar nedeniyle 'Son Romalılar'dan biri olarak askerî tarihe geçti.",
+      death: "565 yılında İmparator Justinianus ile aynı yıl içinde Konstantinopolis yakınlarında öldü."
+    },
+    {
+      id: "sah_ismail",
+      wikiTitle: "I._İsmail",
+      name: "Şah İsmail (Hatâyî)",
+      years: "1487–1524",
+      role: "Safevi Devleti'nin Kurucusu ve Şair",
+      era: "15. – 16. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Azerbaycan (Tebriz Başkent), İran ve Horasan",
+      milestones: [
+        "1501'de Tebriz'de tahta çıkarak modern İran coğrafyasını birleştiren Safevi hanedanını kurdu.",
+        "Çaldıran Savaşı (1514) sonrası diplomatik denge arayışına girip 'Hatâyî' mahlasıyla Türkçe şiirler yazdı."
+      ],
+      legacy: "İran siyasi birliğinin kurucusu olmasının yanı sıra sade Türkçesiyle Anadolu ve Azerbaycan edebiyat geleneğini derinden etkiledi.",
+      death: "1524 yılında 36 yaşında Tebriz yakınlarında hayatını kaybetti; yerine oğlu Şah Tahmasb geçti."
+    },
+    {
+      id: "montesquieu",
+      wikiTitle: "Montesquieu",
+      name: "Montesquieu",
+      years: "1689–1755",
+      role: "Aydınlanma Filozofu ve Hukuk Düşünürü",
+      era: "18. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Fransa (Bordeaux & Paris)",
+      milestones: [
+        "Kanunların Ruhu Üzerine (1748): Yasama, yürütme ve yargı kuvvetlerinin birbirinden ayrılması ilkesini sistemleştirdi.",
+        "İran Mektupları eseriyle Avrupa toplum ve yönetim kurumlarını hicivle eleştirdi."
+      ],
+      legacy: "Önerdiği kuvvetler ayrılığı kuramı ABD Anayasası başta olmak üzere modern anayasal demokrasilerin temel taşı oldu.",
+      death: "1755 yılında Paris'te yüksek ateş sonucu hayatını kaybetti."
+    },
+    {
+      id: "sokullu",
+      wikiTitle: "Sokollu_Mehmed_Paşa",
+      name: "Sokollu Mehmed Paşa",
+      years: "1505–1579",
+      role: "Osmanlı Sadrazamı (Üç Padişah Dönemi)",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Balkanlar'dan Akdeniz ve Karadeniz ticaret hatlarına Osmanlı diplomasisi",
+      milestones: [
+        "Kanuni'nin son anlarını Zigetvar'da ordudan gizleyerek taht geçişini iç kargaşa çıkmadan yönetti.",
+        "Kıbrıs'ın Fethi, İnebahtı sonrası donanmanın altı ayda yeniden inşası ve Don-Volga kanal projesini yönetti."
+      ],
+      legacy: "Bosna'daki Drina Köprüsü gibi anıtların banisi olup 14 yıl kesintisiz sadrazamlık yaparak zirve devlet adamlığı sergiledi.",
+      death: "1579'da Divan çıkışında bir suikast sonucu hayatını kaybetti; ölümünün ardından saray içi denge zayıfladı."
+    },
+    {
+      id: "buharali_farabi",
+      wikiTitle: "Fârâbî",
+      name: "Fârâbî (Muallim-i Sânî)",
+      years: "y. 872–950",
+      role: "Filozof, Mantıkçı ve Müzik Kuramcısı",
+      era: "9. – 10. Yüzyıl",
+      tags: ["turk_osmanli", "bilim_kultur"],
+      realm: "Otrar (Farab), Bağdat, Halep ve Şam",
+      milestones: [
+        "Aristoteles mantığını yeniden yorumladığı için Doğu ve Batı'da 'İkinci Öğretmen' (Muallim-i Sânî) unvanıyla anıldı.",
+        "El-Medinetü'l-Fâzıla (Erdemli Şehir) eserinde siyaset felsefesi ve ideal toplum düzenini anlattı; Kitabü'l-Musiki ile müzik teorisini yazdı."
+      ],
+      legacy: "İbn Sina başta olmak üzere İslam dünyasında rasyonel bilimin ve felsefi düşüncenin sistemli temelini kurdu.",
+      death: "950 yılında Şam'da vefat etti; cenaze namazı Hamdani hükümdarı Seyfüddevle'nin katılımıyla kılındı."
+    },
+    {
+      id: "baybars",
+      wikiTitle: "I._Baybars",
+      name: "Sultan Baybars",
+      years: "1223–1277",
+      role: "Memlük Devleti'nin En Güçlü Sultanı",
+      era: "13. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Mısır (Kahire), Suriye, Filistin, Hicaz ve Güney Anadolu seferi",
+      milestones: [
+        "Ayn Calut Muharebesi (1260): Tarihte ilk kez büyük bir Moğol ordusunun ilerleyişini kesin biçimde durdurdu.",
+        "Antakya ve Haçlı kalelerini geri alarak Haçlı devletlerinin bölgedeki varlığını sona yaklaştırdı."
+      ],
+      legacy: "Kıpçak kökenli bir komutan olarak Memlükleri Orta Doğu'nun başat süper gücü yaptı ve posta/askeri teşkilatını kurdu.",
+      death: "1277 yılında Şam'da hastalanarak (kimi kaynaklara göre zehirlenerek) 54 yaşında öldü."
+    },
+    {
+      id: "nizamulmulk",
+      wikiTitle: "Nizamülmülk",
+      name: "Nizamülmülk",
+      years: "1018–1092",
+      role: "Büyük Selçuklu Başveziri ve Devlet Kuramcısı",
+      era: "11. Yüzyıl",
+      tags: ["turk_osmanli"],
+      realm: "Horasan'dan Bağdat ve Anadolu'ya Büyük Selçuklu idaresi",
+      milestones: [
+        "Sultan Alparslan ve Melikşah dönemlerinde 30 yıl boyunca imparatorluğun idari ve ikta sistemini yönetti.",
+        "Nizamiye Medreseleri ve Siyasetname eseriyle İslam devlet yönetimi ile yükseköğretimi kurumsallaştırdı."
+      ],
+      legacy: "Kurduğu burslu medrese modeli daha sonraki üniversite ve devlet yönetimi geleneklerine örnek oldu.",
+      death: "1092 yılında Nihavend yakınlarında Haşhaşi fedaileri tarafından suikasta uğrayarak hayatını kaybetti."
+    },
+    {
+      id: "ibn_battuta",
+      wikiTitle: "İbn_Battuta",
+      name: "İbn Battuta",
+      years: "1304–1369",
+      role: "Orta Çağ Seyyahı ve Kadı",
+      era: "14. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Kuzey Afrika, Anadolu, Altın Orda, Hindistan, Çin ve Mali (y. 120.000 km rota)",
+      milestones: [
+        "21 yaşında Tanca'dan ayrılıp yaklaşık 29 yıl boyunca üç kıtayı gezerek Marco Polo'nun üç katı mesafe katetti.",
+        "Rıhle (Seyahatname): Orhan Gazi dönemi Anadolu'sunu, İstanbul'u, Delhi'yi ve Mali İmparatorluğu'nu gözlemleriyle kaydetti."
+      ],
+      legacy: "14. yüzyıl İslam dünyası, Anadolu beylikleri, Afrika ve Asya şehir hayatı hakkındaki en kapsamlı birinci el kaynaktır.",
+      death: "1369 yılında anavatanı Fas'ta kadılık görevini sürdürdüğü sırada hayatını kaybetti."
+    },
+    {
+      id: "marco_polo",
+      wikiTitle: "Marco_Polo",
+      name: "Marco Polo",
+      years: "1254–1324",
+      role: "Venedikli Tüccar ve Asya Seyyahı",
+      era: "13. – 14. Yüzyıl",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Venedik, İpek Yolu, İran ve Kubilay Han dönemi Çin'i",
+      milestones: [
+        "Babası ve amcasıyla 24 yıl süren Doğu yolculuğuna çıkarak Kubilay Han'ın sarayında 17 yıl görev yaptı.",
+        "Dünyanın Harikaları (Il Milione): Kâğıt para, taş kömürü, Çin porseleni ve posta ağını Avrupa'ya tanıttı."
+      ],
+      legacy: "Kitabı sonraki yüzyıllarda Kristof Kolomb dahil pek çok Avrupalı denizci ve haritacıya Asya'ya ulaşma ilhamı verdi.",
+      death: "1324 yılında Venedik'te 69 yaşında öldü; son sözünün 'Gördüklerimin yarısını bile anlatmadım' olduğu aktarılır."
+    },
+    {
+      id: "konfucyus",
+      wikiTitle: "Konfüçyüs",
+      name: "Konfüçyüs",
+      years: "MÖ 551–479",
+      role: "Çinli Filozof ve Ahlak Öğretmeni",
+      era: "Antik Çağ",
+      tags: ["dunya", "bilim_kultur"],
+      realm: "Antik Çin (Lu Devleti) ve Doğu Asya düşünce dünyası",
+      milestones: [
+        "İyilik (Ren), görgü-töre (Li), aile saygısı ve liyakate dayalı yönetim ilkelerini öğretti.",
+        "Öğrencilerinin derlediği Konuşmalar (Lunyu) Doğu Asya devlet sınavlarının temel metni oldu."
+      ],
+      legacy: "Eğitimde toplumsal sınıf gözetmeden liyakati savunması 2500 yıl boyunca Çin, Kore ve Japon toplum yapısını etkiledi.",
+      death: "MÖ 479 yılında 72 yaşında doğduğu Qufu kentinde vefat etti."
+    },
+    {
+      id: "turgut_reis",
+      wikiTitle: "Turgut_Reis",
+      name: "Turgut Reis",
+      years: "1485–1565",
+      role: "Osmanlı Denizcisi ve Trablusgarp Beylerbeyi",
+      era: "16. Yüzyıl",
+      tags: ["turk_osmanli", "komutanlar"],
+      realm: "Akdeniz, Cerbe Adası ve Trablusgarp (Libya)",
+      milestones: [
+        "Preveze Deniz Savaşı'nda Barbaros'un yedek filosuna komuta etti; 1551'de Trablusgarp'ı fethetti.",
+        "Cerbe Deniz Muharebesi (1560): Piyale Paşa ile birlikte İspanyol-Venedik Haçlı donanmasını ağır yenilgiye uğrattı."
+      ],
+      legacy: "Kuzey Afrika'da Osmanlı hâkimiyetini pekiştiren en cesur deniz stratejistlerinden biri olarak anılır.",
+      death: "1565 yılında 80 yaşındayken Malta Kuşatması sırasında şarapnel yarası alarak hayatını kaybetti; naaşı Trablus'a defnedildi."
+    }
+  ],
+
   // Tarih & kultur ve quiz verileri cihaz tarihine gore Wikipedia/canli veriden dinamik cekilir.
   englishNewsLexicon: {
     ban: { tr: "yasaklamak / yasak", example: "The government decided to ban the import of certain vehicles." },

@@ -9,6 +9,8 @@
   const LS_USER_KEY = "briefing_user";
   const LS_FONT_KEY = "briefing_font_scale";
   const LS_OTD_CACHE_PREFIX = "briefing_cache_otd_";
+  const LS_FIG_CACHE_PREFIX = "briefing_cache_fig_";
+  const LS_SEEN_FIG_KEY = "briefing_seen_figures_v1";
   const LS_EN_CACHE_PREFIX = "briefing_cache_en_";
   const LS_SEEN_EN_KEY = "briefing_seen_en_words_v1";
   const LS_QUIZ_OFFSET_PREFIX = "briefing_quiz_offset_";
@@ -35,6 +37,12 @@
     epistemicFilter: "all",
     unreadOnly: false,
     historySubTab: "dossiers",
+    historySubMode: "figures",
+    figureFilter: "all",
+    figureOffset: 0,
+    activeFigure: null,
+    figureLoading: false,
+    figureQuizAnswers: {},
     historyCatFilter: "Tümü",
     openNoteDossierId: null,
     showWeeklyPreview: false,
@@ -125,7 +133,7 @@
   function pruneStaleDailyCaches() {
     const tk = todayKey();
     try {
-      const prefixes = [LS_OTD_CACHE_PREFIX, LS_EN_CACHE_PREFIX, LS_QUIZ_OFFSET_PREFIX];
+      const prefixes = [LS_OTD_CACHE_PREFIX, LS_FIG_CACHE_PREFIX, LS_EN_CACHE_PREFIX, LS_QUIZ_OFFSET_PREFIX];
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
         if (!k) continue;
@@ -430,6 +438,414 @@
     }
     state.historyLoadingMore = false;
     preserveScrollRender();
+  }
+
+  function getSeenFigureIds(excludeToday = true) {
+    const tk = todayKey();
+    const seen = new Set();
+    try {
+      const map = JSON.parse(localStorage.getItem(LS_SEEN_FIG_KEY) || "{}");
+      Object.keys(map).forEach((dk) => {
+        if (excludeToday && dk === tk) return;
+        (map[dk] || []).forEach((id) => seen.add(id));
+      });
+    } catch { }
+    return seen;
+  }
+
+  function recordSeenFigureToday(figId) {
+    if (!figId) return;
+    const tk = todayKey();
+    try {
+      const map = JSON.parse(localStorage.getItem(LS_SEEN_FIG_KEY) || "{}");
+      const list = Array.isArray(map[tk]) ? map[tk] : [];
+      if (!list.includes(figId)) list.push(figId);
+      map[tk] = list;
+      const keys = Object.keys(map).sort().slice(-30);
+      const trimmed = {};
+      keys.forEach((k) => { trimmed[k] = map[k]; });
+      localStorage.setItem(LS_SEEN_FIG_KEY, JSON.stringify(trimmed));
+    } catch { }
+  }
+
+  function pickFigurePortraitUrl(sumJson, queryPg) {
+    const candidates = [
+      sumJson && sumJson.originalimage,
+      queryPg && queryPg.thumbnail,
+      queryPg && queryPg.original,
+      sumJson && sumJson.thumbnail
+    ];
+    for (const c of candidates) {
+      if (!c || !c.source) continue;
+      const u = String(c.source).trim();
+      const low = u.toLowerCase();
+      if (/(\.svg(\?|$)|flag_of_|coat_of_arms|emblem_of|seal_of|commons-logo|map_of|locator|blank_|placeholder|avatar|sprite)/i.test(low)) continue;
+      const w = Number(c.width || 0);
+      const h = Number(c.height || 0);
+      if (w > 0 && w < 320) continue;
+      if (w > 4200 || (h > 0 && h < 220)) continue;
+      return u;
+    }
+    return "";
+  }
+
+  function extractWikiSectionSnippet(extractText, headingRegex, maxLen = 360) {
+    if (!extractText) return "";
+    const parts = String(extractText).split(/\n={2,3}\s*([^=\n]+?)\s*={2,3}\n/);
+    for (let i = 1; i < parts.length; i += 2) {
+      const hTitle = (parts[i] || "").trim();
+      const body = (parts[i + 1] || "").trim();
+      if (headingRegex.test(hTitle) && body.length > 55) {
+        const clean = body.replace(/\[[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
+        const sents = clean.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [clean];
+        let out = "";
+        for (let j = 0; j < Math.min(3, sents.length); j++) {
+          const cand = (out ? out + " " : "") + sents[j].trim();
+          if (cand.length <= maxLen || j === 0) out = cand;
+          else break;
+        }
+        return out.length > maxLen ? out.slice(0, maxLen - 3).replace(/\s+\S*$/, "") + "..." : out;
+      }
+    }
+    return "";
+  }
+
+  function toFigureDossierObj(fig) {
+    if (!fig) return null;
+    const isScholar = Array.isArray(fig.tags) && fig.tags.includes("bilim_kultur") && !fig.tags.includes("komutanlar");
+    return {
+      id: `fig_${fig.id}`,
+      category: isScholar ? "Tarih & Bilim İnsanı" : "Tarihi Şahsiyet",
+      title: fig.name,
+      era: fig.era || "",
+      period: fig.years || "",
+      geography: fig.realm || "",
+      howItStarted: fig.liveBio || `${fig.name} (${fig.years}), ${fig.role}.`,
+      turningPoint: (fig.milestones || []).join(" "),
+      fascinatingDetails: [
+        fig.liveLegacy || fig.legacy || "",
+        fig.liveDeath || fig.death || ""
+      ].filter(Boolean),
+      sourcesCited: "Türkçe Wikipedia Biyografi Kaydı",
+      links: [{ label: "Wikipedia'da Devamını Oku", url: fig.wikiUrl || `https://tr.wikipedia.org/wiki/${encodeURIComponent(fig.wikiTitle || fig.name)}` }],
+      imageUrl: fig.imageUrl || ""
+    };
+  }
+
+  async function selectActiveFigure(advanceNext = false) {
+    const catalog = STATIC.historicalFiguresCatalog || [];
+    if (!catalog.length) return;
+    if (advanceNext) state.figureOffset = (state.figureOffset || 0) + 1;
+
+    const filter = state.figureFilter || "all";
+    let pool = filter === "all"
+      ? catalog
+      : catalog.filter((f) => Array.isArray(f.tags) && f.tags.includes(filter));
+    if (!pool.length) pool = catalog;
+
+    const tk = todayKey();
+    const priorSeen = getSeenFigureIds(!advanceNext);
+    if (advanceNext && state.activeFigure && state.activeFigure.id) {
+      priorSeen.add(state.activeFigure.id);
+    }
+
+    const unseen = pool.filter((f) => !priorSeen.has(f.id));
+    const candidateList = unseen.length ? unseen : pool;
+    const ordered = seededShuffle(candidateList, `${tk}#fig#${filter}`);
+    const chosen = ordered[(state.figureOffset || 0) % ordered.length] || pool[0];
+    recordSeenFigureToday(chosen.id);
+
+    // Check today's figure cache map first
+    const cacheKey = `${LS_FIG_CACHE_PREFIX}${tk}`;
+    let cacheMap = {};
+    try { cacheMap = JSON.parse(localStorage.getItem(cacheKey) || "{}"); } catch { }
+
+    if (cacheMap[chosen.id] && cacheMap[chosen.id].liveBio) {
+      state.activeFigure = Object.assign({}, chosen, cacheMap[chosen.id]);
+      state.figureLoading = false;
+      return;
+    }
+
+    state.activeFigure = Object.assign({}, chosen, {
+      imageUrl: "",
+      wikiUrl: `https://tr.wikipedia.org/wiki/${encodeURIComponent(chosen.wikiTitle)}`,
+      liveBio: `${chosen.name} (${chosen.years}), ${chosen.role}. Wikipedia biyografi özeti yükleniyor...`,
+      liveLegacy: "",
+      liveDeath: ""
+    });
+    state.figureLoading = true;
+    await fetchLiveFigureDetails(chosen);
+  }
+
+  async function fetchLiveFigureDetails(fig) {
+    if (!fig) return;
+    const tk = todayKey();
+    const wikiSlug = encodeURIComponent(fig.wikiTitle || fig.name);
+    let sumJson = null;
+    let queryPg = null;
+
+    await Promise.all([
+      fetch(`https://tr.wikipedia.org/api/rest_v1/page/summary/${wikiSlug}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { sumJson = j; })
+        .catch(() => { }),
+      fetch(`https://tr.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(String(fig.wikiTitle || fig.name).replace(/_/g, " "))}&prop=extracts|pageimages|info&explaintext=1&exsectionformat=wiki&piprop=thumbnail|original&pithumbsize=960&inprop=url&format=json&origin=*`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          const pages = j && j.query && j.query.pages ? Object.values(j.query.pages) : [];
+          if (pages.length && !pages[0].missing) queryPg = pages[0];
+        })
+        .catch(() => { })
+    ]);
+
+    const imgUrl = pickFigurePortraitUrl(sumJson, queryPg);
+    const liveUrl = (sumJson && sumJson.content_urls && sumJson.content_urls.desktop && sumJson.content_urls.desktop.page)
+      || (queryPg && queryPg.fullurl)
+      || `https://tr.wikipedia.org/wiki/${wikiSlug}`;
+
+    let rawIntro = (sumJson && sumJson.extract) ? String(sumJson.extract).replace(/\s+/g, " ").trim() : "";
+    if (rawIntro) {
+      const sents = rawIntro.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [rawIntro];
+      let built = "";
+      for (let i = 0; i < Math.min(3, sents.length); i++) {
+        const cand = (built ? built + " " : "") + sents[i].trim();
+        if (cand.length <= 340 || i === 0) built = cand;
+        else break;
+      }
+      rawIntro = built.length > 340 ? built.slice(0, 337).replace(/\s+\S*$/, "") + "..." : built;
+    }
+
+    const fullExt = (queryPg && queryPg.extract) || "";
+    const liveLegacy = extractWikiSectionSnippet(fullExt, /(miras|etki|katk|eser|değerlendirme|bilim|mimari|önemi)/i, 360);
+    const liveDeath = extractWikiSectionSnippet(fullExt, /(ölüm|vefat|son yıllar|sonrası|defni)/i, 340);
+
+    const enriched = {
+      imageUrl: imgUrl,
+      wikiUrl: liveUrl,
+      wikiDesc: (sumJson && sumJson.description) || fig.role,
+      liveBio: rawIntro || `${fig.name} (${fig.years}), ${fig.role} olarak ${fig.realm} coğrafyasında tarihî iz bıraktı.`,
+      liveLegacy,
+      liveDeath
+    };
+
+    if (state.activeFigure && state.activeFigure.id === fig.id) {
+      state.activeFigure = Object.assign({}, state.activeFigure, enriched);
+    }
+    state.figureLoading = false;
+
+    try {
+      const cacheKey = `${LS_FIG_CACHE_PREFIX}${tk}`;
+      const existing = JSON.parse(localStorage.getItem(cacheKey) || "{}");
+      existing[fig.id] = enriched;
+      localStorage.setItem(cacheKey, JSON.stringify(existing));
+    } catch { }
+
+    if ((state.activeCat === "tarih_kultur" && state.historySubMode === "figures") || isReelsModeActive()) {
+      preserveScrollRender();
+    }
+  }
+
+  function buildFigureMiniQuiz(fig) {
+    const catalog = STATIC.historicalFiguresCatalog || [];
+    if (!fig || catalog.length < 4) return null;
+    const seed = hashSeed(`${todayKey()}#figq#${fig.id}`);
+    const others = seededShuffle(catalog.filter((c) => c.id !== fig.id), `${todayKey()}#fdist#${fig.id}`);
+    const mode = seed % 3;
+
+    if (mode === 0 && fig.milestones && fig.milestones.length) {
+      const cleanMs = (s) => String(s || "").split(":")[0].trim();
+      const target = cleanMs(fig.milestones[0]);
+      const wrongs = others.filter((o) => o.milestones && o.milestones.length).slice(0, 3).map((o) => cleanMs(o.milestones[0]));
+      if (target && wrongs.length === 3) {
+        const opts = seededShuffle([target, ...wrongs], `${fig.id}#mopts`);
+        return {
+          id: `figq_m_${fig.id}`,
+          q: `Hatırlıyor musun? Yukarıdaki bilgiler ışığında "${fig.name}" ile doğrudan özdeşleşen tarihî gelişme hangisidir?`,
+          options: opts,
+          answer: opts.indexOf(target),
+          exp: `${fig.milestones[0]}`
+        };
+      }
+    }
+
+    if (mode === 1 && fig.realm) {
+      const target = fig.realm;
+      const wrongs = others.filter((o) => o.realm && o.realm !== target).slice(0, 3).map((o) => o.realm);
+      if (wrongs.length === 3) {
+        const opts = seededShuffle([target, ...wrongs], `${fig.id}#ropts`);
+        return {
+          id: `figq_r_${fig.id}`,
+          q: `Hatırlıyor musun? ${fig.name} (${fig.years}) başlıca nerelere hükmetti veya nerede öne çıktı?`,
+          options: opts,
+          answer: opts.indexOf(target),
+          exp: `${fig.name}, ${fig.realm} çevresindeki faaliyetleriyle tanınır.`
+        };
+      }
+    }
+
+    const eraPool = [...new Set(catalog.map((c) => c.era).filter((e) => e && e !== fig.era))];
+    const wrongEras = seededShuffle(eraPool, `${fig.id}#eopts`).slice(0, 3);
+    if (wrongEras.length === 3) {
+      const opts = seededShuffle([fig.era, ...wrongEras], `${fig.id}#eord`);
+      return {
+        id: `figq_e_${fig.id}`,
+        q: `Hatırlıyor musun? ${fig.name} hangi tarihî dönemde yaşamıştır?`,
+        options: opts,
+        answer: opts.indexOf(fig.era),
+        exp: `${fig.name}, ${fig.era} (${fig.years}) döneminde yaşamış ${fig.role} olarak bilinir.`
+      };
+    }
+    return null;
+  }
+
+  function renderTarihFiguresView() {
+    if (!state.activeFigure) {
+      selectActiveFigure(false);
+    }
+    const fig = state.activeFigure;
+    const isScholar = fig && Array.isArray(fig.tags) && fig.tags.includes("bilim_kultur") && !fig.tags.includes("komutanlar");
+    const dossierId = fig ? `fig_${fig.id}` : "";
+    const isFav = dossierId ? isDossierSaved(dossierId) : false;
+    const isRead = dossierId ? isCardReadToday(dossierId) : false;
+    const hasImg = fig && hasValidImage(fig.imageUrl);
+    const quiz = fig ? buildFigureMiniQuiz(fig) : null;
+    const pickedQuiz = fig && state.figureQuizAnswers ? state.figureQuizAnswers[fig.id] : undefined;
+
+    const filterBtns = [
+      { id: "all", label: "Tümü" },
+      { id: "turk_osmanli", label: "Türk & Osmanlı" },
+      { id: "dunya", label: "Dünya Tarihi" },
+      { id: "komutanlar", label: "Komutanlar" },
+      { id: "bilim_kultur", label: "Bilim & Kültür" }
+    ];
+
+    const subModeBar = `
+      <div class="tarih-mode-switch" role="tablist" aria-label="Tarih görünümü">
+        <button class="tarih-mode-btn ${state.historySubMode === "figures" ? "active" : ""}" data-hist-sub="figures">Tarihi Şahsiyetler</button>
+        <button class="tarih-mode-btn ${state.historySubMode === "otd" ? "active" : ""}" data-hist-sub="otd">Tarihte Bugün</button>
+      </div>
+    `;
+
+    if (!fig) {
+      return `<section class="section-block">${subModeBar}<div class="empty-box">Tarih figürü yükleniyor...</div></section>`;
+    }
+
+    return `
+      <section class="section-block" style="margin-bottom:18px;">
+        ${subModeBar}
+
+        <div class="filter-pills" style="margin-bottom:12px;">
+          ${filterBtns.map((fb) => `
+            <button class="filter-pill ${state.figureFilter === fb.id ? "active" : ""}" data-fig-filter="${fb.id}">${escapeHtml(fb.label)}</button>
+          `).join("")}
+        </div>
+
+        <article class="bio-card ${isRead ? "is-read" : ""}">
+          <div class="bio-portrait-stage ${hasImg ? "" : "no-img"}">
+            ${hasImg ? `
+              <div class="bio-portrait-blur" style="background-image:url('${escapeHtml(fig.imageUrl)}');"></div>
+              <img class="bio-portrait-img" src="${escapeHtml(fig.imageUrl)}" alt="${escapeHtml(fig.name)}" loading="eager" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<260||this.naturalHeight<200){this.closest('.bio-portrait-stage').classList.add('no-img');this.remove();return;}this.classList.add('loaded');" onerror="this.closest('.bio-portrait-stage').classList.add('no-img');this.remove();" />
+            ` : `
+              <div class="bio-portrait-fallback">
+                <span>${escapeHtml(fig.era)}</span>
+              </div>
+            `}
+            <div class="bio-portrait-badges">
+              <span class="pill pill-accent" style="background:rgba(15,23,42,0.74); color:#FDE68A; border:1px solid rgba(253,230,138,0.3);">${escapeHtml(fig.era)}</span>
+              <span class="pill" style="background:rgba(15,23,42,0.74); color:#E2E8F0;">Günün Figürü · ${todayKey()}</span>
+            </div>
+            <div class="bio-portrait-actions">
+              <button class="bio-icon-btn ${isFav ? "active" : ""}" data-fav-figure="${escapeHtml(fig.id)}" title="Kaydet (Yer İmi)" aria-label="Kaydet">
+                ${isFav ? SVG_BOOKMARK_FILLED : SVG_BOOKMARK}
+              </button>
+              <button class="bio-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(dossierId)}" title="Okundu İşaretle" aria-label="Okundu">
+                ${SVG_CHECK}
+              </button>
+            </div>
+          </div>
+
+          <div class="bio-card-body">
+            <div class="bio-identity">
+              <h2 class="bio-name">${escapeHtml(fig.name)}</h2>
+              <div class="bio-meta-line">${escapeHtml(fig.years)} · ${escapeHtml(fig.wikiDesc || fig.role)}</div>
+            </div>
+
+            <div class="bio-section">
+              <div class="bio-sec-lbl">Kısa Hayat Hikayesi</div>
+              <p class="bio-sec-text ${state.figureLoading ? "is-loading" : ""}">${escapeHtml(fig.liveBio || "")}</p>
+            </div>
+
+            <div class="bio-section bio-realm-box">
+              <div class="bio-sec-lbl">${isScholar ? "Çalışma Merkezleri & Etki Alanı" : "Nerelere Hükmetti & Etki Alanı"}</div>
+              <p class="bio-sec-text" style="margin:0;">${escapeHtml(fig.realm)}</p>
+            </div>
+
+            <div class="bio-section">
+              <div class="bio-sec-lbl">${isScholar ? "Önemli Katkıları & Dönüm Noktaları" : "Kimlerle Savaştı & Dönüm Noktaları"}</div>
+              <ul class="bio-bullets">
+                ${(fig.milestones || []).map((m) => `<li>${escapeHtml(m)}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="bio-accordions">
+              <details class="bio-accordion">
+                <summary>
+                  <span>Neler Yaptı / Mirası</span>
+                  <span class="bio-acc-chev">▾</span>
+                </summary>
+                <div class="bio-acc-body">
+                  <p style="margin:0 0 8px;">${escapeHtml(fig.legacy)}</p>
+                  ${fig.liveLegacy ? `<p class="bio-wiki-extra"><strong>Wikipedia Notu:</strong> ${escapeHtml(fig.liveLegacy)}</p>` : ""}
+                </div>
+              </details>
+
+              <details class="bio-accordion">
+                <summary>
+                  <span>Ölümü ve Sonrası</span>
+                  <span class="bio-acc-chev">▾</span>
+                </summary>
+                <div class="bio-acc-body">
+                  <p style="margin:0 0 8px;">${escapeHtml(fig.death)}</p>
+                  ${fig.liveDeath ? `<p class="bio-wiki-extra"><strong>Wikipedia Notu:</strong> ${escapeHtml(fig.liveDeath)}</p>` : ""}
+                </div>
+              </details>
+            </div>
+
+            <div class="bio-footer-actions">
+              <button class="btn btn-accent" id="nextFigureBtn" style="flex:1; min-height:44px; justify-content:center;">
+                Başka Bir İsim Getir →
+              </button>
+              <a class="btn" href="${escapeHtml(fig.wikiUrl)}" target="_blank" rel="noopener noreferrer" style="min-height:44px;">
+                Wikipedia'da Devamını Oku ${SVG_ARROW_NE}
+              </a>
+            </div>
+          </div>
+        </article>
+
+        ${quiz ? `
+          <div class="card bio-quiz-card" style="margin-top:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span class="tag tag-accent">Hızlı Kontrol · Hatırlıyor musun?</span>
+              <span class="section-sub">${escapeHtml(fig.name)}</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom:10px; font-size:1rem;">${escapeHtml(quiz.q)}</h3>
+            <div class="quiz-options">
+              ${quiz.options.map((opt, oIdx) => {
+                let cls = "quiz-option";
+                if (pickedQuiz !== undefined) {
+                  if (oIdx === quiz.answer) cls += " correct";
+                  else if (oIdx === pickedQuiz) cls += " wrong";
+                }
+                return `<button class="${cls}" data-figquiz-id="${escapeHtml(fig.id)}" data-figquiz-opt="${oIdx}" ${pickedQuiz !== undefined ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${pickedQuiz !== undefined ? `
+              <div class="sheet-section" style="margin-top:10px;">
+                <strong>${pickedQuiz === quiz.answer ? "Doğru." : `Doğru Cevap: ${String.fromCharCode(65 + quiz.answer)})`}</strong> ${escapeHtml(quiz.exp)}
+              </div>` : ""}
+          </div>` : ""}
+      </section>
+    `;
   }
 
   const EN_TRIVIAL_STOPWORDS = new Set([
@@ -832,7 +1248,12 @@
   }
 
   function isReelsModeActive() {
-    return state.activeNav === "feed" || state.activeNav === "gundem";
+    if (state.activeNav === "gundem") return true;
+    if (state.activeNav === "feed") {
+      if (state.activeCat === "tarih_kultur" && state.historySubMode === "figures") return false;
+      return true;
+    }
+    return false;
   }
 
   function pulseButton(btnEl) {
@@ -1104,6 +1525,8 @@
       state.quizSeedOffset = readTodayQuizOffset();
       // Hydrate cached or fresh daily English word set immediately, then enrich async via dictionaryapi.dev
       initDailyEnglishSet(false);
+      // Select today's non-repeating historical figure & hydrate live Wikipedia TR summary/extracts
+      selectActiveFigure(false);
       // Hydrate cached or live device-date Wikipedia On This Day (15+ items with images)
       fetchLiveOnThisDay(forceRefresh).then(() => {
         if (isReelsModeActive() && (state.activeCat === "tarih_kultur" || state.activeCat === "all")) {
@@ -1567,13 +1990,21 @@
   }
 
   function openDossierSheet(dossierId) {
-    const d = (state.user.savedDossiers || []).find((x) => x.id === dossierId);
+    let d = (state.user.savedDossiers || []).find((x) => x.id === dossierId);
+    if (!d && dossierId && dossierId.startsWith("fig_")) {
+      const slug = dossierId.slice(4);
+      if (state.activeFigure && state.activeFigure.id === slug) {
+        d = toFigureDossierObj(state.activeFigure);
+      } else {
+        const found = (STATIC.historicalFiguresCatalog || []).find((x) => x.id === slug);
+        if (found) d = toFigureDossierObj(found);
+      }
+    }
     if (!d) return;
     const isFav = isDossierSaved(d.id);
     const attachedNotes = (state.user.notes || []).filter((n) => n.dossierId === d.id);
-    const dImg = (state.briefing && state.briefing.dossierImages && state.briefing.dossierImages[d.id]) || null;
-    const heroUrl = (dImg && (dImg.largeImageUrl || dImg.imageUrl)) || "";
-    const heroCaption = (dImg && dImg.imageCaption) || d.geography || "";
+    const heroUrl = d.imageUrl || "";
+    const heroCaption = d.geography || "";
 
     const badgesHtml = `
       <span class="pill">${escapeHtml(d.category)}</span>
@@ -3303,12 +3734,21 @@
         const isAct = state.activeCat === c.id;
         return `<button class="cat-tab ${isAct ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
       })
-      .join("");
+      .join("") + (state.activeCat === "tarih_kultur" && state.historySubMode === "otd"
+      ? `<button class="cat-tab" style="border-color:rgba(94,234,212,0.5); color:#81E6D9;" data-hist-sub="figures">★ Tarihi Şahsiyetler</button>`
+      : "");
     bar.querySelectorAll("[data-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeNav = "feed";
         state.activeCat = btn.dataset.cat;
         state.lastFeedCat = btn.dataset.cat;
+        state.currentReelIndex = 0;
+        render();
+      });
+    });
+    bar.querySelectorAll("[data-hist-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.historySubMode = btn.dataset.histSub;
         state.currentReelIndex = 0;
         render();
       });
@@ -3822,6 +4262,29 @@
     const bilimBucket = getSectionItemsPrioritized(b.sections.bilim, b.clusters && b.clusters.bilim, seenUrls).map((it) => makeArticleReelSlide(it));
 
     const tarihBucket = [];
+    if (state.activeFigure) {
+      const fig = state.activeFigure;
+      const figId = `fig_${fig.id}`;
+      if (!state.unreadOnly || !isCardReadToday(figId)) {
+        tarihBucket.push({
+          slideType: "figure",
+          figure: fig,
+          ck: figId,
+          openAttr: "data-open-dossier",
+          openVal: figId,
+          label: `Günün Figürü · ${fig.era}`,
+          timeMeta: fig.years,
+          readMin: 2,
+          title: fig.name,
+          summary: formatReelsSummary(fig.liveBio || `${fig.role}. ${fig.realm}`, 215),
+          whyImportant: fig.milestones && fig.milestones[0] ? fig.milestones[0] : fig.legacy,
+          imageUrl: fig.imageUrl || "",
+          gradCls: "grad-history",
+          source: fig.wikiDesc || fig.role,
+          url: fig.wikiUrl || "#"
+        });
+      }
+    }
     getCombinedLiveHistoryItems().forEach((it) => {
       if (!state.unreadOnly || !isCardReadToday(cardKey(it))) {
         tarihBucket.push(makeArticleReelSlide(it, { labelOverride: it.category || "Tarihte Bugün" }));
@@ -4410,6 +4873,8 @@
       let html = "";
       if (state.activeNav === "saved" || state.activeCat === "saved") {
         html = renderSavedView();
+      } else if (state.activeNav === "feed" && state.activeCat === "tarih_kultur" && state.historySubMode === "figures") {
+        html = renderTarihFiguresView();
       } else if (state.activeNav === "vocab" || state.activeCat === "vocab") {
         html = renderVocabNotebookView();
       } else if (state.activeCat === "sistem") {
@@ -4565,6 +5030,60 @@
         try { localStorage.setItem(LS_QUIZ_OFFSET_PREFIX + todayKey(), String(state.quizSeedOffset)); } catch { }
         preserveScrollRender();
         showToast(`Yeni canlı test seti (#${state.quizSeedOffset + 1}) oluşturuldu.`);
+      });
+    });
+
+    container.querySelectorAll("[data-hist-sub]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.historySubMode = btn.dataset.histSub;
+        state.currentReelIndex = 0;
+        const cont = document.getElementById("mainContainer");
+        if (cont) cont.scrollTo({ top: 0, behavior: "auto" });
+        window.scrollTo({ top: 0, behavior: "auto" });
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-fig-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.figureFilter = btn.dataset.figFilter;
+        state.figureOffset = 0;
+        selectActiveFigure(false).then(() => render());
+        render();
+      });
+    });
+
+    const nextFigBtn = document.getElementById("nextFigureBtn");
+    if (nextFigBtn) {
+      nextFigBtn.addEventListener("click", () => {
+        selectActiveFigure(true).then(() => render());
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    container.querySelectorAll("[data-fav-figure]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.activeFigure && state.activeFigure.id === btn.dataset.favFigure) {
+          const dObj = toFigureDossierObj(state.activeFigure);
+          if (dObj) toggleSaveDossier(dObj);
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-figquiz-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const fid = btn.dataset.figquizId;
+        const optIdx = Number(btn.dataset.figquizOpt);
+        if (!fid || Number.isNaN(optIdx)) return;
+        state.figureQuizAnswers[fid] = optIdx;
+        const tk = todayKey();
+        if (!state.user.streak.activeDays.includes(tk)) {
+          state.user.streak.activeDays.push(tk);
+        }
+        saveUserProgress();
+        preserveScrollRender();
       });
     });
 
