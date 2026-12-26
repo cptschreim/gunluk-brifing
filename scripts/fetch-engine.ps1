@@ -361,6 +361,7 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
 
         $title = Clean-ClickbaitTitle $rawTitle
         if ([string]::IsNullOrWhiteSpace($title)) { continue }
+        if ($title -match '^(Latest news|Breaking news|Top stories|World news|Home\s*[-|]?)$') { continue }
 
         $linkNode = $item.SelectSingleNode("link | *[local-name()='link']")
         $link = ""
@@ -963,10 +964,17 @@ function Fetch-DossierWikiImages {
     return $result
 }
 
+function Test-IsTurkeyTopic([string]$Title, [string]$Summary) {
+    $folded = Fold-Turkish "$Title $Summary"
+    $trPattern = '\b(turkiye|turk|ankara|istanbul|izmir|bursa|antalya|adana|konya|diyarbakir|trabzon|gaziantep|tbmm|erdogan|imamoglu|chp|ak parti|mhp|dem parti|iyi parti|tcmb|merkez bankasi|bist|lira|aym|yargitay|cezaevi|kahraman|deprem|resmi gazete|afad|rtuk|tubitak|aselsan|tsk|msb|mgk|valilik)\b'
+    return [System.Text.RegularExpressions.Regex]::IsMatch($folded, $trPattern)
+}
+
 function Build-GundemSection {
     $trBlocks = New-Object System.Collections.ArrayList
     $worldBlocks = New-Object System.Collections.ArrayList
     $allRaw = New-Object System.Collections.ArrayList
+    $Script:OgFetchCount = 0
 
     if ($Script:Config.gundemSources -and $Script:Config.gundemSources.turkiye) {
         foreach ($srcDef in $Script:Config.gundemSources.turkiye) {
@@ -975,10 +983,12 @@ function Build-GundemSection {
             [void]$trBlocks.Add($blk)
             if ($blk.ok -and $blk.items) {
                 foreach ($it in $blk.items) {
+                    $resolvedRegion = if (Test-IsTurkeyTopic $it.title $it.summary) { "turkiye" } else { "dunya" }
+                    $resolvedLabel = if ($resolvedRegion -eq "turkiye") { $Script:Strings.gundemTurkiyeLabel } else { $Script:Strings.gundemDunyaLabel }
                     [void]$allRaw.Add([PSCustomObject]@{
-                        region      = "turkiye"
-                        regionLabel = $Script:Strings.gundemTurkiyeLabel
-                        category    = $Script:Strings.gundemTurkiyeLabel
+                        region      = $resolvedRegion
+                        regionLabel = $resolvedLabel
+                        category    = $resolvedLabel
                         title       = $it.title
                         summary     = $it.summary
                         source      = $it.source
@@ -1002,19 +1012,19 @@ function Build-GundemSection {
             if ($blk.ok -and $blk.items) {
                 foreach ($it in $blk.items) {
                     [void]$allRaw.Add([PSCustomObject]@{
-                        region      = "dunya"
-                        regionLabel = $Script:Strings.gundemDunyaLabel
-                        category    = $Script:Strings.gundemDunyaLabel
-                        title       = $it.title
-                        summary     = $it.summary
-                        source      = $it.source
-                        url         = $it.url
-                        imageUrl    = $it.imageUrl
-                        pubIso      = $it.pubIso
-                        pubDisplay  = $it.pubDisplay
-                        epistemic   = $it.epistemic
-                        tokens      = $it.tokens
-                    })
+                            region      = "dunya"
+                            regionLabel = $Script:Strings.gundemDunyaLabel
+                            category    = $Script:Strings.gundemDunyaLabel
+                            title       = $it.title
+                            summary     = $it.summary
+                            source      = $it.source
+                            url         = $it.url
+                            imageUrl    = $it.imageUrl
+                            pubIso      = $it.pubIso
+                            pubDisplay  = $it.pubDisplay
+                            epistemic   = $it.epistemic
+                            tokens      = $it.tokens
+                        })
                 }
             }
         }
@@ -1038,6 +1048,21 @@ function Build-GundemSection {
             }
             if (-not $dupSrc) {
                 [void]$matchedGroup.comparisons.Add(@{
+                        source     = $cand.source
+                        title      = $cand.title
+                        summary    = $cand.summary
+                        url        = $cand.url
+                        imageUrl   = $cand.imageUrl
+                        pubDisplay = $cand.pubDisplay
+                    })
+                if (-not $matchedGroup.bestImage -and $cand.imageUrl) {
+                    $matchedGroup.bestImage = $cand.imageUrl
+                }
+            }
+        }
+        else {
+            $compList = New-Object System.Collections.ArrayList
+            [void]$compList.Add(@{
                     source     = $cand.source
                     title      = $cand.title
                     summary    = $cand.summary
@@ -1045,26 +1070,12 @@ function Build-GundemSection {
                     imageUrl   = $cand.imageUrl
                     pubDisplay = $cand.pubDisplay
                 })
-                if (-not $matchedGroup.bestImage -and $cand.imageUrl) {
-                    $matchedGroup.bestImage = $cand.imageUrl
-                }
-            }
-        } else {
-            $compList = New-Object System.Collections.ArrayList
-            [void]$compList.Add(@{
-                source     = $cand.source
-                title      = $cand.title
-                summary    = $cand.summary
-                url        = $cand.url
-                imageUrl   = $cand.imageUrl
-                pubDisplay = $cand.pubDisplay
-            })
             [void]$groups.Add([PSCustomObject]@{
-                region      = $cand.region
-                lead        = $cand
-                bestImage   = $cand.imageUrl
-                comparisons = $compList
-            })
+                    region      = $cand.region
+                    lead        = $cand
+                    bestImage   = $cand.imageUrl
+                    comparisons = $compList
+                })
         }
     }
 
@@ -1073,21 +1084,21 @@ function Build-GundemSection {
         $lead = $grp.lead
         $srcNames = @($grp.comparisons | ForEach-Object { $_.source })
         [void]$finalItems.Add(@{
-            region       = $grp.region
-            regionLabel  = $lead.regionLabel
-            category     = $lead.regionLabel
-            title        = $lead.title
-            summary      = $lead.summary
-            source       = ($srcNames -join " + ")
-            primarySource = $lead.source
-            url          = $lead.url
-            imageUrl     = $grp.bestImage
-            pubIso       = $lead.pubIso
-            pubDisplay   = $lead.pubDisplay
-            epistemic    = $lead.epistemic
-            isMerged     = ($grp.comparisons.Count -gt 1)
-            comparisons  = @($grp.comparisons)
-        })
+                region        = $grp.region
+                regionLabel   = $lead.regionLabel
+                category      = $lead.regionLabel
+                title         = $lead.title
+                summary       = $lead.summary
+                source        = ($srcNames -join " + ")
+                primarySource = $lead.source
+                url           = $lead.url
+                imageUrl      = $grp.bestImage
+                pubIso        = $lead.pubIso
+                pubDisplay    = $lead.pubDisplay
+                epistemic     = $lead.epistemic
+                isMerged      = ($grp.comparisons.Count -gt 1)
+                comparisons   = @($grp.comparisons)
+            })
     }
 
     return @{

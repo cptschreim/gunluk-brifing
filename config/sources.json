@@ -47,42 +47,42 @@
         "siteUrl": "https://arkeofili.com"
       },
       {
-        "id": "bilim_aa",
-        "name": "Anadolu Ajansı (Bilim & Teknoloji)",
-        "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(bilim+OR+uzay+OR+teknoloji+OR+yapay+zeka+OR+TÜBİTAK)+when:7d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://www.aa.com.tr"
+        "id": "trt_bilim",
+        "name": "TRT Haber Bilim & Teknoloji",
+        "url": "https://www.trthaber.com/bilim_teknoloji_articles.rss",
+        "siteUrl": "https://www.trthaber.com"
       },
       {
-        "id": "bilim_basin",
-        "name": "Türkçe Bilim Akışı (BBC / Basın)",
-        "url": "https://news.google.com/rss/search?q=(uzay+OR+NASA+OR+kuantum+OR+arkeoloji+OR+%22bilim+insanları%22+OR+%22yapay+zeka%22)+-magazin+-futbol+when:4d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://news.google.com"
+        "id": "haberturk_tek",
+        "name": "Habertürk Teknoloji",
+        "url": "https://www.haberturk.com/rss/kategori/teknoloji.xml",
+        "siteUrl": "https://www.haberturk.com"
       }
     ],
     "tr_siyaset": [
       {
-        "id": "aa_tr",
+        "id": "trt_turkiye",
+        "name": "TRT Haber Türkiye",
+        "url": "https://www.trthaber.com/turkiye_articles.rss",
+        "siteUrl": "https://www.trthaber.com"
+      },
+      {
+        "id": "haberturk_gundem",
+        "name": "Habertürk Gündem",
+        "url": "https://www.haberturk.com/rss/gundem.xml",
+        "siteUrl": "https://www.haberturk.com"
+      },
+      {
+        "id": "hurriyet_gundem",
+        "name": "Hürriyet Gündem",
+        "url": "https://www.hurriyet.com.tr/rss/gundem",
+        "siteUrl": "https://www.hurriyet.com.tr"
+      },
+      {
+        "id": "aa_guncel",
         "name": "Anadolu Ajansı",
-        "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(siyaset+OR+TBMM+OR+bakan+OR+cumhurbaşkanı+OR+meclis)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
+        "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel",
         "siteUrl": "https://www.aa.com.tr"
-      },
-      {
-        "id": "cumhuriyet_siyaset",
-        "name": "Cumhuriyet Siyaset",
-        "url": "https://www.cumhuriyet.com.tr/rss/siyaset",
-        "siteUrl": "https://www.cumhuriyet.com.tr"
-      },
-      {
-        "id": "dw_tr",
-        "name": "DW Türkçe",
-        "url": "https://rss.dw.com/xml/rss-tur-all",
-        "siteUrl": "https://www.dw.com/tr"
-      },
-      {
-        "id": "tr_meclis_basin",
-        "name": "Türkiye Siyasi Basını (TBMM & Partiler)",
-        "url": "https://news.google.com/rss/search?q=(TBMM+OR+meclis+OR+CHP+OR+%22AK+Parti%22+OR+MHP+OR+DEM+OR+kabine+OR+anayasa)+-spor+-magazin+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://news.google.com"
       }
     ],
     "dunya_siyaset": [
@@ -93,22 +93,28 @@
         "siteUrl": "https://www.bbc.com/turkce"
       },
       {
+        "id": "dw_tr",
+        "name": "DW Türkçe",
+        "url": "https://rss.dw.com/xml/rss-tur-all",
+        "siteUrl": "https://www.dw.com/tr"
+      },
+      {
         "id": "trt_dunya",
         "name": "TRT Haber Dünya",
         "url": "https://www.trthaber.com/dunya_articles.rss",
         "siteUrl": "https://www.trthaber.com"
       },
       {
-        "id": "cumhuriyet_dunya",
-        "name": "Cumhuriyet Dünya",
-        "url": "https://www.cumhuriyet.com.tr/rss/dunya",
-        "siteUrl": "https://www.cumhuriyet.com.tr"
+        "id": "aa_dunya",
+        "name": "Anadolu Ajansı (Dünya)",
+        "url": "https://www.aa.com.tr/tr/rss/default?cat=dunya",
+        "siteUrl": "https://www.aa.com.tr"
       },
       {
-        "id": "dunya_diplomasi",
-        "name": "Küresel Diplomasi (Türkçe Basın)",
-        "url": "https://news.google.com/rss/search?q=(diplomasi+OR+NATO+OR+%22Birleşmiş+Milletler%22+OR+Ukrayna+OR+Rusya+OR+Gazze+OR+Suriye+OR+ABD+OR+Avrupa)+-spor+-magazin+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://news.google.com"
+        "id": "haberturk_dunya",
+        "name": "Habertürk Dünya",
+        "url": "https://www.haberturk.com/rss/kategori/dunya.xml",
+        "siteUrl": "https://www.haberturk.com"
       }
     ],
     "finans": [
@@ -119,25 +125,31 @@
         "siteUrl": "https://www.bloomberght.com"
       },
       {
+        "id": "aa_ekonomi",
+        "name": "Anadolu Ajansı Ekonomi",
+        "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
+        "siteUrl": "https://www.aa.com.tr"
+      },
+      {
         "id": "trt_ekonomi",
         "name": "TRT Haber Ekonomi",
         "url": "https://www.trthaber.com/ekonomi_articles.rss",
         "siteUrl": "https://www.trthaber.com"
       },
       {
-        "id": "borsa_hareket",
-        "name": "Borsa İstanbul & Piyasa Hareketleri",
-        "url": "https://news.google.com/rss/search?q=(%22Borsa+%C4%B0stanbul%22+OR+%22BIST+100%22+OR+%22alt%C4%B1n+fiyatlar%C4%B1%22+OR+%22dolar+kuru%22+OR+hisse+OR+bilan%C3%A7o)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://news.google.com"
-      },
-      {
-        "id": "ekonomi_basin",
-        "name": "Türkiye Ekonomi Basını",
-        "url": "https://news.google.com/rss/search?q=(BIST+OR+TCMB+OR+enflasyon+OR+dolar+OR+faiz+OR+altın+OR+borsa)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://news.google.com"
+        "id": "haberturk_ekonomi",
+        "name": "Habertürk Ekonomi",
+        "url": "https://www.haberturk.com/rss/ekonomi.xml",
+        "siteUrl": "https://www.haberturk.com"
       }
     ],
     "futbol": [
+      {
+        "id": "aa_spor",
+        "name": "Anadolu Ajansı Spor",
+        "url": "https://www.aa.com.tr/tr/rss/default?cat=spor",
+        "siteUrl": "https://www.aa.com.tr"
+      },
       {
         "id": "haberturk_spor",
         "name": "Habertürk Spor",
@@ -145,22 +157,16 @@
         "siteUrl": "https://www.haberturk.com/spor"
       },
       {
-        "id": "ntv_spor",
-        "name": "NTV Spor",
-        "url": "https://news.google.com/rss/search?q=site:ntvspor.net+futbol+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://www.ntvspor.net"
+        "id": "hurriyet_spor",
+        "name": "Hürriyet Spor",
+        "url": "https://www.hurriyet.com.tr/rss/spor",
+        "siteUrl": "https://www.hurriyet.com.tr/spor"
       },
       {
-        "id": "bein_spor",
-        "name": "beIN SPORTS Türkiye",
-        "url": "https://news.google.com/rss/search?q=site:beinsports.com.tr+when:1d&hl=tr&gl=TR&ceid=TR:tr",
-        "siteUrl": "https://beinsports.com.tr"
-      },
-      {
-        "id": "cumhuriyet_spor",
-        "name": "Cumhuriyet Spor",
-        "url": "https://www.cumhuriyet.com.tr/rss/spor",
-        "siteUrl": "https://www.cumhuriyet.com.tr"
+        "id": "sabah_spor",
+        "name": "Sabah Spor",
+        "url": "https://www.sabah.com.tr/rss/spor.xml",
+        "siteUrl": "https://www.sabah.com.tr/spor"
       }
     ]
   },
@@ -172,10 +178,10 @@
       "siteUrl": "https://www.bbc.com/news/world"
     },
     {
-      "id": "reuters_en",
-      "name": "Reuters",
-      "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
-      "siteUrl": "https://www.reuters.com"
+      "id": "guardian_world_en",
+      "name": "The Guardian World",
+      "url": "https://www.theguardian.com/world/rss",
+      "siteUrl": "https://www.theguardian.com/world"
     }
   ],
   "gundemSources": {
@@ -183,7 +189,7 @@
       {
         "id": "gundem_aa",
         "name": "Anadolu Ajansı",
-        "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(g%C3%BCndem+OR+siyaset+OR+ekonomi+OR+diplomasi)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
+        "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel",
         "siteUrl": "https://www.aa.com.tr"
       },
       {
@@ -207,16 +213,16 @@
         "siteUrl": "https://www.bbc.com/news/world"
       },
       {
-        "id": "gundem_reuters",
-        "name": "Reuters",
-        "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
-        "siteUrl": "https://www.reuters.com"
-      },
-      {
         "id": "gundem_ap",
         "name": "Associated Press",
         "url": "https://news.google.com/rss/search?q=site:apnews.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
         "siteUrl": "https://apnews.com"
+      },
+      {
+        "id": "gundem_reuters",
+        "name": "Reuters",
+        "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
+        "siteUrl": "https://www.reuters.com"
       }
     ]
   }
