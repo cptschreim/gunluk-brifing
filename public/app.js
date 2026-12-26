@@ -34,6 +34,8 @@
     historyCatFilter: "Tümü",
     openNoteDossierId: null,
     showWeeklyPreview: false,
+    savedSubTab: "all",
+    vocabSubTab: "due",
     revealedSrsIds: {},
     wikiQuery: "",
     wikiResults: [],
@@ -1274,6 +1276,11 @@
         <div class="sheet-section">
           <div class="sheet-section-lbl">Veri &amp; Sistem Durumu</div>
           <div>Son Güncellenme: <strong>${escapeHtml((b && b.updatedAt) || "--")}</strong> (${cacheBadge}) • ${okCount}/${rows.length} kaynak aktif.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="btn" id="sheetExportBackupBtn">Tam Yedek İndir</button>
+            <button class="btn" id="sheetImportBackupBtn">Yedekten Yükle</button>
+            <input type="file" id="sheetImportBackupFile" accept=".json,application/json" class="hidden" />
+          </div>
         </div>
       `,
       footerHtml: `<button class="btn btn-accent" id="sheetCloseToolsBtn" style="margin-left:auto;">Kapat</button>`,
@@ -1310,6 +1317,18 @@
           state.activeCat = "mobile";
           render();
         });
+        const shExp = sh.querySelector("#sheetExportBackupBtn");
+        if (shExp) shExp.addEventListener("click", exportFullProfileBackup);
+        const shImpBtn = sh.querySelector("#sheetImportBackupBtn");
+        const shImpFile = sh.querySelector("#sheetImportBackupFile");
+        if (shImpBtn && shImpFile) {
+          shImpBtn.addEventListener("click", () => shImpFile.click());
+          shImpFile.addEventListener("change", (e) => {
+            if (e.target.files && e.target.files[0]) {
+              importFullProfileBackup(e.target.files[0], () => closeBottomSheet());
+            }
+          });
+        }
       }
     });
   }
@@ -1921,78 +1940,232 @@
     `;
   }
 
+  function exportFullProfileBackup() {
+    const payload = {
+      version: 1,
+      app: "BugununBrifingi",
+      exportedAt: new Date().toISOString(),
+      user: state.user
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    triggerDownload(blob, `gunluk-brifing-yedek-${todayKey()}.json`);
+    showToast("Tam profil yedeği indirildi.");
+  }
+
+  function importFullProfileBackup(file, onDone = null) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const u = parsed && parsed.user ? parsed.user : parsed;
+        if (!u || typeof u !== "object") throw new Error("Geçersiz yedek dosyası.");
+
+        const mergeBy = (existing, incoming, getId) => {
+          const out = [...(existing || [])];
+          const seen = new Set(out.map(getId));
+          (incoming || []).forEach((it) => {
+            const k = it ? getId(it) : "";
+            if (k && !seen.has(k)) {
+              seen.add(k);
+              out.push(it);
+            }
+          });
+          return out;
+        };
+
+        state.user.savedItems = mergeBy(state.user.savedItems, u.savedItems, (i) => i.url || i.title);
+        state.user.savedDossiers = mergeBy(state.user.savedDossiers, u.savedDossiers, (d) => d.id);
+        state.user.notes = mergeBy(state.user.notes, u.notes, (n) => n.id);
+        state.user.vocabNotebook = mergeBy(state.user.vocabNotebook, u.vocabNotebook, (v) => (v.word || "").toLowerCase());
+        state.user.conceptNotebook = mergeBy(state.user.conceptNotebook, u.conceptNotebook, (c) => c.id || (c.title || "").toLowerCase());
+
+        if (u.streak && Array.isArray(u.streak.activeDays)) {
+          const days = new Set([...(state.user.streak.activeDays || []), ...u.streak.activeDays]);
+          state.user.streak.activeDays = Array.from(days).sort();
+        }
+        if (u.readCards && typeof u.readCards === "object") {
+          Object.keys(u.readCards).forEach((dk) => {
+            const merged = new Set([...(state.user.readCards[dk] || []), ...(u.readCards[dk] || [])]);
+            state.user.readCards[dk] = Array.from(merged);
+          });
+        }
+        if (u.dailyQuiz && typeof u.dailyQuiz === "object") {
+          Object.keys(u.dailyQuiz).forEach((dk) => {
+            state.user.dailyQuiz[dk] = Object.assign({}, u.dailyQuiz[dk], state.user.dailyQuiz[dk] || {});
+          });
+        }
+        if (u.bottomMiniQuiz && typeof u.bottomMiniQuiz === "object") {
+          Object.keys(u.bottomMiniQuiz).forEach((dk) => {
+            state.user.bottomMiniQuiz[dk] = Object.assign({}, u.bottomMiniQuiz[dk], state.user.bottomMiniQuiz[dk] || {});
+          });
+        }
+
+        saveUserProgress();
+        showToast("Profil yedeği başarıyla geri yüklendi.");
+        if (typeof onDone === "function") onDone();
+        render();
+      } catch {
+        showToast("Yedek dosyası okunamadı. Lütfen geçerli JSON seçin.");
+      }
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function openAddNoteSheet() {
+    openBottomSheet({
+      badgesHtml: `<span class="pill pill-info">Yeni Kişisel Not</span>`,
+      title: "Not Defterine Ekle",
+      bodyHtml: `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Başlık &amp; Konu</div>
+          <div class="dossier-grid" style="margin-top:6px;">
+            <input type="text" id="sheetNoteTitleInp" class="search-input" placeholder="Not başlığı (ör. Timur üzerine çıkarım)..." />
+            <select id="sheetNoteTopicInp" class="search-input">
+              <option value="Tarih">Tarih</option>
+              <option value="Siyaset">Siyaset</option>
+              <option value="Bilim">Bilim</option>
+              <option value="Finans">Finans</option>
+              <option value="Genel">Genel</option>
+            </select>
+          </div>
+          <textarea id="sheetNoteContentInp" class="note-textarea" style="margin-top:10px;" placeholder="Öğrendiklerini, yorumlarını veya tekrar bakmak istediklerini yaz..."></textarea>
+        </div>
+      `,
+      footerHtml: `<button class="btn btn-accent" id="sheetSaveNoteAction" style="margin-left:auto;">Notu Kaydet</button>`,
+      onBind: (sh) => {
+        sh.querySelector("#sheetSaveNoteAction").addEventListener("click", () => {
+          const t = sh.querySelector("#sheetNoteTitleInp").value;
+          const tp = sh.querySelector("#sheetNoteTopicInp").value;
+          const c = sh.querySelector("#sheetNoteContentInp").value;
+          if (!c.trim()) { showToast("Lütfen not metni girin."); return; }
+          addPersonalNote(t, tp, c);
+          closeBottomSheet();
+          render();
+        });
+      }
+    });
+  }
+
+  function openAddConceptSheet() {
+    openBottomSheet({
+      badgesHtml: `<span class="pill pill-info">Aralıklı Tekrar (SRS)</span>`,
+      title: "Kavram Defterine Terim Ekle",
+      bodyHtml: `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Terim &amp; Kategori</div>
+          <div class="dossier-grid" style="margin-top:6px;">
+            <input type="text" id="sheetConceptTitleInp" class="search-input" placeholder="Terim (ör. Reel Getiri, xG, Çekirdek Enflasyon)..." />
+            <select id="sheetConceptCatInp" class="search-input">
+              <option value="Finans">Finans</option>
+              <option value="Siyaset">Siyaset</option>
+              <option value="Bilim">Bilim</option>
+              <option value="Tarih & Kültür">Tarih &amp; Kültür</option>
+              <option value="Futbol">Futbol</option>
+              <option value="Genel">Genel</option>
+            </select>
+          </div>
+          <textarea id="sheetConceptSummaryInp" class="note-textarea" style="margin-top:10px;" placeholder="Kısa ve net tanımını yaz..."></textarea>
+        </div>
+      `,
+      footerHtml: `<button class="btn btn-accent" id="sheetSaveConceptAction" style="margin-left:auto;">Kaydet ve Tekrar Planla</button>`,
+      onBind: (sh) => {
+        sh.querySelector("#sheetSaveConceptAction").addEventListener("click", () => {
+          const t = sh.querySelector("#sheetConceptTitleInp").value;
+          const cat = sh.querySelector("#sheetConceptCatInp").value;
+          const s = sh.querySelector("#sheetConceptSummaryInp").value;
+          if (!t.trim() || !s.trim()) { showToast("Lütfen kavram başlığı ve tanımı girin."); return; }
+          closeBottomSheet();
+          saveToConceptNotebook(t, s, cat);
+        });
+      }
+    });
+  }
+
   function renderSavedView() {
     const items = state.user.savedItems || [];
     const dossiers = state.user.savedDossiers || [];
     const notes = state.user.notes || [];
+    const tab = state.savedSubTab || "all";
+
+    const showItems = tab === "all" || tab === "items";
+    const showDossiers = tab === "all" || tab === "dossiers";
+    const showNotes = tab === "all" || tab === "notes";
 
     return `
       <section class="section-block">
-        <div class="section-head">
-          <h2 class="section-title">Kişisel Notlarım (${notes.length})</h2>
-        </div>
-        <div class="card" style="margin-bottom:20px;">
-          <div class="sheet-section-lbl">Yeni Not Ekle</div>
-          <div class="dossier-grid" style="margin-top:8px;">
-            <div>
-              <input type="text" id="newNoteTitle" class="search-input" placeholder="Not başlığı (ör. Timur üzerine çıkarım)..." />
-            </div>
-            <div>
-              <select id="newNoteTopic" class="search-input">
-                <option value="Tarih">Tarih</option>
-                <option value="Siyaset">Siyaset</option>
-                <option value="Bilim">Bilim</option>
-                <option value="Finans">Finans</option>
-                <option value="Genel">Genel</option>
-              </select>
-            </div>
-          </div>
-          <textarea id="newNoteContent" class="note-textarea" style="margin-top:8px;" placeholder="Öğrendiklerini, yorumlarını veya tekrar bakmak istediklerini yaz..."></textarea>
-          <div style="margin-top:10px;">
-            <button class="btn btn-accent" id="addStandaloneNoteBtn">Notu Kaydet</button>
-          </div>
+        <div class="subview-top-row">
+          <h2 class="section-title">Kaydedilenler &amp; Notlar</h2>
+          <button class="btn btn-accent" id="openAddNoteBtn">+ Not Ekle</button>
         </div>
 
-        ${notes.length
-        ? `<div class="cards-grid" style="margin-bottom:28px;">
-                ${notes
-          .map(
-            (n) => `
-                  <div class="card">
-                    <div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                        <span class="tag tag-accent">${escapeHtml(n.topic || "Genel")}</span>
+        <div class="filter-pills">
+          <button class="filter-pill ${tab === "all" ? "active" : ""}" data-saved-tab="all">Tümü (${items.length + dossiers.length + notes.length})</button>
+          <button class="filter-pill ${tab === "items" ? "active" : ""}" data-saved-tab="items">Haberler (${items.length})</button>
+          <button class="filter-pill ${tab === "dossiers" ? "active" : ""}" data-saved-tab="dossiers">Tarih (${dossiers.length})</button>
+          <button class="filter-pill ${tab === "notes" ? "active" : ""}" data-saved-tab="notes">Notlar (${notes.length})</button>
+        </div>
+
+        ${showItems ? `
+          <div style="margin-bottom:24px;">
+            <div class="section-head">
+              <h3 class="section-title">Sonra Oku (${items.length})</h3>
+              ${items.length ? `<button class="btn" style="min-height:34px; padding:4px 12px; font-size:0.76rem;" id="clearSavedBtn">Temizle</button>` : ""}
+            </div>
+            ${items.length
+          ? `<div class="feed-group">${items.map((it) => renderEditorialStory(it, { showEpistemic: true, isHero: false })).join("")}</div>`
+          : `<div class="empty-box">Henüz kaydedilmiş haber yok. Akıştaki yer imi butonuna basarak buraya ekleyebilirsiniz.</div>`
+        }
+          </div>` : ""}
+
+        ${showDossiers ? `
+          <div style="margin-bottom:24px;">
+            <div class="section-head">
+              <h3 class="section-title">Beğenilen Tarih Dosyaları (${dossiers.length})</h3>
+            </div>
+            ${dossiers.length
+          ? dossiers.map((d) => renderDossierCard(d, false)).join("")
+          : `<div class="empty-box">Henüz beğenilen tarih dosyası yok.</div>`
+        }
+          </div>` : ""}
+
+        ${showNotes ? `
+          <div style="margin-bottom:24px;">
+            <div class="section-head">
+              <h3 class="section-title">Kişisel Notlar (${notes.length})</h3>
+            </div>
+            ${notes.length
+          ? `<div class="feed-group">
+                  ${notes.map((n) => `
+                    <div class="story-row" style="cursor:default;">
+                      <div class="eyebrow">
+                        <span class="eyebrow-dot dot-history" aria-hidden="true"></span>
+                        <span class="eyebrow-cat">${escapeHtml(n.topic || "Genel")}</span>
+                        <span>· ${escapeHtml(n.createdAt || "")}</span>
+                      </div>
+                      <h4 class="story-title">${escapeHtml(n.title)}</h4>
+                      <p class="card-summary" style="white-space:pre-wrap; margin-top:6px;">${escapeHtml(n.content)}</p>
+                      <div class="story-actions">
+                        <span></span>
                         <button class="micro-action-btn" data-del-note="${escapeHtml(n.id)}" title="Notu Sil" aria-label="Sil">✕</button>
                       </div>
-                      <h3 class="card-title">${escapeHtml(n.title)}</h3>
-                      <p class="card-summary" style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(n.content)}</p>
-                    </div>
-                    <div class="story-actions">
-                      <span class="section-sub">${escapeHtml(n.createdAt || "")}</span>
-                    </div>
-                  </div>`
-          )
-          .join("")}
-               </div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz kişisel notunuz yok. Yukarıdan veya tarih dosyalarından not ekleyebilirsiniz.</div>`
-      }
+                    </div>`).join("")}
+                 </div>`
+          : `<div class="empty-box">Henüz kişisel notunuz yok. Sağ üstteki <strong>+ Not Ekle</strong> butonunu kullanabilirsiniz.</div>`
+        }
+          </div>` : ""}
 
-        <div class="section-head">
-          <h2 class="section-title">Beğendiğim Tarih Dosyaları (${dossiers.length})</h2>
+        <div class="backup-bar">
+          <div>
+            <div class="sheet-section-lbl" style="margin-bottom:2px;">Tam Profil Yedeği (iPhone Safari Koruması)</div>
+            <div class="section-sub">Okunanlar, seri (${state.user.streak.count || 0} gün), notlar, kavramlar ve kelimeleri tek dosyada yedekleyin.</div>
+          </div>
+          <div class="backup-actions">
+            <button class="btn btn-accent" id="exportBackupBtn">Yedek İndir (.json)</button>
+            <button class="btn" id="importBackupBtn">Yedekten Yükle</button>
+            <input type="file" id="importBackupFile" accept=".json,application/json" class="hidden" />
+          </div>
         </div>
-        ${dossiers.length
-        ? `<div style="margin-bottom:28px;">${dossiers.map((d) => renderDossierCard(d, false)).join("")}</div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz beğendiğiniz bir tarih dosyası yok. Tarih dosyalarındaki yıldız simgesiyle buraya ekleyip tekrar okuyabilirsiniz.</div>`
-      }
-
-        <div class="section-head">
-          <h2 class="section-title">Sonra Oku / Kayıtlılar (${items.length})</h2>
-          ${items.length ? `<button class="btn" id="clearSavedBtn">Temizle</button>` : ""}
-        </div>
-        ${items.length
-        ? `<div class="feed-group">${items.map((it) => renderEditorialStory(it, { showEpistemic: true, isHero: false })).join("")}</div>`
-        : `<div class="empty-box">Henüz kaydedilmiş bir haber veya kavram kartı yok. Kartlardaki yer imi simgesine dokunarak buraya ekleyebilirsiniz.</div>`
-      }
       </section>
     `;
   }
@@ -2029,7 +2202,15 @@
     if (totalDue === 0) {
       return compact
         ? ""
-        : `<div class="empty-box" style="margin-bottom:22px;">Bugün aralıklı tekrar (1/3/7/14/30 gün) planında bekleyen kelimeniz veya kavramınız kalmadı.</div>`;
+        : `
+          <div class="flash-stage" style="cursor:default; min-height:210px; text-align:center; justify-content:center;">
+            <div>
+              <span class="flash-pill">Bugünkü Tekrarlar Tamamlandı</span>
+              <div class="flash-front-word" style="margin-top:14px; font-size:1.45rem;">Tüm Kartları Pekiştirdiniz</div>
+              <div class="flash-tap-hint">1 · 3 · 7 · 14 · 30 günlük aralıklı tekrar planında bekleyen kart kalmadı.</div>
+            </div>
+          </div>
+        `;
     }
 
     if (compact) {
@@ -2044,77 +2225,52 @@
       `;
     }
 
+    // Build ordered Flashcard queue (interleave concepts + vocab so review feels fresh)
+    const queue = [];
+    const maxLen = Math.max(dueVocab.length, dueConcepts.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (dueVocab[i]) queue.push({ kind: "vocab", item: dueVocab[i] });
+      if (dueConcepts[i]) queue.push({ kind: "concept", item: dueConcepts[i] });
+    }
+    const active = queue[0];
+    const isVocab = active.kind === "vocab";
+    const obj = active.item;
+    const itemId = isVocab ? obj.word : obj.id;
+    const rk = `${active.kind}_${itemId}`;
+    const revealed = !!state.revealedSrsIds[rk];
+    const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (obj.srsLevel || 0) + 1)];
+
     return `
-      <div style="margin-bottom:28px;">
-        <div class="section-head">
-          <h2 class="section-title">Bugün Tekrar Etmen Gerekenler (${totalDue})</h2>
-          <span class="section-sub">1 · 3 · 7 · 14 · 30 gün</span>
+      <div class="flash-stage" id="flashStageCard" data-flash-rk="${escapeHtml(rk)}">
+        <div class="flash-head">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="flash-pill">${isVocab ? "İngilizce Kelime" : escapeHtml(obj.category || "Kavram")}</span>
+            <span class="flash-pill">Kalan: ${totalDue} · Seviye ${(obj.srsLevel || 0) + 1}</span>
+          </div>
+          ${isVocab ? `<button class="reel-rail-btn" style="width:36px; height:36px;" data-speak-word="${escapeHtml(obj.word)}" aria-label="Telaffuzu dinle">${SVG_SPEAKER}</button>` : ""}
         </div>
-        <div class="cards-grid">
-          ${dueVocab
-        .map((v) => {
-          const rk = `vocab_${v.word}`;
-          const revealed = !!state.revealedSrsIds[rk];
-          const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (v.srsLevel || 0) + 1)];
-          return `
-              <div class="card" style="border-left:3px solid var(--warn-fg);">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span class="tag tag-warn">İngilizce · Seviye ${(v.srsLevel || 0) + 1}</span>
-                    <button class="micro-action-btn" data-speak-word="${escapeHtml(v.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
-                  </div>
-                  <div class="vocab-word" style="text-transform:capitalize;">${escapeHtml(v.word)}</div>
-                  ${revealed
-              ? `<div style="margin-top:8px;">
-                           <div class="vocab-tr">${escapeHtml(v.tr)}</div>
-                           <div class="card-summary" style="font-size:0.84rem;">"${escapeHtml(v.newsSentence || v.example || "")}"</div>
-                         </div>`
-              : `<div class="card-summary">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
-            }
-                </div>
-                <div class="story-actions" style="margin-top:12px;">
-                  ${revealed
-              ? `<div style="display:flex; gap:8px; width:100%;">
-                           <button class="btn btn-accent" data-srs-ok="vocab" data-srs-id="${escapeHtml(v.word)}">Hatırladım (+${nextDays}g)</button>
-                           <button class="btn" data-srs-fail="vocab" data-srs-id="${escapeHtml(v.word)}">Zorlandım</button>
-                         </div>`
-              : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
-            }
-                </div>
-              </div>`;
-        })
-        .join("")}
-          ${dueConcepts
-        .map((c) => {
-          const rk = `concept_${c.id}`;
-          const revealed = !!state.revealedSrsIds[rk];
-          const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (c.srsLevel || 0) + 1)];
-          return `
-              <div class="card" style="border-left:3px solid var(--accent);">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span class="tag tag-accent">Kavram · Seviye ${(c.srsLevel || 0) + 1}</span>
-                    <span class="tag">${escapeHtml(c.category || "Genel")}</span>
-                  </div>
-                  <div class="vocab-word">${escapeHtml(c.title)}</div>
-                  ${revealed
-              ? `<div class="card-summary">${escapeHtml(c.summary)}</div>`
-              : `<div class="card-summary">Tanımı aklından özetle, sonra kontrol et.</div>`
-            }
-                </div>
-                <div class="story-actions" style="margin-top:12px;">
-                  ${revealed
-              ? `<div style="display:flex; gap:8px; width:100%;">
-                           <button class="btn btn-accent" data-srs-ok="concept" data-srs-id="${escapeHtml(c.id)}">Hatırladım (+${nextDays}g)</button>
-                           <button class="btn" data-srs-fail="concept" data-srs-id="${escapeHtml(c.id)}">Zorlandım</button>
-                         </div>`
-              : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Tanımı Göster</button>`
-            }
-                </div>
-              </div>`;
-        })
-        .join("")}
+
+        <div class="flash-center">
+          <div class="flash-front-word" style="${isVocab ? "text-transform:capitalize;" : ""}">${escapeHtml(isVocab ? obj.word : obj.title)}</div>
+          ${!revealed ? `<div class="flash-tap-hint">${isVocab ? "Türkçe anlamını aklından geçir, görmek için karta dokun" : "Tanımını kendi cümlenle özetle, kontrol için dokun"}</div>` : ""}
         </div>
+
+        ${revealed
+        ? `
+          <div class="flash-reveal-area">
+            ${isVocab
+            ? `<div class="flash-meaning">${escapeHtml(obj.tr)}</div>
+                 <div class="flash-context">"${escapeHtml(obj.newsSentence || obj.example || "")}"</div>`
+            : `<div class="flash-context">${escapeHtml(obj.summary || "")}</div>`
+          }
+          </div>
+          <div class="flash-actions-row">
+            <button class="flash-btn-fail" data-srs-fail="${active.kind}" data-srs-id="${escapeHtml(itemId)}">Zorlandım (Yarın)</button>
+            <button class="flash-btn-ok" data-srs-ok="${active.kind}" data-srs-id="${escapeHtml(itemId)}">Hatırladım (+${nextDays}g)</button>
+          </div>
+        `
+        : `<button class="flash-btn-ok" style="width:100%;" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
+      }
       </div>
     `;
   }
@@ -2131,97 +2287,103 @@
     const concepts = (state.user.conceptNotebook || []).filter(
       (c) => !q || c.title.toLowerCase().includes(q) || c.summary.toLowerCase().includes(q)
     );
+    const { totalDue } = getDueSrsSummary();
+    const tab = state.vocabSubTab || "due";
+    const enData = computeTodayEnglishData();
 
     return `
       <section class="section-block">
-        ${renderDueReviewsBlock(false)}
-
-        <div class="section-head">
-          <h2 class="section-title">Kavram Defterim (${state.user.conceptNotebook.length})</h2>
-        </div>
-        <div class="card" style="margin-bottom:16px;">
-          <div class="sheet-section-lbl">Kavram Defterine Yeni Terim Ekle</div>
-          <div class="dossier-grid" style="margin-top:8px;">
-            <input type="text" id="newConceptTitle" class="search-input" placeholder="Terim (ör. Reel Getiri, Caydırıcılık)..." />
-            <select id="newConceptCat" class="search-input">
-              <option value="Finans">Finans</option>
-              <option value="Siyaset">Siyaset</option>
-              <option value="Bilim">Bilim</option>
-              <option value="Tarih & Kültür">Tarih &amp; Kültür</option>
-              <option value="Genel">Genel</option>
-            </select>
-          </div>
-          <textarea id="newConceptSummary" class="note-textarea" style="margin-top:8px;" placeholder="Kısa ve net tanımı yaz..."></textarea>
-          <div style="margin-top:10px;">
-            <button class="btn btn-accent" id="addConceptBtn">Kavram Defterine Kaydet</button>
-          </div>
+        <div class="subview-top-row">
+          <h2 class="section-title">Tekrar &amp; Defter</h2>
+          <button class="btn btn-accent" id="openAddConceptBtn">+ Kavram Ekle</button>
         </div>
 
-        ${concepts.length
-        ? `<div class="cards-grid" style="margin-bottom:28px;">
-                ${concepts
-          .map(
-            (c) => `
-                  <div class="card">
-                    <div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                        <span class="tag tag-accent">${escapeHtml(c.category || "Genel")}</span>
-                        <div style="display:flex; gap:4px; align-items:center;">
-                          <span class="tag">Sonraki: ${escapeHtml(c.nextReviewDate || "")}</span>
-                          <button class="micro-action-btn" data-del-concept="${escapeHtml(c.id)}" title="Sil" aria-label="Sil">✕</button>
+        <div class="filter-pills">
+          <button class="filter-pill ${tab === "due" ? "active" : ""}" data-vocab-tab="due">Tekrar Destesi (${totalDue})</button>
+          <button class="filter-pill ${tab === "vocab" ? "active" : ""}" data-vocab-tab="vocab">Kelimeler (${state.user.vocabNotebook.length})</button>
+          <button class="filter-pill ${tab === "concepts" ? "active" : ""}" data-vocab-tab="concepts">Kavramlar (${state.user.conceptNotebook.length})</button>
+        </div>
+
+        ${tab === "due" ? `
+          ${renderDueReviewsBlock(false)}
+          ${enData && enData.words && enData.words.length ? `
+            <div style="margin-bottom:24px;">
+              <div class="section-head">
+                <h3 class="section-title">Bugünün 5 Haber Kelimesi</h3>
+                <span class="section-sub">${escapeHtml(enData.article ? enData.article.source : "BBC / Guardian")}</span>
+              </div>
+              <div class="feed-group">
+                ${enData.words.map((w, idx) => `
+                  <div class="story-row" data-open-vocab="${idx}">
+                    <div class="story-row-main">
+                      <div class="story-row-text">
+                        <div class="eyebrow">
+                          <span class="eyebrow-dot dot-english" aria-hidden="true"></span>
+                          <span class="eyebrow-cat">Kelime ${idx + 1}</span>
                         </div>
+                        <h4 class="story-title" style="text-transform:capitalize;">${escapeHtml(w.word)} — <span style="color:var(--accent); font-family:var(--sans); font-size:0.95rem;">${escapeHtml(w.tr)}</span></h4>
                       </div>
-                      <h3 class="card-title">${escapeHtml(c.title)}</h3>
+                      <button class="micro-action-btn" data-speak-word="${escapeHtml(w.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>` : ""}
+        ` : ""}
+
+        ${tab === "concepts" ? `
+          <div style="margin-bottom:14px;">
+            <input type="search" id="vocabSearchInput" class="search-input" placeholder="Kavram veya tanım ara..." value="${escapeHtml(state.vocabSearch)}" />
+          </div>
+          ${concepts.length
+          ? `<div class="feed-group">
+                  ${concepts.map((c) => `
+                    <div class="story-row" style="cursor:default;">
+                      <div class="eyebrow">
+                        <span class="eyebrow-dot dot-science" aria-hidden="true"></span>
+                        <span class="eyebrow-cat">${escapeHtml(c.category || "Genel")}</span>
+                        <span>· Seviye ${(c.srsLevel || 0) + 1}/${SRS_INTERVALS.length} · ${escapeHtml(c.nextReviewDate || "")}</span>
+                      </div>
+                      <h4 class="story-title">${escapeHtml(c.title)}</h4>
                       <p class="card-summary">${escapeHtml(c.summary)}</p>
-                    </div>
-                    <div class="story-actions">
-                      <span class="section-sub">Seviye ${(c.srsLevel || 0) + 1} / ${SRS_INTERVALS.length}</span>
-                    </div>
-                  </div>`
-          )
-          .join("")}
-               </div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber detaylarından veya yukarıdan ekleyebilirsiniz.</div>`
-      }
+                      <div class="story-actions">
+                        <span></span>
+                        <button class="micro-action-btn" data-del-concept="${escapeHtml(c.id)}" title="Sil" aria-label="Sil">✕</button>
+                      </div>
+                    </div>`).join("")}
+                 </div>`
+          : `<div class="empty-box">Henüz Kavram Defterinizde terim yok. Sağ üstten <strong>+ Kavram Ekle</strong> veya haber detaylarından ekleyebilirsiniz.</div>`
+        }
+        ` : ""}
 
-        <div class="section-head">
-          <h2 class="section-title">İngilizce Kelime Defterim (${state.user.vocabNotebook.length})</h2>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-          <input type="search" id="vocabSearchInput" class="search-input" style="flex:1; min-width:200px;" placeholder="Kelime, anlam veya kavram ara..." value="${escapeHtml(state.vocabSearch)}" />
-          <button class="btn btn-accent" id="exportCsvBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>CSV İndir</button>
-          <button class="btn" id="exportJsonBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>JSON İndir</button>
-        </div>
-
-        ${list.length
-        ? `<div class="cards-grid">
-                ${list
-          .map(
-            (v) => `
-                  <div class="card">
-                    <div>
-                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                        <span class="tag tag-accent">Sonraki: ${escapeHtml(v.nextReviewDate || v.addedDate || "")}</span>
-                        <div style="display:flex; gap:2px;">
+        ${tab === "vocab" ? `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <input type="search" id="vocabSearchInput" class="search-input" style="flex:1; min-width:190px;" placeholder="Kelime veya Türkçe anlam ara..." value="${escapeHtml(state.vocabSearch)}" />
+            <button class="btn btn-accent" id="exportCsvBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>CSV</button>
+            <button class="btn" id="exportJsonBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>JSON</button>
+          </div>
+          ${list.length
+          ? `<div class="feed-group">
+                  ${list.map((v) => `
+                    <div class="story-row" style="cursor:default;">
+                      <div class="eyebrow">
+                        <span class="eyebrow-dot dot-english" aria-hidden="true"></span>
+                        <span class="eyebrow-cat">Seviye ${(v.srsLevel || 0) + 1}</span>
+                        <span>· Sonraki: ${escapeHtml(v.nextReviewDate || v.addedDate || "")}</span>
+                      </div>
+                      <h4 class="story-title" style="text-transform:capitalize;">${escapeHtml(v.word)} — <span style="color:var(--accent); font-family:var(--sans); font-size:0.95rem;">${escapeHtml(v.tr)}</span></h4>
+                      <p class="card-summary" style="font-size:0.86rem;">"${escapeHtml(v.newsSentence || v.example || "")}"</p>
+                      <div class="story-actions">
+                        ${v.articleUrl ? `<a class="source-link-inline" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(v.source || "Haber")}</span> ${SVG_ARROW_NE}</a>` : `<span></span>`}
+                        <div class="row-icon-group">
                           <button class="micro-action-btn" data-speak-word="${escapeHtml(v.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
                           <button class="micro-action-btn" data-del-vocab="${escapeHtml(v.word)}" title="Çıkar" aria-label="Çıkar">✕</button>
                         </div>
                       </div>
-                      <div class="vocab-word" style="text-transform:capitalize;">${escapeHtml(v.word)}</div>
-                      <div class="vocab-tr">${escapeHtml(v.tr)}</div>
-                      <div class="card-summary" style="font-size:0.84rem; margin-top:6px;"><strong>Haberde:</strong> "${escapeHtml(v.newsSentence || "")}"</div>
-                      <div class="card-summary" style="font-size:0.84rem; margin-top:4px;"><strong>Örnek:</strong> ${escapeHtml(v.example || "")}</div>
-                    </div>
-                    <div class="story-actions">
-                      <span class="section-sub">Seviye ${(v.srsLevel || 0) + 1} · ${escapeHtml(v.source || "BBC / Reuters")}</span>
-                      ${v.articleUrl ? `<a class="source-link-inline" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer"><span>Habere Git</span> ${SVG_ARROW_NE}</a>` : ""}
-                    </div>
-                  </div>`
-          )
-          .join("")}
-               </div>`
-        : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
-      }
+                    </div>`).join("")}
+                 </div>`
+          : `<div class="empty-box">Kelime defterinizde eşleşen kayıt bulunamadı.</div>`
+        }
+        ` : ""}
       </section>
     `;
   }
@@ -3519,7 +3681,7 @@
       if (state.activeNav === "saved" || state.activeCat === "saved") {
         html = renderSavedView();
       } else if (state.activeNav === "vocab" || state.activeCat === "vocab") {
-        html = renderEnglishSection() + renderVocabNotebookView();
+        html = renderVocabNotebookView();
       } else if (state.activeCat === "sistem") {
         html = renderSystemStatusView();
       } else if (state.activeCat === "mobile") {
@@ -3715,8 +3877,53 @@
       });
     }
 
-    container.querySelectorAll("[data-srs-reveal]").forEach((btn) => {
+    container.querySelectorAll("[data-saved-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        state.savedSubTab = btn.dataset.savedTab;
+        render();
+      });
+    });
+
+    container.querySelectorAll("[data-vocab-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.vocabSubTab = btn.dataset.vocabTab;
+        render();
+      });
+    });
+
+    const openAddNoteBtn = document.getElementById("openAddNoteBtn");
+    if (openAddNoteBtn) openAddNoteBtn.addEventListener("click", openAddNoteSheet);
+
+    const openAddConceptBtn = document.getElementById("openAddConceptBtn");
+    if (openAddConceptBtn) openAddConceptBtn.addEventListener("click", openAddConceptSheet);
+
+    const exportBackupBtn = document.getElementById("exportBackupBtn");
+    if (exportBackupBtn) exportBackupBtn.addEventListener("click", exportFullProfileBackup);
+
+    const importBackupBtn = document.getElementById("importBackupBtn");
+    const importBackupFile = document.getElementById("importBackupFile");
+    if (importBackupBtn && importBackupFile) {
+      importBackupBtn.addEventListener("click", () => importBackupFile.click());
+      importBackupFile.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) importFullProfileBackup(e.target.files[0]);
+      });
+    }
+
+    const flashCardEl = document.getElementById("flashStageCard");
+    if (flashCardEl) {
+      flashCardEl.addEventListener("click", (e) => {
+        if (e.target.closest("button, a")) return;
+        const rk = flashCardEl.dataset.flashRk;
+        if (rk && !state.revealedSrsIds[rk]) {
+          state.revealedSrsIds[rk] = true;
+          render();
+        }
+      });
+    }
+
+    container.querySelectorAll("[data-srs-reveal]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         state.revealedSrsIds[btn.dataset.srsReveal] = true;
         render();
       });
