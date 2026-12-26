@@ -651,8 +651,20 @@
         <p style="margin:0 0 8px;">${escapeHtml(d.howItStarted)}</p>
         <p style="margin:0;">${escapeHtml(d.turningPoint)}</p>
       </div>
+      ${(d.fascinatingDetails && d.fascinatingDetails.length) ? `
+        <div class="sheet-section" style="background:var(--accent-soft);">
+          <div class="sheet-section-lbl">✨ Bilim, Mühendislik ve Günlük Hayat Detayları</div>
+          <ul style="margin:4px 0 0; padding-left:18px;">
+            ${d.fascinatingDetails.map((fd) => `<li style="margin-bottom:6px;">${escapeHtml(fd)}</li>`).join("")}
+          </ul>
+        </div>` : ""}
+      ${d.factCheckNote ? `
+        <div class="sheet-section" style="background:var(--warn-bg); color:var(--warn-fg);">
+          <div class="sheet-section-lbl" style="color:var(--warn-fg);">📌 Tarihsel Doğrulama Notu</div>
+          <div>${escapeHtml(d.factCheckNote)}</div>
+        </div>` : ""}
       <div class="sheet-section">
-        <div class="sheet-section-lbl">Başlıca Mücadeleler ve Sonuçları</div>
+        <div class="sheet-section-lbl">Önemli Dönemeçler ve Sonuçları</div>
         <ul style="margin:4px 0 0; padding-left:18px;">
           ${(d.warsAndRivals || []).map((w) => `<li style="margin-bottom:4px;">${escapeHtml(w)}</li>`).join("")}
         </ul>
@@ -661,6 +673,13 @@
         <div class="sheet-section-lbl">Tarihteki Yeri ve Günümüze Etkisi</div>
         <p style="margin:0;">${escapeHtml(d.howTableChanged)}</p>
         ${d.crossConnection ? `<p style="margin:8px 0 0; padding-top:8px; border-top:1px dashed var(--border);">${escapeHtml(d.crossConnection)}</p>` : ""}
+      </div>
+      <div class="sheet-section">
+        <div class="sheet-section-lbl">📚 Kaynakça ve İleri Okuma (${(d.links || []).length} Kaynak)</div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">${escapeHtml(d.sourcesCited)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${(d.links || []).map((lk) => `<a class="btn" style="min-height:36px; padding:6px 11px; font-size:0.78rem;" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`).join("")}
+        </div>
       </div>
       <div class="sheet-section">
         <div class="sheet-section-lbl">Kişisel Not Ekle</div>
@@ -673,14 +692,11 @@
             ${attachedNotes.map((n) => `<div style="font-size:0.86rem; margin-bottom:6px;">• ${escapeHtml(n.content)}</div>`).join("")}
           </div>` : ""}
       </div>
-      <div style="font-size:0.78rem; color:var(--muted);">
-        <strong>Kaynaklar:</strong> ${escapeHtml(d.sourcesCited)}
-      </div>
     `;
 
     const footerHtml = `
       <button class="btn-soft" id="sheetFavDossierBtn">${isFav ? "⭐ Beğenilenlerde" : "☆ Beğen & Kaydet"}</button>
-      ${(d.links || []).slice(0, 2).map((lk) => `<a class="btn btn-accent" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`).join("")}
+      ${(d.links || []).slice(0, 1).map((lk) => `<a class="btn btn-accent" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Ana Kaynağa Git ↗</a>`).join("")}
     `;
 
     openBottomSheet({

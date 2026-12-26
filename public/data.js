@@ -230,23 +230,29 @@ window.BRIEFING_STATIC = {
       era: "14. – 15. Yüzyıl",
       period: "1336 – 1405",
       geography: "Orta Asya (Özbekistan), İran, Kafkasya, Hindistan ve Anadolu",
-      title: "Emir Timur ve Timur İmparatorluğu: Bozkırdan Cihan Hakimiyetine",
-      howItStarted: "Timur, 1336 yılında bugünkü Özbekistan topraklarındaki Şehrisebz yakınlarında, yerel bir bey olan Taragay'ın oğlu olarak dünyaya geldi. O dönemde Orta Asya'daki büyük Moğol devleti iç kavgalar yüzünden parçalanmış durumdaydı. Gençliğinde girdiği bir çatışmada sağ bacağından ve elinden yaralandığı için rakipleri ona 'Aksak Timur' anlamına gelen Timurlenk adını verdi. Cengiz Han soyundan gelmediği için 'Han' unvanı yerine 'Emir' ve hanedan damadı anlamında 'Gürkan' unvanını kullandı.",
-      turningPoint: "Timur önce kayınbiraderi Emir Hüseyin ile güç birliği yaparak bölgedeki rakip beyleri devre dışı bıraktı. Ardından 1370 yılında Belh şehrinde Emir Hüseyin'i de yenerek Maveraünnehir bölgesinin tek hakimi oldu, Semerkant'ı başkent seçti ve dağınık boylardan düzenli, çok güçlü bir ordu kurdu.",
-      warsAndRivals: [
-        "İran ve Harezm Seferleri (1379–1393): İran, Irak ve Azerbaycan bölgesindeki devletleri yenerek tüm İran coğrafyasını egemenliğine aldı.",
-        "Altın Orda / Toktamış Savaşları (1391 & 1395): Tahta çıkmasına yardım ettiği Altın Orda hükümdarı Toktamış kendisine cephe alınca kuzeye yürüdü ve iki büyük savaşı da kazandı. Altın Orda'nın dağılması sonraki yıllarda Moskova Knezliği'nin (Rusya'nın) güçlenmesinin önünü açtı.",
-        "Hindistan Seferi (1398): Kuzey Hindistan'daki Delhi Sultanlığı ordusunu mağlup edip Delhi şehrine girdi.",
-        "Memlük Seferi (1400–1401): Suriye'de Halep ve Şam önlerinde dönemin güçlü Mısır-Suriye devleti Memlükleri yendi.",
-        "Osmanlı ile Ankara Savaşı (1402): Anadolu beyliklerinin Timur'a sığınması ve iki hükümdar arasındaki sert mektuplaşmalar sonucu 28 Temmuz 1402'de Ankara Çubuk Ovası'nda Yıldırım Bayezid ile karşılaştı. Savaş sırasında bazı Anadolu askerlerinin saf değiştirmesiyle Timur kesin bir zafer kazandı ve Bayezid esir düştü."
+      title: "Emir Timur ve Timur İmparatorluğu: Mühendislik, Zanaat ve Cihan Devleti",
+      howItStarted: "Timur, 1336 yılında bugünkü Özbekistan topraklarındaki Şehrisebz yakınlarında, yerel bir bey olan Taragay'ın oğlu olarak doğdu. Gençliğinde girdiği bir çatışmada sağ bacağından ve elinden yaralandığı için rakipleri ona 'Aksak Timur' anlamına gelen Timurlenk dedi. Cengiz Han soyundan gelmediği için 'Han' yerine 'Emir' ve hanedan damadı anlamında 'Gürkan' unvanını kullandı; buna rağmen bozkır göçebeliğini düzenli bir imparatorluk yönetimine ve büyük bir şehir uygarlığına dönüştürdü.",
+      turningPoint: "Timur önce kayınbiraderi Emir Hüseyin ile güç birliği yaptı, ardından 1370 yılında Belh'te kontrolü tamamen ele alıp Semerkant'ı başkent seçti. Fetihlerini yalnızca askerî güçle değil; yol, köprü, kuşatma mühendisliği, düzenli haberleşme ve ele geçirdiği şehirlerden başkent Semerkant'a taşıdığı bilginlerle kalıcı hâle getirdi.",
+      fascinatingDetails: [
+        "İndus Nehri Köprüsü ve Dağ Geçişleri (1398): Hindistan seferinde İndus Nehri'ni ordusuyla aşabilmek için mühendislerine yaklaşık iki gün içinde teknelerden oluşan dev bir duba köprü kurdurdu. Kafiristan'ın sarp dağlarında ve uçurumlarında ise askerleri, yükleri ve atları halatlar, makaralar ve kızak düzenekleriyle aşağı indirtti.",
+        "Delhi'de Savaş Fillerine Karşı Ateşli Deve Taktiği (1398): Delhi Sultanlığı'nın zırhlı 120 savaş fili Timur'un bozkır süvarileri için yeni bir tehditti. Timur, develerin sırtına kuru ot ve odun yükletip ateşe vererek fillere doğru sürdürdü; alevlerden ürken filler dönüp kendi ordularını ezdi.",
+        "İbn Haldun ile Şam Surlarında Görüşme (1401): Tarih ve toplum biliminin kurucularından İbn Haldun, Şam kuşatması sırasında halatlarla surlardan indirilip Timur'un otağına çıktı. Timur, Mağrip coğrafyasını ve İbn Haldun'un tarih teorisini günlerce merakla dinleyip ondan yazılı rapor istedi.",
+        "Semerkant'ı Zanaat ve Bilim Merkezine Çevirmesi: Timur, girdiği Şam, Bağdat, İsfahan ve Delhi gibi şehirlerden en usta mimarları, taş oymacılarını, cam ustalarını ve hekimleri Semerkant'a gönderdi; böylece torunu Uluğ Bey dönemindeki ünlü Semerkant Rasathanesi ve 'Timurlu Rönesansı' doğdu."
       ],
-      howTableChanged: "Girdiği büyük meydan savaşlarının hiçbirini kaybetmeyen Timur, 1405 yılında Çin seferine giderken yolda hastalanarak hayatını kaybetti. Ankara yenilgisinin ardından Osmanlı Devleti 11 yıl süren bir taht kavgası dönemine (Fetret Devri) girdi ve İstanbul'un fethi yaklaşık 50 yıl gecikti. Öte yandan Timur'un Semerkant'ta topladığı bilim insanları sayesinde torunu Uluğ Bey döneminde astronomi ve mimaride büyük bir parlama yaşandı; bir başka torunu Babür Şah ise Hindistan'da Babür İmparatorluğu'nu kurdu.",
-      crossConnection: "Orta Asya ticaret koridorları (bugünkü Orta Koridor ve Kuşak-Yol projeleri) Timur döneminden bugüne Avrasya ticaretinin kalbi olmayı sürdürüyor. Altın Orda'nın yıkılışıyla Rusya'nın büyümesi de bugünkü Doğu Avrupa dengelerini anlamak için önemli bir arka plandır.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Timur', İsmail Aka); Encyclopaedia Britannica ('Timur'); Wikipedia TR ('Timur', 'Ankara Savaşı').",
+      factCheckNote: "Sosyal medyada sıkça dolaşan 'Timur Delhi'de ilk teleferiği icat etti' sözü, Kafiristan dağlarında asker ve at indirmek için kurulan halat-makara düzeneklerine yapılan esprili bir benzetmenin yanlış anlaşılmasından kaynaklanır (Zafernâme kayıtlarında nehirler dubalı köprülerle, sarp dağlar halat-makara sistemleriyle aşılmıştır). Gerçek anlamda ilk havai halatlı insan taşıma çizimleri M.Ö. 250'de Çin'de, modern çelik halatlı teleferik sistemleri ise 19. yüzyılda (1834) ortaya çıkmıştır.",
+      warsAndRivals: [
+        "İran, Altın Orda (1391–1395), Delhi (1398) ve Memlük (1400–1401) Seferleri: Bölgesel güçleri sırayla aşarak Hindistan'dan Suriye'ye uzanan bir hat kurdu; Altın Orda'nın dağılması sonraki yüzyıllarda Rusya'nın yükselişini kolaylaştırdı.",
+        "1402 Ankara Savaşı: Yıldırım Bayezid ile Çubuk Ovası'nda karşılaştı; bazı Anadolu birliklerinin saf değiştirmesiyle Timur galip geldi."
+      ],
+      howTableChanged: "Meydan savaşlarında yenilgi almayan Timur, 1405 yılında Çin seferine giderken Otrar'da hastalanarak vefat etti. Ardından Osmanlı 11 yıl süren Fetret Devri'ne girerken, Orta Asya'da torunu Uluğ Bey döneminde astronomide ve mimaride altın çağ yaşandı; bir başka torunu Babür Şah ise 1526'da Hindistan'da Babür İmparatorluğu'nu kurdu.",
+      crossConnection: "Timur'un Şam ve Delhi'den usta mühendis ve bilginleri Semerkant'ta toplaması, bugün teknoloji merkezlerinin dünyanın dört bir yanından mühendis ve bilim insanı çekerek büyümesiyle aynı mantığa dayanır. Orta Asya koridorları ise hâlâ Avrasya ticaretinin kalbidir.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Timur', 'Uluğ Bey', 'İbn Haldun'); Şerefeddin Ali Yezdî (Zafernâme); İbn Haldun (et-Ta'rîf); Encyclopaedia Britannica; Wikipedia TR.",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Timur", url: "https://islamansiklopedisi.org.tr/timur" },
-        { label: "Wikipedia: Timur", url: "https://tr.wikipedia.org/wiki/Timur" },
-        { label: "Wikipedia: Ankara Savaşı (1402)", url: "https://tr.wikipedia.org/wiki/Ankara_Sava%C5%9F%C4%B1" }
+        { label: "TDV İA: Timur", url: "https://islamansiklopedisi.org.tr/timur" },
+        { label: "TDV İA: Uluğ Bey", url: "https://islamansiklopedisi.org.tr/ulug-bey" },
+        { label: "TDV İA: İbn Haldun", url: "https://islamansiklopedisi.org.tr/ibn-haldun" },
+        { label: "Wikipedia: Zafernâme", url: "https://tr.wikipedia.org/wiki/Zafername" },
+        { label: "Wikipedia: Timur", url: "https://tr.wikipedia.org/wiki/Timur" }
       ]
     },
     {
@@ -255,18 +261,26 @@ window.BRIEFING_STATIC = {
       era: "15. Yüzyıl (Orta Çağ → Yeni Çağ)",
       period: "6 Nisan – 29 Mayıs 1453",
       geography: "İstanbul, Boğazlar ve Marmara Havzası",
-      title: "İstanbul'un Fethi (1453): Fatih Sultan Mehmed ve Cihan Devleti",
-      howItStarted: "1453 yılına gelindiğinde bin yıllık Bizans İmparatorluğu yalnızca İstanbul surlarının içi ve birkaç küçük adadan ibaret kalmıştı; ancak şehir konumu gereği Osmanlı'nın Anadolu ile Rumeli topraklarını birbirinden ayırıyordu. 1451'de henüz 19 yaşındayken ikinci kez tahta çıkan II. Mehmed, başkenti İstanbul'a taşımak amacıyla Boğaz'ın dar yerine Rumeli Hisarı'nı yaptırdı ve büyük kuşatma hazırlıklarını tamamladı.",
-      turningPoint: "Bizans ordusu Haliç girişini kalın bir demir zincirle kapatarak Osmanlı gemilerinin içeri girmesini engellemişti. Bunun üzerine II. Mehmed, 22 Nisan 1453 gecesi yaklaşık 70 gemiyi Dolmabahçe kıyısından yağlı kızaklar üzerinde karadan yürüterek Kasımpaşa'dan Haliç'e indirdi; eş zamanlı olarak dev kuşatma toplarıyla güçlü kara surlarında gedikler açıldı.",
-      warsAndRivals: [
-        "Osmanlı Devleti (II. Mehmed) ve Bizans İmparatorluğu (XI. Konstantinos ile Cenevizli Giovanni Giustiniani komutasındaki savunma güçleri): 53 gün süren kuşatmanın ardından 29 Mayıs 1453 sabahı Osmanlı ordusu şehri fethetti."
+      title: "İstanbul'un Fethi (1453): Bilim, Mühendislik ve Rönesans Buluşması",
+      howItStarted: "1453 yılına gelindiğinde Bizans İmparatorluğu yalnızca İstanbul sur içi ve birkaç adadan ibaret kalmıştı; ancak şehir konumu gereği Osmanlı topraklarını ortadan ikiye bölüyordu. 1451'de henüz 19 yaşında ikinci kez tahta çıkan Sultan II. Mehmed (Fatih), yalnızca bir kuşatma planı değil, dönemin en ileri metalürji, lojistik ve diplomasi hamlesini hazırladı.",
+      turningPoint: "Bizans Haliç girişini dev bir zincirle kapatınca Osmanlı gemileri su yolundan ilerleyemedi. Fatih, 22 Nisan 1453 gecesi yaklaşık 70 gemiyi Dolmabahçe'den Kasımpaşa'ya yağlı kızaklar üzerinde karadan yürüterek Haliç'e indirdi; eş zamanlı olarak dev kuşatma toplarıyla kara surlarında gedikler açıldı.",
+      fascinatingDetails: [
+        "Şahi Toplarının Balistik Hesapları: Dev topların dökümünde Macar usta Urban'ın yanı sıra Osmanlı mühendisleri Saruca Sekban ve Mimar Muslihiddin çalıştı; kaynaklar II. Mehmed'in topun namlu kalınlığı, barut miktarı ve atış açısı hesaplarına bizzat katıldığını aktarır.",
+        "Edirne'den İstanbul'a Dev Lojistik: Tonlarca ağırlıktaki Şahi toplarının çamura batmaması için yollar önceden düzeltildi, ahşap ve yağlı kızaklar üzerinde onlarca çift öküz ve yüzlerce işçiyle haftalar süren bir mühendislik nakliyesi yapıldı.",
+        "Topkapı Kütüphanesi ve Çok Dilli Bilgin Padişah: Fatih; Arapça ve Farsçanın yanı sıra Yunanca ve Latince eserlerle ilgileniyor, kütüphanesinde Batlamyus'un dünya haritalarını ve Homeros'un İlyada destanını bulunduruyordu.",
+        "İtalyan Rönesansı ile Kültür Köprüsü: Fetih sonrasında da Fatih, İtalyan hümanistleri ve Gentile Bellini gibi Rönesans ressamlarını İstanbul'a davet ederek Doğu ile Batı sanatı arasında doğrudan köprü kurdu."
       ],
-      howTableChanged: "Bin yılı aşkın Doğu Roma (Bizans) İmparatorluğu tarih sahnesinden silindi, İstanbul Osmanlı'nın yeni başkenti oldu ve Osmanlı bir beylik-devletten cihan imparatorluğuna dönüştü. Dev topların kalın kale surlarını yıkabildiğinin görülmesi Avrupa'da derebeylik kalelerinin devrini kapattı. İpek ve Baharat ticaret yollarının Osmanlı denetimine girmesi üzerine Avrupalı denizciler yeni ticaret rotaları aramak için okyanuslara açıldı ve Coğrafi Keşifler başladı.",
-      crossConnection: "Ticaret yolları tek bir gücün kontrolüne geçtiğinde rakip ülkelerin yeni deniz rotaları ve ticaret koridorları araması bugünkü küresel deniz taşımacılığı ve ticaret rekabetiyle birebir aynıdır; İstanbul Boğazı ise günümüzde hâlâ dünya deniz ticaretinin kilit noktalarından biridir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Mehmed II', Halil İnalcık); Wikipedia TR ('İstanbul'un Fethi').",
+      warsAndRivals: [
+        "53 Günlük Kuşatma: II. Mehmed komutasındaki Osmanlı ordusu ve donanması, XI. Konstantinos ile Cenevizli Giovanni Giustiniani komutasındaki savunma güçlerini 29 Mayıs 1453 sabahı aşarak şehre girdi."
+      ],
+      howTableChanged: "Doğu Roma (Bizans) İmparatorluğu sona erdi, İstanbul Osmanlı başkenti oldu. Kalın taş surların toplarla yıkılabileceğinin görülmesi Avrupa'da derebeylik şatolarının askerî önemini bitirdi; Doğu ticaret yollarının Osmanlı denetimine geçmesi ise Avrupalı denizcilerin okyanuslara açılarak Coğrafi Keşifleri başlatmasında etkili oldu.",
+      crossConnection: "Ticaret yollarının kontrolü değiştiğinde rakip ülkelerin yeni deniz rotaları araması bugünkü küresel ticaret ve enerji koridoru rekabetiyle birebir örtüşür; bilim-mühendislik yatırımı yapan güç her çağda oyunun kuralını değiştirir.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Mehmed II', Halil İnalcık); Encyclopaedia Britannica ('Mehmed II'); Wikipedia TR ('İstanbul'un Fethi', 'Şahi').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: II. Mehmed", url: "https://islamansiklopedisi.org.tr/mehmed-ii" },
-        { label: "Wikipedia: İstanbul'un Fethi", url: "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27un_Fethi" }
+        { label: "TDV İA: II. Mehmed", url: "https://islamansiklopedisi.org.tr/mehmed-ii" },
+        { label: "Wikipedia: İstanbul'un Fethi", url: "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27un_Fethi" },
+        { label: "Wikipedia: Şahi Topu", url: "https://tr.wikipedia.org/wiki/%C5%9Eahi" },
+        { label: "Britannica: Mehmed II", url: "https://www.britannica.com/biography/Mehmed-II-Ottoman-sultan" }
       ]
     },
     {
@@ -274,18 +288,25 @@ window.BRIEFING_STATIC = {
       category: "Türk & İslam Tarihi",
       era: "11. Yüzyıl",
       period: "26 Ağustos 1071",
-      geography: "Muş / Malazgirt Ovası (Doğu Anadolu)",
-      title: "Malazgirt Meydan Muharebesi (1071): Anadolu'nun Türklere Açılışı",
-      howItStarted: "11. yüzyılda Orta Asya'dan batıya göç eden Oğuz Türkleri, Büyük Selçuklu Devleti yönetiminde İran ve Irak coğrafyasına yerleşmişti. Selçuklu akıncılarının Doğu Anadolu'ya düzenlediği seferleri durdurmak isteyen Bizans İmparatoru IV. Romen Diyojen, aralarında farklı milletlerden paralı askerlerin de bulunduğu çok büyük bir ordu toplayarak doğuya doğru harekete geçti.",
-      turningPoint: "O sırada Suriye seferinde olan Büyük Selçuklu Sultanı Alparslan, Bizans ordusunun yaklaştığını öğrenince hızla kuzeye, Malazgirt'e döndü. 26 Ağustos 1071'deki savaş sırasında Bizans ordusundaki Türk kökenli Uz ve Peçenek askerlerinin Selçuklu safına geçmesi ve Alparslan'ın uyguladığı 'sahte geri çekilme ile çembere alma' (Hilal) taktiği Bizans ordusunu tamamen dağıttı.",
-      warsAndRivals: [
-        "Büyük Selçuklu Devleti (Sultan Alparslan) ve Bizans İmparatorluğu (IV. Romen Diyojen): Malazgirt Ovası'nda yapılan meydan savaşını Büyük Selçuklu Devleti kazandı ve Bizans İmparatoru tarihte ilk kez bir Türk hükümdara esir düştü."
+      geography: "Muş / Malazgirt Ovası ve Büyük Selçuklu Coğrafyası",
+      title: "Malazgirt (1071) ve Selçuklu Uygarlığı: Kervansaraylar, Üniversiteler ve Takvim",
+      howItStarted: "11. yüzyılda Büyük Selçuklu Devleti yalnızca askerî fetihlerle değil, kurduğu eğitim, ticaret ve bilim kurumlarıyla dönemin en düzenli devletlerinden birini inşa etti. Türkmen akınlarını durdurmak isteyen Bizans İmparatoru IV. Romen Diyojen büyük bir orduyla Doğu Anadolu'ya yürüyünce Sultan Alparslan kuzeye yöneldi.",
+      turningPoint: "26 Ağustos 1071'de Alparslan'ın uyguladığı sahte geri çekilme (Hilal) taktiği ve Bizans ordusundaki Türk kökenli Uz ile Peçenek birliklerinin Selçuklu tarafına geçmesi, Anadolu'nun kapılarını Türklere kalıcı olarak açtı.",
+      fascinatingDetails: [
+        "Nizamiye Medreseleri (Burslu Üniversite Modeli): Sultan Alparslan ve veziri Nizamülmülk, Bağdat başta olmak üzere büyük şehirlerde devlet destekli Nizamiye Medreselerini kurdu; burada öğrencilere ücretsiz barınma ve aylık burs sağlanarak hukuk, matematik ve tıp okutuldu.",
+        "Anadolu Yollarında Ücretsiz Kervansaraylar: Selçuklular ticaret yolları üzerine bir günlük yürüyüş mesafesiyle kervansaraylar (hanlar) yaptı. Hangi dinden veya milletten olursa olsun yolcular ve tüccarlar burada 3 gün ücretsiz konaklayıp yemek yiyebiliyor, malları devlet garantisi altına alınıyordu.",
+        "Ömer Hayyam ve Celâlî Takvimi: Sultan Alparslan'ın oğlu Melikşah döneminde ünlü matematikçi ve şair Ömer Hayyam'ın hazırladığı Güneş esaslı Celâlî Takvimi, o yüzyıl için Avrupa'da kullanılan takvimlerden bile daha hassas yıl hesabı yapıyordu."
       ],
-      howTableChanged: "Bizans'ın doğu sınır savunması çöktü. Bu zaferden kısa süre sonra Anadolu'da Danişmentliler, Saltuklular, Mengücekliler gibi ilk Türk beylikleri ve ardından İznik merkezli Türkiye Selçuklu Devleti kuruldu. Anadolu'nun kalıcı Türk yurdu hâline gelme süreci başladı; Bizans'ın Avrupa'dan yardım istemesi ise 1096'da Haçlı Seferleri'nin başlamasına zemin hazırladı.",
-      crossConnection: "Anadolu'nun Asya ile Avrupa arasında bir geçiş köprüsü olması bin yıl önce olduğu gibi bugün de Türkiye'nin ticaret, enerji ve dış politika öneminin ana nedenidir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Malazgirt Savaşı'); Wikipedia TR ('Malazgirt Meydan Muharebesi').",
+      warsAndRivals: [
+        "Malazgirt Meydan Muharebesi (26 Ağustos 1071): Büyük Selçuklu Sultanı Alparslan, Bizans İmparatoru IV. Romen Diyojen'i yendi; esir düşen İmparator affedilip anlaşmayla serbest bırakıldı."
+      ],
+      howTableChanged: "Bizans'ın doğu savunması çöktü; Anadolu'da Danişmentliler, Saltuklular, Mengücekliler gibi beylikler ve Türkiye Selçuklu Devleti kuruldu. Ticaret hanları, camiler, darüşşifalar ve medreselerle Anadolu'nun şehir dokusu kalıcı olarak şekillendi.",
+      crossConnection: "Anadolu kervansaraylarında yolcu güvenliğinin devlet tarafından sigortalanması, bugünkü uluslararası lojistik, gümrük sigortası ve güvenli ticaret koridoru fikrinin en erken örneklerindendir.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Nizâmülmülk', 'Alparslan'); Wikipedia TR ('Malazgirt Meydan Muharebesi', 'Nizamiye Medreseleri', 'Alp Arslan').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Malazgirt", url: "https://islamansiklopedisi.org.tr/malazgirt-savasi" },
+        { label: "TDV İA: Nizamülmülk", url: "https://islamansiklopedisi.org.tr/nizamulmulk" },
+        { label: "Wikipedia: Nizamiye Medreseleri", url: "https://tr.wikipedia.org/wiki/Nizamiye_Medreseleri" },
+        { label: "Wikipedia: Alp Arslan", url: "https://tr.wikipedia.org/wiki/Alp_Arslan" },
         { label: "Wikipedia: Malazgirt", url: "https://tr.wikipedia.org/wiki/Malazgirt_Meydan_Muharebesi" }
       ]
     },
@@ -295,17 +316,24 @@ window.BRIEFING_STATIC = {
       era: "18. Yüzyıl (Yakın Çağ)",
       period: "1789 – 1799",
       geography: "Fransa ve Avrupa",
-      title: "Fransız İhtilali (1789): Kral Yönetiminden Yurttaş Haklarına Geçiş",
-      howItStarted: "1780'lerde Fransa büyük bir ekonomik krizin ve açlığın içindeydi. Din adamları ve soylular vergi ödemezken tüm vergi yükü sıradan halkın ve tüccarların sırtındaydı. Kral XVI. Louis yeni vergi toplayabilmek için uzun yıllar sonra meclisi toplamak zorunda kalınca halk temsilcileri haksız düzene itiraz etti.",
-      turningPoint: "Halk temsilcilerinin kendilerini 'Ulusal Meclis' ilan etmesinin hemen ardından 14 Temmuz 1789'da Paris halkı kralın baskı sembolü olan Bastille Hapishanesi'ni bastı. Kısa süre sonra herkesin eşit haklara sahip olduğunu ilan eden 'İnsan ve Yurttaş Hakları Bildirisi' kabul edildi.",
-      warsAndRivals: [
-        "Devrimci Fransa ve Avrupa Krallıkları (Avusturya, Prusya, İngiltere): Halkın kralı devirmesi kendi tahtlarını tehlikeye attığı için Avrupa krallıkları Fransa'ya savaş açtı. İçerideki çalkantılar sonrası Kral XVI. Louis idam edildi ve 1799'da ordu komutanı Napolyon Bonapart yönetimi devraldı."
+      title: "Fransız İhtilali (1789): Haklar, Metrik Ölçüler ve İlk Halk Müzesi",
+      howItStarted: "1780'lerde Fransa'da din adamları ve soylular vergiden muaf tutulurken ağır vergi ve kıtlık yükü yalnızca halkın sırtındaydı. Kral XVI. Louis yeni vergi için meclisi toplamak zorunda kalınca halk temsilcileri eşit haklar ve anayasa talep etti.",
+      turningPoint: "14 Temmuz 1789'da Paris halkının Bastille Kalesi'ni basması ve ardından 'İnsan ve Yurttaş Hakları Bildirisi'nin kabul edilmesiyle kralın mutlak yönetimi sona erdi; yurttaşlık, eşitlik ve ifade özgürlüğü yasalaştı.",
+      fascinatingDetails: [
+        "Metre ve Kilogramın Doğuşu (Metrik Sistem): İhtilalden önce Fransa'da her bölgenin kendi karış, kulaç ve ağırlık ölçüsü vardı ve bu durum ticareti zorlaştırıyordu. Devrim sırasında Fransız Bilimler Akademisi dünyanın çevresini esas alan ortak 'metre' ve 'kilogram' sistemini tanımlayarak bugün tüm dünyanın kullandığı standart ölçüleri başlattı.",
+        "Saraydan Halka: Louvre Müzesi (1793): Önceden yalnızca kralın ve soyluların gezebildiği Louvre Sarayı'ndaki sanat koleksiyonları, 1793'te halka ücretsiz açılan dünyaca ünlü ilk büyük kamusal müzelerden birine dönüştürüldü.",
+        "Kahvehane ve Gazete Kültürü: Paris'teki Palais-Royal gibi kahvehaneler ve matbaadan hızla çıkan günlük broşürler, sıradan insanların ilk kez ülke siyasetini tartışıp örgütlendiği merkezlere dönüştü."
       ],
-      howTableChanged: "Kralın tek başına karar verdiği dönem kapanmaya başladı; özgürlük, eşitlik, millet egemenliği ve anayasal haklar fikri tüm Avrupa'ya yayıldı. Çok uluslu imparatorluklarda (Osmanlı ve Avusturya gibi) milletlerin kendi devletini kurma isteği güçlendi. Bugün siyasette kullandığımız 'sağ' ve 'sol' kavramları bile Fransız Meclisi'ndeki oturma düzeninden doğdu.",
-      crossConnection: "Ağır vergi yükü, hayat pahalılığı ve gelir adaletsizliğinin büyük toplumsal sarsıntılara yol açabilmesi (1789 Fransa krizi), bugün de ülkelerin bütçe ve vergi politikalarını oluştururken göz önünde bulundurduğu en önemli tarihsel derstir.",
-      sourcesCited: "Encyclopaedia Britannica ('French Revolution'); Wikipedia TR ('Fransız Devrimi').",
+      warsAndRivals: [
+        "Avrupa Monarşileriyle Mücadele (1792–1799): Devrimin kendi ülkelerine sıçramasından çekinen Avusturya, Prusya ve İngiltere Fransa'ya karşı koalisyon kurdu; içerideki çalkantılar sonrası 1799'da Napolyon Bonapart yönetimi devraldı."
+      ],
+      howTableChanged: "Millet egemenliği, eşit yurttaşlık ve anayasal hukuk fikri tüm dünyaya yayıldı. Günümüz siyasetindeki 'sağ' ve 'sol' kavramları bile Fransız Meclisi'ndeki oturma düzeninden doğdu; ortak metrik ölçüler ise modern bilimin ve küresel ticaretin ortak diline dönüştü.",
+      crossConnection: "Ortak ölçü standartlarının (metre, kilogram) ticaretteki hile ve karmaşayı bitirmesi gibi, bugün de uluslararası muhasebe ve kalite standartları küresel ticaretin güvenle işlemesini sağlar.",
+      sourcesCited: "Encyclopaedia Britannica ('French Revolution', 'Metric System'); Wikipedia TR ('Fransız Devrimi', 'Metrik sistem', 'Louvre Müzesi').",
       links: [
         { label: "Wikipedia: Fransız Devrimi", url: "https://tr.wikipedia.org/wiki/Frans%C4%B1z_Devrimi" },
+        { label: "Wikipedia: Metrik Sistem", url: "https://tr.wikipedia.org/wiki/Metrik_sistem" },
+        { label: "Wikipedia: Louvre Müzesi", url: "https://tr.wikipedia.org/wiki/Louvre_M%C3%BCzesi" },
         { label: "Britannica: French Revolution", url: "https://www.britannica.com/event/French-Revolution" }
       ]
     },
@@ -315,20 +343,24 @@ window.BRIEFING_STATIC = {
       era: "20. Yüzyıl (Cumhuriyet)",
       period: "1919 – 1923",
       geography: "Anadolu ve Trakya",
-      title: "Türk Kurtuluş Savaşı ve Cumhuriyetin İlanı (1919–1923)",
-      howItStarted: "I. Dünya Savaşı sonunda Osmanlı orduları dağıtılıp Anadolu'nun dört bir yanı işgal edilmeye başlanınca, 15 Mayıs 1919'da İzmir'e Yunan ordusu çıktı. Mustafa Kemal Paşa'nın 19 Mayıs 1919'da Samsun'a çıkışıyla yerel direniş grupları tek bir merkezde birleştirildi; Erzurum ve Sivas Kongreleri ile ulusal bağımsızlık kararı alındı.",
-      turningPoint: "23 Nisan 1920'de Ankara'da Türkiye Büyük Millet Meclisi'nin açılmasıyla halk kendi yönetimini kurdu ve dağınık milis güçlerinden düzenli orduya geçildi. Üç cephede yürütülen zorlu mücadelelerle işgal güçleri geri püskürtüldü.",
-      warsAndRivals: [
-        "Doğu Cephesi (1920): Kâzım Karabekir komutasındaki birlikler doğu sınırını güvence altına aldı ve Gümrü Antlaşması imzalandı.",
-        "Güney Cephesi (1919–1921): Antep, Maraş ve Urfa'daki halk direnişlerinin ardından Sakarya zaferi sonrası Fransa ile Ankara Antlaşması yapıldı.",
-        "Batı Cephesi (1921–1922): I. ve II. İnönü savaşları, Sakarya Meydan Muharebesi ve 26–30 Ağustos 1922 Büyük Taarruz sonucunda Yunan ordusu Anadolu'dan çıkarıldı ve Türkiye Büyük Millet Meclisi orduları kesin zafer kazandı."
+      title: "Türk Kurtuluş Savaşı ve Cumhuriyetin İlanı: Yokluktan Modern Devlete",
+      howItStarted: "I. Dünya Savaşı sonrasında Anadolu'nun stratejik bölgeleri işgal edilip 15 Mayıs 1919'da İzmir'e Yunan kuvvetleri çıkınca, Mustafa Kemal Paşa 19 Mayıs 1919'da Samsun'a çıkarak dağınık direniş cemiyetlerini Erzurum ve Sivas Kongreleriyle tek çatı altında topladı.",
+      turningPoint: "23 Nisan 1920'de Ankara'da Türkiye Büyük Millet Meclisi'nin açılmasıyla millî egemenlik ilkesi benimsendi ve düzenli ordu kurularak işgal güçleri Doğu, Güney ve Batı cephelerinden çıkarıldı.",
+      fascinatingDetails: [
+        "Cephenin Ortasında Eğitim Kongresi (Temmuz 1921): Eskişehir-Kütahya muharebelerinin en kritik günlerinde bile Mustafa Kemal Paşa, Ankara'da 250'den fazla kadın ve erkek öğretmeni Maarif Kongresi'nde toplayarak 'Cahillikle savaş, düşmanla savaştan az önemli değildir' diyerek yeni Türkiye'nin eğitim temelini attı.",
+        "Telgrafçıların Gizli Direnişi ve Anadolu Kadınları: Telgraf memurları (ör. Manastırlı Hamdi Bey) işgal hareketlerini Ankara'ya anlık bildirdi; köylü kadınlar ise kağnılarla cepheye yağmur-kar altında cephane taşıdı, Halide Edip gibi isimler meydanlarda ve cephelerde görev aldı.",
+        "Ankara'nın Gaz Lambalı Meclisi: İlk TBMM binasında elektrik yoktu; milletvekilleri kararları gaz lambaları ve kömür sobaları altında aldı, bütçe sıkışıklığı nedeniyle vekiller maaşlarından kesinti yaptı."
       ],
-      howTableChanged: "24 Temmuz 1923 Lozan Barış Antlaşması ile yeni Türk devletinin bağımsızlığı ve sınırları tüm dünyaya kabul ettirildi; yabancı devletlere tanınan ekonomik ayrıcalıklar (kapitülasyonlar) tamamen kaldırıldı. 29 Ekim 1923'te Cumhuriyet ilan edilerek modern Türkiye Cumhuriyeti kuruldu.",
-      crossConnection: "Lozan'da yabancı ekonomik ayrıcalıkların kaldırılması, bugün Türkiye'nin kendi gümrük kurallarını, sanayi politikasını ve ekonomik bağımsızlığını belirleyebilmesinin temel hukuki dayanağıdır.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Millî Mücadele'); Türk Tarih Kurumu / Wikipedia TR ('Türk Kurtuluş Savaşı').",
+      warsAndRivals: [
+        "Üç Cepheden Lozan'a: Doğu'da Gümrü (1920), Güney'de Ankara (1921), Batı'da Sakarya ve 26–30 Ağustos 1922 Büyük Taarruz ile Anadolu kurtarıldı; 24 Temmuz 1923 Lozan Antlaşması ile bağımsızlık tescillendi."
+      ],
+      howTableChanged: "29 Ekim 1923'te Cumhuriyet ilan edildi; yabancı devletlere tanınan ekonomik ayrıcalıklar (kapitülasyonlar) kaldırıldı, ortak alfabe, kadınlara seçme-seçilme hakkı ve sanayi hamleleriyle modern Türkiye Cumhuriyeti kuruldu.",
+      crossConnection: "Savaşın ortasında bile eğitime ve gümrük/ekonomi bağımsızlığına öncelik verilmesi, bugün bir ülkenin kalıcı kalkınmasının neden hukuk, eğitim ve üretim bağımsızlığına dayandığını gösterir.",
+      sourcesCited: "Türk Tarih Kurumu / Atatürk Araştırma Merkezi; TDV İslâm Ansiklopedisi ('Cumhuriyet'); Wikipedia TR ('Türk Kurtuluş Savaşı', 'Lozan Antlaşması').",
       links: [
-        { label: "Wikipedia: Türk Kurtuluş Savaşı", url: "https://tr.wikipedia.org/wiki/T%C3%BCrk_Kurtulu%C5%9F_Sava%C5%9F%C4%B1" },
-        { label: "Wikipedia: Lozan Antlaşması", url: "https://tr.wikipedia.org/wiki/Lozan_Antla%C5%9Fmas%C4%B1" }
+        { label: "Wikipedia: Kurtuluş Savaşı", url: "https://tr.wikipedia.org/wiki/T%C3%BCrk_Kurtulu%C5%9F_Sava%C5%9F%C4%B1" },
+        { label: "Wikipedia: Lozan Antlaşması", url: "https://tr.wikipedia.org/wiki/Lozan_Antla%C5%9Fmas%C4%B1" },
+        { label: "Wikipedia: Mustafa Kemal Atatürk", url: "https://tr.wikipedia.org/wiki/Mustafa_Kemal_Atat%C3%BCrk" }
       ]
     },
     {
@@ -336,20 +368,24 @@ window.BRIEFING_STATIC = {
       category: "Yakın Çağ",
       era: "20. Yüzyıl",
       period: "1947 – 1991",
-      geography: "Küresel (Avrupa, Kore, Küba, Vietnam, Afganistan, Uzay)",
-      title: "Soğuk Savaş (1947–1991): ABD ile Sovyetler Birliği Rekabeti",
-      howItStarted: "II. Dünya Savaşı 1945'te bittikten hemen sonra savaşın iki büyük galibi ABD (kapitalist blok) ile Sovyetler Birliği (komünist blok) arasında dünyayı paylaşma yarışı başladı. Batı'da NATO ittifakı, Doğu'da ise Varşova Paktı kuruldu; Almanya ve Berlin duvarlarla ikiye ayrıldı.",
-      turningPoint: "İki süper gücün de nükleer silahlara sahip olması doğrudan savaşmalarını engelledi; çünkü açılacak bir nükleer savaş iki tarafı da yok edecekti. Bu yüzden doğrudan çatışmak yerine 1962 Küba Füze Krizi gibi diplomatik gerginlikler, Uzay Yarışı ve başka ülkelerdeki yerel savaşlarda birbirlerinin rakiplerini destekleme yolu seçildi.",
-      warsAndRivals: [
-        "Kore Savaşı (1950–1953): Kuzey Kore (Sovyet ve Çin destekli) ile Güney Kore (ABD, BM ve Türkiye Tugayı) savaştı; ülke 38. paralelde ikiye bölünerek ateşkes yapıldı.",
-        "Vietnam Savaşı (1955–1975): ABD güneyi destekledi ancak ağır kayıplar sonrası 1973'te çekildi ve Kuzey Vietnam tüm ülkeyi birleştirdi.",
-        "Uzay Yarışı: Sovyetler 1957'de ilk uyduyu ve 1961'de ilk insanı (Yuri Gagarin) uzaya gönderdi; ABD ise 1969'da Apollo 11 ile Ay'a insan indirdi."
+      geography: "Küresel (Avrupa, Kore, Küba, Vietnam, Uzay)",
+      title: "Soğuk Savaş (1947–1991): Uzay Yarışı, İnternetin Doğuşu ve İki Kutup",
+      howItStarted: "II. Dünya Savaşı sonrasında ABD ve Sovyetler Birliği arasında ideolojik ve küresel nüfuz rekabeti başladı. İki tarafın da nükleer silahlara sahip olması doğrudan sıcak savaşı caydırınca yarış diplomasi, teknoloji, uzay ve üçüncü ülkelerdeki vekâlet çatışmalarına kaydı.",
+      turningPoint: "1957'de Sovyetlerin ilk yapay uydu Sputnik'i fırlatması Batı'da büyük şok yarattı; ABD bu şokun ardından NASA'yı kurdu ve bilimsel araştırmalara dev bütçeler ayırarak 1969'da Ay'a insan indirdi.",
+      fascinatingDetails: [
+        "İnternetin Atası ARPANET (1969): ABD Savunma Bakanlığı'nın nükleer bir saldırıda bile kopmayacak merkeziyetsiz bilgisayar ağı kurma isteği ARPANET'i doğurdu; bugün kullandığımız internet bu projeden gelişti.",
+        "Navigasyon (GPS) ve Mikrodalga Teknolojisi: Askerî denizaltıların ve uçakların yerini santimetre hassasiyetle bulmak için yörüngeye fırlatılan GPS uyduları sonraki yıllarda sivil telefonlara ücretsiz açıldı; uydu/radar araştırmaları yarı iletken çipleri hızlandırdı.",
+        "1948 Berlin Hava Köprüsü: Sovyetler Batı Berlin'in kara ve demir yollarını kapatınca Batılı uçaklar 11 ay boyunca neredeyse birkaç dakikada bir iniş yaparak 2 milyondan fazla insana havadan kömür, un ve ilaç taşıdı."
       ],
-      howTableChanged: "Aşırı silahlanma harcamaları ve ekonomik durgunluk Sovyetler Birliği'ni içeriden zayıflattı. 1989'da Berlin Duvarı yıkıldı, 1991'de Sovyetler Birliği dağılarak 15 bağımsız devlete ayrıldı. Bugün günlük hayatta kullandığımız internetin temeli ve navigasyon (GPS) sistemleri de o dönemdeki savunma araştırmalarından doğdu.",
-      crossConnection: "Bugün ABD ile Çin arasındaki çip ve yapay zekâ yarışı sıkça 'Yeni Soğuk Savaş' olarak adlandırılıyor. Ayrıca devletlerin savunma için yaptığı teknoloji yatırımlarının (internet, GPS) sonradan milyarlarca dolarlık dev borsa şirketleri doğurması bilim-ekonomi bağının en net örneğidir.",
-      sourcesCited: "Encyclopaedia Britannica ('Cold War'); Wikipedia TR ('Soğuk Savaş').",
+      warsAndRivals: [
+        "Vekâlet Çatışmaları ve Krizler: Kore Savaşı (1950–1953), 1962 Küba Füze Krizi ve Vietnam Savaşı (1955–1975) dünyanın nükleer eşikten döndüğü dönüm noktaları oldu."
+      ],
+      howTableChanged: "Aşırı silahlanma ve ekonomik durgunluk Sovyetler Birliği'ni içeriden zayıflattı. 1989'da Berlin Duvarı yıkıldı, 1991'de SSCB 15 bağımsız devlete ayrıldı. Savunma için doğan internet ve uydu sistemleri ise küresel bilgi ekonomisini başlattı.",
+      crossConnection: "Bugün ABD ile Çin arasındaki yarı iletken çip ve yapay zekâ yarışı, Soğuk Savaş dönemindeki Uzay Yarışı gibi hem devlet güvenliğini hem de borsadaki en büyük teknoloji şirketlerinin değerini belirliyor.",
+      sourcesCited: "Encyclopaedia Britannica ('Cold War'); NASA History; Wikipedia TR ('Soğuk Savaş', 'ARPANET').",
       links: [
         { label: "Wikipedia: Soğuk Savaş", url: "https://tr.wikipedia.org/wiki/So%C4%9Fuk_Sava%C5%9F" },
+        { label: "Wikipedia: ARPANET (İnternet Tarihi)", url: "https://tr.wikipedia.org/wiki/ARPANET" },
         { label: "Britannica: Cold War", url: "https://www.britannica.com/event/Cold-War" }
       ]
     },
@@ -358,21 +394,25 @@ window.BRIEFING_STATIC = {
       category: "Dünya Tarihi",
       era: "13. Yüzyıl",
       period: "1206 – 1227",
-      geography: "Moğolistan Bozkırlarından Çin, Orta Asya, İran ve Doğu Avrupa'ya",
-      title: "Cengiz Han ve Moğol İmparatorluğu: Bozkırdan Dünyaya Yayılış",
-      howItStarted: "Asıl adı Temücin (y. 1162) olan Cengiz Han, babası öldürüldükten sonra Moğolistan bozkırlarında ailesiyle büyük yokluk içinde büyüdü. O dönemde birbirine düşman Moğol kabilelerini soy yerine yetenek ve sadakate dayalı bir ordu kurarak tek çatı altında topladı ve 1206 yılında büyük kurultayda 'Cengiz Han' ilan edildi.",
-      turningPoint: "Cengiz Han başlangıçta batıdaki Harzemşah Devleti ile ticaret yapmak istemişti; ancak Otrar valisinin Moğol ticaret kervanını yağmalayıp elçileri öldürmesi üzerine büyük batı seferini başlattı. Çinli mühendislerden öğrendiği mancınık ve kuşatma silahlarıyla surlarla çevrili dev şehirleri birer birer ele geçirdi.",
-      warsAndRivals: [
-        "Kuzey Çin Seferi (1211–1215): Pekin dâhil Kuzey Çin şehirleri alındı.",
-        "Harzemşahlar Savaşı (1219–1221): Semerkant, Buhara ve Merv fethedildi; Harzemşah Devleti yıkıldı.",
-        "Kalka Nehri Savaşı (1223): Cengiz Han'ın komutanları Cebe ve Subutay, Rus prenslikleri ile Kıpçak ordularını mağlup etti."
+      geography: "Moğolistan Bozkırlarından Çin, Orta Asya ve Doğu Avrupa'ya",
+      title: "Cengiz Han ve Moğol İmparatorluğu: Posta Ağı, Pasaport ve İpek Yolu",
+      howItStarted: "Asıl adı Temücin (y. 1162) olan Cengiz Han, babası öldürüldükten sonra bozkırda zorlu bir hayatta kalma mücadelesi verdi. Soy yerine yeteneğe göre terfi sistemi kurup dağınık Moğol boylarını birleştirdi ve 1206 kurultayında 'Cengiz Han' ilan edildi.",
+      turningPoint: "1218'de Harzemşahların Otrar valisinin Moğol ticaret kervanını ve elçilerini öldürmesiyle batıya büyük sefer başladı; ardından Çinli mühendislerden öğrenilen kuşatma makineleriyle dev surlu şehirler hızla aşıldı.",
+      fascinatingDetails: [
+        "Yam Posta Ağı (Orta Çağ'ın Ekspres İletişimi): Cengiz Han, imparatorluk boyunca belli kilometre aralıklarıyla at değiştirme istasyonları ('Yam') kurdurdu. Ulaklar gece gündüz taze atlarla yol alarak günümüzün en hızlı kurye ağı gibi binlerce kilometrelik mesafelere birkaç günde haber ulaştırıyordu.",
+        "Paiza (Tarihin İlk Resmî Geçiş ve Dokunulmazlık Plakası): Seçkin elçilere ve tüccarlara altın veya gümüşten 'Paiza' adı verilen metal plakalar verilirdi. Bu plakayı gösterenler Yam istasyonlarından ücretsiz at, yemek ve konaklama alır, devlet koruması altında güvenle seyahat ederdi.",
+        "Tüccarlara Sermaye Ortaklığı ve İnanç Özgürlüğü: Moğol yasaları tüccar kervanlarına zarar verenlere ağır cezalar getirdi; hanedan üyeleri tüccarlarla sermaye ortaklıkları ('ortak') kurdu ve farklı dinlerin din adamlarını vergiden muaf tuttu."
       ],
-      howTableChanged: "Cengiz Han tarihin sınırları birbirine bitişik en büyük kara imparatorluğunu kurdu. Ölümünden sonra devlet dört büyük kola (Altın Orda, İlhanlılar, Çağatay, Kubilay) ayrıldı. Büyük fetihlerin ardından sağlanan yol güvenliği sayesinde Çin ile Avrupa arasındaki İpek Yolu ticareti tarihin en canlı dönemlerinden birini yaşadı.",
-      crossConnection: "Yol güvenliği ve ortak ticaret kuralları sağlandığında uzak ülkeler arasında ticaretin hızla büyümesi, bugünkü küresel kargo hatları ve ticaret koridorları için hâlâ geçerli bir örnektir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Cengiz Han'); Encyclopaedia Britannica ('Genghis Khan'); Wikipedia TR ('Cengiz Han').",
+      warsAndRivals: [
+        "Kuzey Çin (1211–1215), Harzemşahlar (1219–1221) ve Kalka Nehri (1223): Askerî harekâtlarla Çin'den Karadeniz kuzeyine kadar tek siyasi otorite kuruldu."
+      ],
+      howTableChanged: "Cengiz Han sınırları birbirine bitişik en büyük kara imparatorluğunu kurdu; ölümünden sonra devlet dört kola ayrıldı. Sağlanan yol güvenliği ('Pax Mongolica') sayesinde Marco Polo ve İbn Battuta gibi seyyahlar Çin'den Akdeniz'e kadar güvenle yolculuk edebildi.",
+      crossConnection: "Yam posta istasyonları ve Paiza geçiş belgeleri, bugünkü uluslararası pasaport, vize ve küresel kargo/lojistik ağlarının Orta Çağ'daki öncülüdür.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Cengiz Han', 'Moğollar'); Encyclopaedia Britannica ('Genghis Khan'); Wikipedia TR ('Cengiz Han').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Cengiz Han", url: "https://islamansiklopedisi.org.tr/cengiz-han" },
-        { label: "Wikipedia: Cengiz Han", url: "https://tr.wikipedia.org/wiki/Cengiz_Han" }
+        { label: "TDV İA: Cengiz Han", url: "https://islamansiklopedisi.org.tr/cengiz-han" },
+        { label: "Wikipedia: Cengiz Han", url: "https://tr.wikipedia.org/wiki/Cengiz_Han" },
+        { label: "Wikipedia: İpek Yolu", url: "https://tr.wikipedia.org/wiki/%C4%B0pek_Yolu" }
       ]
     },
     {
@@ -381,20 +421,26 @@ window.BRIEFING_STATIC = {
       era: "16. Yüzyıl (Klasik Çağ)",
       period: "1520 – 1566",
       geography: "Orta Avrupa, Akdeniz, Irak ve Kızıldeniz",
-      title: "Kanuni Sultan Süleyman: Mohaç'tan Preveze'ye Osmanlı Zirvesi",
-      howItStarted: "Babası Yavuz Sultan Selim'in doğu sınırlarını güvenceye alıp dolu bir hazine bırakmasının ardından 1520'de 26 yaşındaki I. Süleyman Osmanlı tahtına çıktı. Avrupa'da en büyük rakibi Habsburg İmparatoru Şarlken, doğuda ise Safevî Devleti idi. Adaleti ve yasa düzenlemeleri nedeniyle halk arasında 'Kanuni' adıyla anıldı.",
-      turningPoint: "1526 Mohaç zaferiyle Macaristan'ın Osmanlı kontrolüne girmesi Avrupa içlerine giden kapıyı açtı; 1538'de Barbaros Hayreddin Paşa'nın Preveze Deniz Savaşı'nı kazanması ise Akdeniz'i bir Osmanlı iç denizi hâline getirdi.",
-      warsAndRivals: [
-        "Mohaç Meydan Muharebesi (1526): Osmanlı ordusu Macar ordusunu yaklaşık iki saat gibi kısa bir sürede yenerek Orta Avrupa'da büyük üstünlük kurdu.",
-        "Preveze Deniz Muharebesi (1538): Barbaros Hayreddin Paşa, Andrea Doria yönetimindeki birleşik Haçlı donanmasını bozguna uğrattı.",
-        "Irakeyn Seferi (1533–1535): Bağdat ve Tebriz alındı; doğu sınırları 1555 Amasya Antlaşması ile belirlendi."
+      title: "Kanuni Sultan Süleyman: Mimar Sinan, Su Kemerleri ve Klasik Zirve",
+      howItStarted: "Yavuz Sultan Selim'in doğu sınırlarını güvenceye alıp dolu bir hazine bırakmasının ardından 1520'de 26 yaşındaki I. Süleyman tahta çıktı. Adalete dayalı kanun düzenlemeleri nedeniyle halk arasında 'Kanuni', Avrupa'da ise 'Muhteşem Süleyman' olarak tanındı.",
+      turningPoint: "1526 Mohaç ve 1538 Preveze zaferleri Osmanlı'yı kara ve denizlerde zirveye taşırken, asıl kalıcı iz İstanbul'un altyapısında, mimarisinde, hukuk sisteminde ve edebiyatında bırakıldı.",
+      fascinatingDetails: [
+        "Kırkçeşme Su Sistemi ve Mağlova Kemeri (1554–1562): Başmimar Sinan, Kanuni'nin emriyle Belgrad Ormanı'ndan İstanbul'a su getirmek için toplam 33 su kemerinden oluşan devasa bir mühendislik ağı kurdu; aralarındaki Mağlova (Muallak) Kemeri dünya su mimarisinin başyapıtlarından sayılır.",
+        "Matrakçı Nasuh'un Kuşbakışı Haritaları: Aynı zamanda matematikçi ve silahşör olan Matrakçı Nasuh, şehirleri ve menzilleri günümüz uydu haritalarına benzeyen kuşbakışı minyatürlerle çizerek dönem coğrafyasını belgeledi.",
+        "Kahvehanelerin Doğuşu ve Şairler Sultanı Bâkî: 1550'lerde Halep ve Şam üzerinden İstanbul'a (Tahtakale) ilk kahvehaneler açıldı; Şair Bâkî, Mimar Sinan ve Ebussuud Efendi Osmanlı kültür hayatını zirveye taşıdı."
       ],
-      howTableChanged: "Osmanlı Devleti 46 yıl süren bu dönemde hem karada hem denizde dünya siyasetinin belirleyici gücü oldu; Fransa ile yapılan ittifakla Avrupa'daki rakip kuşatma kırıldı. Mimar Sinan'ın Süleymaniye gibi şaheserleri ve hukuk düzenlemeleriyle Osmanlı kültürü ve devlet yapısı zirve dönemini yaşadı.",
-      crossConnection: "Osmanlı'nın Fransa'ya ticaret ayrıcalığı vererek Avrupa'da askerî ittifak kurması, bugün de ülkelerin ticaret anlaşmalarını dış politika aracı olarak kullanmasının en erken örneklerinden biridir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Süleyman I', Feridun Emecen); Wikipedia TR ('I. Süleyman').",
+      warsAndRivals: [
+        "Mohaç (1526), Preveze (1538) ve Irakeyn (1533–1535): Avrupa'da Habsburglara karşı Fransa ile ittifak kuruldu; Akdeniz deniz üstünlüğü Barbaros Hayreddin Paşa ile sağlandı."
+      ],
+      howTableChanged: "46 yıllık saltanatta Osmanlı hem dünya diplomasisinin baş aktörü oldu hem de Süleymaniye Külliyesi, su sistemleri ve hukuk kanunnameleriyle yüzyıllar boyunca ayakta kalacak bir şehir ve devlet mirası bıraktı.",
+      crossConnection: "16. yüzyılda bir şehrin büyümesinin temiz su altyapısına (Kırkçeşme) bağlı olması gibi, bugün de metropollerin ve ekonomilerin sürdürülebilirliği enerji, su ve lojistik altyapısına bağlıdır.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Süleyman I', Feridun Emecen; 'Sinan'); Wikipedia TR ('I. Süleyman', 'Mağlova Kemeri', 'Matrakçı Nasuh', 'Bâkî').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: I. Süleyman", url: "https://islamansiklopedisi.org.tr/suleyman-i" },
-        { label: "Wikipedia: I. Süleyman", url: "https://tr.wikipedia.org/wiki/I._S%C3%BCleyman" }
+        { label: "TDV İA: I. Süleyman", url: "https://islamansiklopedisi.org.tr/suleyman-i" },
+        { label: "TDV İA: Mimar Sinan", url: "https://islamansiklopedisi.org.tr/sinan" },
+        { label: "Wikipedia: Mağlova Kemeri", url: "https://tr.wikipedia.org/wiki/Ma%C4%9Flova_Kemeri" },
+        { label: "Wikipedia: Matrakçı Nasuh", url: "https://tr.wikipedia.org/wiki/Matrak%C3%A7%C4%B1_Nasuh" },
+        { label: "Wikipedia: Bâkî", url: "https://tr.wikipedia.org/wiki/B%C3%A2k%C3%AE" }
       ]
     },
     {
@@ -403,18 +449,24 @@ window.BRIEFING_STATIC = {
       era: "12. Yüzyıl (Haçlı Seferleri)",
       period: "1174 – 1193",
       geography: "Mısır, Suriye ve Kudüs",
-      title: "Selahaddin Eyyubi ve Kudüs'ün Geri Alınışı (1187)",
-      howItStarted: "1099'daki I. Haçlı Seferi sonrasında Kudüs Haçlıların eline geçmiş, İslam dünyası ise kendi içinde dağınık beyliklere bölünmüştü. Komutan olarak gönderildiği Mısır'da yönetimi devralan Selahaddin Eyyubi, önce Mısır ve Suriye'yi tek bayrak altında birleştirerek güçlü bir birlik kurdu.",
-      turningPoint: "Haçlı komutanlarından Renaud de Châtillon'un ateşkesi bozup sivil hacı ve ticaret kervanlarına saldırması üzerine Selahaddin 1187'de sefere çıktı. 4 Temmuz 1187'de Hıttin Savaşı'nda Haçlı ordusunun su kaynaklarına ulaşmasını keserek rakip orduyu tamamen etkisiz hâle getirdi ve aynı yıl Kudüs'ü geri aldı.",
-      warsAndRivals: [
-        "Hıttin Muharebesi (1187): Selahaddin Eyyubi, Kudüs Kralı'nın ordusunu yendi ve Ekim 1187'de Kudüs şehri Eyyubilere geçti.",
-        "III. Haçlı Seferi (1189–1192): Kudüs'ü geri almak için gelen İngiltere Kralı Aslan Yürekli Richard ile yapılan uzun savaşların ardından 1192'de antlaşma imzalandı; Kudüs Müslüman yönetiminde kaldı, Hristiyan hacılara ise serbest ziyaret hakkı tanındı."
+      title: "Selahaddin Eyyubi: Hastaneler, Bilim Hamiliği ve Kudüs'ün Fethi",
+      howItStarted: "1099'da Kudüs Haçlıların eline geçtikten sonra İslam dünyası kendi içinde parçalıydı. Mısır ve Suriye'yi tek yönetim altında birleştiren Selahaddin Eyyubi, hem askerî disiplini hem de eğitim, sağlık ve hoşgörü kurumlarıyla döneminin en saygı duyulan hükümdarlarından biri oldu.",
+      turningPoint: "4 Temmuz 1187'de Hıttin Muharebesi'nde Haçlı ordusunu su kaynaklarından keserek zafer kazanan Selahaddin, Ekim 1187'de Kudüs'ü barışçı bir teslim şartıyla geri aldı; şehre girerken yağma ve katliama izin vermedi.",
+      fascinatingDetails: [
+        "Kahire'de Ücretsiz Bîmâristan (Hastane ve Tıp Okulu): Selahaddin, Kahire'de Bîmâristânü'n-Nâsırî hastanesini kurdurdu; burada zengin-yoksul ayrımı olmadan ücretsiz muayene, ilaç ve yemek veriliyor, aynı zamanda uygulamalı tıp dersleri işleniyordu.",
+        "Saray Hekimi İbn Meymûn (Maimonides): Endülüs'ten Mısır'a göç eden ünlü Yahudi filozof ve hekim İbn Meymûn, Eyyubi sarayının ve devlet adamlarının hekimliğini yaparken zehirler, astım ve beslenme üzerine ünlü tıp kitapları yazdı.",
+        "Aslan Yürekli Richard'a Kar ve Meyve Göndermesi: III. Haçlı Seferi sırasında rakibi İngiltere Kralı Richard sıtma nöbetine yakalanınca, Selahaddin ateşini düşürmek için dağlardan getirilen kar/buz, taze meyve ve hekim göndererek Doğu-Batı tarihine geçen bir insanlık örneği sergiledi."
       ],
-      howTableChanged: "88 yıllık Haçlı yönetiminin ardından Kudüs yeniden Müslümanların eline geçti. Selahaddin'in şehre girerken intikam yerine halkın canını ve malını koruması hem Doğu hem de Batı tarihçilerinin kitaplarında büyük bir devlet adamlığı ve hoşgörü örneği olarak yer aldı.",
-      crossConnection: "Orta Doğu'daki kutsal şehirlerin statüsü, kervan-ticaret yolları ve bölgesel ittifaklar üzerindeki hassas dengeler, 12. yüzyıldan günümüze uzanan köklü bir tarihsel süreklilik taşır.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Selahaddin-i Eyyubi'); Encyclopaedia Britannica ('Saladin'); Wikipedia TR ('Selahaddin Eyyubi').",
+      warsAndRivals: [
+        "Hıttin (1187) ve III. Haçlı Seferi (1189–1192): Kudüs Eyyubilerde kaldı; 1192 Ramla Antlaşması'yla Hristiyan hacılara serbest ziyaret hakkı tanındı."
+      ],
+      howTableChanged: "88 yıl sonra Kudüs yeniden Müslüman yönetimine geçti; Eyyubi döneminde Mısır ve Suriye'de açılan medreseler ve hastaneler sonraki yüzyıllarda Memlük sağlık ve bilim geleneğinin temelini oluşturdu.",
+      crossConnection: "İslam dünyasının en çalkantılı Haçlı dönemlerinde bile farklı inançtan hekimlerin (İbn Meymûn) desteklenip ücretsiz halk hastaneleri kurulması, bilimin siyasi gerilimlerin üzerinde tutulduğunda nasıl kalıcı eserler ürettiğini gösterir.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Selâhaddîn-i Eyyûbî'); Encyclopaedia Britannica ('Saladin'); Wikipedia TR ('Selahaddin Eyyubi', 'Bimaristan', 'İbn Meymûn').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Selahaddin", url: "https://islamansiklopedisi.org.tr/selahaddin-i-eyyubi" },
+        { label: "TDV İA: Selahaddin", url: "https://islamansiklopedisi.org.tr/selahaddin-i-eyyubi" },
+        { label: "Wikipedia: Bimaristan", url: "https://tr.wikipedia.org/wiki/Bimaristan" },
+        { label: "Wikipedia: İbn Meymûn", url: "https://tr.wikipedia.org/wiki/%C4%B0bn_Meym%C3%BBn" },
         { label: "Wikipedia: Selahaddin Eyyubi", url: "https://tr.wikipedia.org/wiki/Selahaddin_Eyyubi" }
       ]
     },
@@ -424,18 +476,23 @@ window.BRIEFING_STATIC = {
       era: "18. – 19. Yüzyıl",
       period: "1760 – 1840",
       geography: "İngiltere'den Avrupa ve Kuzey Amerika'ya",
-      title: "Sanayi Devrimi (1760–1840): Kas Gücünden Fabrika ve Buhar Çağına",
-      howItStarted: "18. yüzyılın ortasına kadar insanlar binlerce yıl boyunca tarımla uğraşıp el emeğiyle üretim yaptı. İngiltere'de bol kömür-demir madenleri, deniz ticaretinden gelen sermaye ve icatları koruyan yasalar bir araya gelince üretim biçimi kökten değişmeye başladı.",
-      turningPoint: "James Watt'ın 1760'larda buhar makinesini verimli hâle getirip dokuma tezgâhlarına ve trenlere uyarlamasıyla üretim ev atölyelerinden dev fabrikalara taşındı; bir işçinin haftalarca ürettiği kumaşı makineler saatler içinde çıkarabilir hâle geldi.",
-      warsAndRivals: [
-        "Sosyal Mücadeleler: İşini kaybeden dokuma işçileri 1811–1816 yılları arasında makineleri kırma eylemleri (Luddizm) başlattı; bu süreç sonunda sendikalar ve işçi haklarını koruyan ilk kanunlar ortaya çıktı.",
-        "Hammadde Rekabeti: Fabrikalarına pamuk, kömür ve yeni müşteri arayan sanayileşmiş Avrupa ülkeleri Asya ve Afrika'da büyük bir sömürge yarışına girdi."
+      title: "Sanayi Devrimi: Buhar Gücü, Standart Saat ve Günlük Yaşamın Değişimi",
+      howItStarted: "18. yüzyılın ortasına kadar insanlar binlerce yıl boyunca tarım ve kas gücüyle üretim yaptı. İngiltere'de bol kömür-demir yatakları, deniz ticaretinden biriken sermaye ve buluş sahiplerini koruyan patent yasaları buluşunca üretim biçimi kökten değişti.",
+      turningPoint: "James Watt'ın 1760'larda buhar makinesinin verimini katlamasıyla makineler yalnızca kömür madenlerinden su çekmekle kalmadı; dokuma fabrikalarını, lokomotifleri ve buharlı gemileri çalıştırmaya başladı.",
+      fascinatingDetails: [
+        "Trenler Yüzünden İcat Edilen Standart Saat Dilimleri: Sanayi Devrimi'nden önce her kasaba kendi yerel güneş saatini kullanırdı (ör. Londra ile Bristol arasında ~10 dakika fark vardı). Demiryolları açılınca trenlerin çarpışmasını önlemek için 1840'lardan itibaren ülke genelinde tek 'demiryolu saati' ve ardından küresel saat dilimleri doğdu.",
+        "Gaz Lambalarıyla Gece Hayatının Başlaması: Şehir sokaklarının ve fabrikaların havagazı lambalarıyla aydınlatılması, insanlığın güneş battıktan sonraki üretim ve okuma saatlerini ilk kez köklü biçimde uzattı.",
+        "Buharlı Matbaa ve İlk Demir Köprüler: Demir döküm teknikleri sayesinde tarihin ilk büyük dökme demir köprüsü (Iron Bridge, 1779) kuruldu; buharla çalışan matbaalar ise günlük gazeteleri herkesin alabileceği fiyata indirdi."
       ],
-      howTableChanged: "Dünya tarihinde ilk kez insan başına düşen üretim sürekli artmaya başladı. Trenler ve buharlı gemiler uzak mesafeleri kısalttı; köylerden büyük şehirlere göç hızlandı, modern işçi sınıfı, zorunlu eğitim ve bugünkü günlük çalışma düzeni oluştu.",
-      crossConnection: "Bugün yapay zekânın 'bazı meslekleri ortadan kaldırır mı, yoksa verimliliği mi artırır?' tartışması, 18. yüzyıl Sanayi Devrimi'nde makineler çıktığında yaşanan tartışmaların günümüzdeki birebir karşılığıdır.",
-      sourcesCited: "Encyclopaedia Britannica ('Industrial Revolution'); Wikipedia TR ('Sanayi Devrimi').",
+      warsAndRivals: [
+        "İşçi Hakları ve Küresel Pazar Yarışı: Makineleşmeye karşı 1811–1816'da işçi eylemleri yaşandı; ardından sendikal haklar ve çocuk işçiliğini yasaklayan ilk iş kanunları doğdu."
+      ],
+      howTableChanged: "Tarihte ilk kez kişi başına düşen üretim sürekli yükselişe geçti; köylerden şehirlere büyük göç yaşandı, bugünkü işçi-işveren düzeni, toplu ulaşım ve hafta sonu tatili kavramları ortaya çıktı.",
+      crossConnection: "Buhar ve demiryolu nasıl 'uzaklık' ve 'zaman' kavramını değiştirip dev yeni şirketler yarattıysa, bugün de yapay zekâ ve temiz enerji teknolojileri benzer bir dönüşüm yaratıyor.",
+      sourcesCited: "Encyclopaedia Britannica ('Industrial Revolution'); Wikipedia TR ('Sanayi Devrimi', 'James Watt').",
       links: [
         { label: "Wikipedia: Sanayi Devrimi", url: "https://tr.wikipedia.org/wiki/Sanayi_Devrimi" },
+        { label: "Wikipedia: James Watt", url: "https://tr.wikipedia.org/wiki/James_Watt" },
         { label: "Britannica: Industrial Revolution", url: "https://www.britannica.com/event/Industrial-Revolution" }
       ]
     },
@@ -445,17 +502,23 @@ window.BRIEFING_STATIC = {
       era: "15. – 16. Yüzyıl",
       period: "1450 – 1600",
       geography: "İtalya (Floransa, Venedik, Roma) ve Batı Avrupa",
-      title: "Rönesans ve Matbaa Devrimi: Bilim ile Sanatın Yeniden Doğuşu",
-      howItStarted: "Orta Çağ'ın sonuna doğru İtalya'nın Floransa ve Venedik gibi ticaret şehirleri deniz ticaretiyle zenginleşmişti. Varlıklı aileler ressamları, heykeltıraşları ve bilim insanlarını desteklemeye başladı; Doğu'dan göç eden bilginler de Antik Yunan ve Roma döneminin unutulmuş kitaplarını İtalya'ya getirdi.",
-      turningPoint: "1450 civarında Johannes Gutenberg'in metal harfli matbaayı geliştirmesi büyük sıçramayı yarattı. Eskiden elle kopyalanması aylar süren kitaplar haftalar içinde yüzlerce basılabilince, okuma ve bilim bilgisi sadece küçük bir zümrenin tekelinden çıkıp halka yayıldı.",
-      warsAndRivals: [
-        "Düşünce Mücadelesi: Eski kitapları sorgulamadan kabul etmek yerine gözlem ve deney yapılmasını savunan Galileo ve Kopernik gibi bilim insanları, dönemlerinin katı kilise yasaklarıyla karşı karşıya kaldı."
+      title: "Rönesans ve Matbaa Devrimi: Cep Kitapları, Mühendislik ve Sanat",
+      howItStarted: "Orta Çağ sonlarında Akdeniz ticaretiyle zenginleşen Floransa ve Venedik gibi şehirlerde varlıklı aileler sanatçıları ve bilginleri desteklemeye başladı. Bizans ve İslam dünyasından ulaşan eski bilim kitapları Avrupa'da yeni bir merak dalgası başlattı.",
+      turningPoint: "Johannes Gutenberg'in 1450 civarında üzüm/zeytin presinden esinlenip dayanıklı metal harfler ve yağ bazlı mürekkeple matbaayı geliştirmesi bilgiyi saray ve manastır tekellerinden çıkarıp halka ulaştırdı.",
+      fascinatingDetails: [
+        "İlk Cep Kitapları ve İtalik Yazının Doğuşu: Venedikli matbaacı Aldus Manutius (y. 1501), ağır dev ciltler yerine cebe sığan küçük kitaplar bastı ve sayfadan yer kazanmak için bugünkü eğik ('italik') yazı stilini ve modern noktalama işaretlerini yaygınlaştırdı.",
+        "Leonardo da Vinci'nin Anatomi ve Mühendislik Defterleri: Leonardo yalnızca ressam değil; insan kaslarını ve kalp kapakçıklarını inceleyen bir anatomist, ayrıca paraşüt, dalgıç kıyafeti ve mekanik dişliler çizen bir mühendisti.",
+        "Kitap Fiyatlarının Çöküşü: Matbaadan önce tek bir el yazması kitap bir ev veya tarla değerindeyken, matbaayla birkaç on yıl içinde milyonlarca kitap basılarak okuryazarlık hızla yayıldı."
       ],
-      howTableChanged: "Leonardo da Vinci ve Michelangelo gibi sanatçılarla resim ve heykelde insan bedeni ve derinlik (perspektif) anlayışı zirveye ulaştı. Matbaa sayesinde okuryazarlık arttı ve ilerleyen yüzyıllardaki modern bilimin önü açıldı.",
-      crossConnection: "Matbaa kitap fiyatlarını düşürüp bilgiyi herkese nasıl ulaştırdıysa, bugün de internet ve yapay zekâ araçları bilgiye erişim maliyetini sıfırlayarak iş dünyasını ve eğitimi benzer şekilde değiştiriyor.",
-      sourcesCited: "Encyclopaedia Britannica ('Renaissance', 'Printing Press'); Wikipedia TR ('Rönesans').",
+      warsAndRivals: [
+        "Bilimsel Gözlem Mücadelesi: Galileo ve Kopernik gibi bilginler sadece eski metinlere bakmak yerine teleskopla gözlem ve deney yapılmasını savunarak dönemlerinin katı yasaklarıyla karşılaştı."
+      ],
+      howTableChanged: "Sanatta derinlik (perspektif) ve gerçekçi insan anatomisi zirveye çıktı; matbaa sayesinde bilimsel keşifler hızla paylaşıldı ve 17. yüzyıl Bilim Devrimi'nin yolu açıldı.",
+      crossConnection: "Matbaa bilgiye ulaşma maliyetini nasıl sıfıra yaklaştırdıysa, bugün de dijital kütüphaneler ve açık yapay zekâ araçları bilgi üretimini ve eğitim erişimini aynı ölçüde dönüştürüyor.",
+      sourcesCited: "Encyclopaedia Britannica ('Renaissance', 'Printing Press'); Wikipedia TR ('Rönesans', 'Johannes Gutenberg').",
       links: [
         { label: "Wikipedia: Rönesans", url: "https://tr.wikipedia.org/wiki/R%C3%B6nesans" },
+        { label: "Wikipedia: Johannes Gutenberg", url: "https://tr.wikipedia.org/wiki/Johannes_Gutenberg" },
         { label: "Britannica: Renaissance", url: "https://www.britannica.com/event/Renaissance" }
       ]
     },
@@ -465,18 +528,24 @@ window.BRIEFING_STATIC = {
       era: "19. Yüzyıl (Osmanlı Modernleşmesi)",
       period: "1839 – 1876",
       geography: "Osmanlı İmparatorluğu (İstanbul, Balkanlar, Anadolu)",
-      title: "Tanzimat'tan İlk Anayasaya (1839–1876): Osmanlı'da Reform Çağı",
-      howItStarted: "19. yüzyıla girerken savaş yenilgileri, devlet borçları ve Balkanlar'daki ayaklanmalar Osmanlı yönetimini devleti yenileme zorunluluğuyla karşı karşıya bıraktı. Yönetim, hem ülkeyi güçlendirmek hem de tüm vatandaşları yasalar önünde güvenceye almak için köklü adımlar attı.",
-      turningPoint: "3 Kasım 1839'da Gülhane Parkı'nda okunan Tanzimat Fermanı ile padişah ilk kez kendi yetkilerini yasalarla sınırlandırdı ve herkese can, mal güvenliği ile adil vergi sözü verdi. Bu süreç 1876 yılında ilk Osmanlı anayasası olan Kanun-i Esasi'nin ilan edilmesi ve ilk meclisin açılmasıyla taçlandı.",
-      warsAndRivals: [
-        "İç Siyasi Tartışmalar: Yenilikçi devlet adamları (Mustafa Reşid Paşa, Mithat Paşa ve Genç Osmanlılar) meclis ve anayasa sistemini savunurken, eski düzeni korumak isteyen çevrelerle karşı karşıya geldi. 1877–1878 Osmanlı-Rus Savaşı (93 Harbi) sonrasında meclis uzun süre kapatıldı."
+      title: "Tanzimat Dönemi (1839–1876): Telgraf, Gazeteler, Vapurlar ve Hukuk",
+      howItStarted: "19. yüzyılda askerî ve ekonomik zorluklar karşısında Osmanlı yönetimi devleti çağın kurumlarıyla yenilemeye yöneldi. Amaç yalnızca orduyu güçlendirmek değil, hukuk, eğitim, haberleşme ve şehir yaşamını baştan kurmaktı.",
+      turningPoint: "3 Kasım 1839'da Gülhane Parkı'nda okunan Tanzimat Fermanı ile padişah kendi yetkilerini ilk kez kanunla sınırladı; ardından 1876'da ilk Osmanlı anayasası (Kanun-i Esasi) ilan edildi.",
+      fascinatingDetails: [
+        "1855'te Osmanlı'ya Telgrafın Gelişi: Kırım Savaşı sırasında İstanbul-Edirne-Avrupa arasında ilk telgraf hatları çekildi; önceden atlı postayla haftalar süren haberler birkaç dakikada iletilmeye başlandı.",
+        "İlk Özel Türkçe Gazete ve Boğaziçi Vapurları: 1860'ta Şinasi ve Agâh Efendi 'Tercüman-ı Ahvâl' gazetesini çıkardı; Şirket-i Hayriye ise Boğaziçi köylerini düzenli buharlı vapur seferleriyle birbirine bağlayarak bugünkü şehir içi deniz ulaşımını başlattı.",
+        "İlk Kız Ortaokulları ve Modern Mahkemeler: Bu dönemde ilk kez kız çocukları için ortaokullar (kız rüştiyeleri), Darülmuallimîn (öğretmen okulu) ve modern ticaret mahkemeleri kuruldu."
       ],
-      howTableChanged: "Bugünkü anlamda modern bakanlıklar, mahkemeler, ortaokullar (rüştiyeler) ve ilk meclis tecrübesi bu dönemde ortaya çıktı. Daha sonra Cumhuriyet döneminde yapılan hukuk ve eğitim yeniliklerinin altyapısı bu birikim üzerine kuruldu.",
-      crossConnection: "Osmanlı'nın dış borçlanma döneminde yatırımcıya güven vermek için bütçe şeffaflığı ve hukuk güvencesi araması, bugün de yabancı yatırımın neden güçlü hukuk kurallarına bağlı olduğunu gösterir.",
-      sourcesCited: "TDV İslam Ansiklopedisi ('Tanzimat', Halil İnalcık); Wikipedia TR ('Tanzimat').",
+      warsAndRivals: [
+        "Anayasa ve Meclis Tartışmaları: Reformcu devlet adamları ile Genç Osmanlılar anayasal meşrutiyeti savunurken eski düzen yanlılarıyla mücadele etti; 1877–1878 Osmanlı-Rus Savaşı sonrası ilk meclis uzun süre kapatıldı."
+      ],
+      howTableChanged: "Modern bakanlıklar, posta-telgraf ağı, belediyecilik, basın hayatı ve ilk meclis tecrübesi bu dönemde ortaya çıktı; Cumhuriyet dönemi reformlarının yetişmiş insan kadrosu da bu okullardan yetişti.",
+      crossConnection: "19. yüzyılda telgraf hatlarının ve Şirket-i Hayriye gibi ilk anonim şirketlerin kurulması, Osmanlı'da hem sermaye birikiminin hem modern şehir yaşamının başlangıcı oldu.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Tanzimat', Halil İnalcık); Wikipedia TR ('Tanzimat', 'Tercüman-ı Ahvâl').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Tanzimat", url: "https://islamansiklopedisi.org.tr/tanzimat" },
-        { label: "Wikipedia: Tanzimat", url: "https://tr.wikipedia.org/wiki/Tanzimat" }
+        { label: "TDV İA: Tanzimat", url: "https://islamansiklopedisi.org.tr/tanzimat" },
+        { label: "Wikipedia: Tanzimat", url: "https://tr.wikipedia.org/wiki/Tanzimat" },
+        { label: "Wikipedia: Tercüman-ı Ahvâl", url: "https://tr.wikipedia.org/wiki/Terc%C3%BCman-%C4%B1_Ahv%C3%A2l" }
       ]
     },
     {
@@ -484,19 +553,24 @@ window.BRIEFING_STATIC = {
       category: "Yakın Çağ",
       era: "20. Yüzyıl",
       period: "1914 – 1918",
-      geography: "Avrupa, Çanakkale, Kafkasya, Orta Doğu ve Okyanuslar",
-      title: "I. Dünya Savaşı ve Çanakkale Zaferi (1914–1918)",
-      howItStarted: "20. yüzyılın başında Avrupa iki büyük gruba ayrılmıştı: İngiltere, Fransa ve Rusya bir tarafta; Almanya ve Avusturya-Macaristan diğer taraftaydı. Sömürge paylaşımı ve sınır gerilimleri yüzünden büyük bir kıvılcım bekleniyordu.",
-      turningPoint: "28 Haziran 1914'te Avusturya-Macaristan veliahdının Saraybosna'da suikasta uğramasıyla ülkeler peş peşe birbirine savaş ilan etti. Osmanlı Devleti Kasım 1914'te Almanya yanında savaşa girdi ve Çanakkale'den Kafkasya'ya kadar çok geniş cephelerde savaştı.",
-      warsAndRivals: [
-        "Çanakkale Cephesi (1915): İngiltere ve Fransa, Boğaz'ı geçip İstanbul'u alarak müttefikleri Rusya'ya yardım götürmek istedi. Mustafa Kemal ve Osmanlı askerlerinin olağanüstü savunmasıyla İtilaf güçleri geçemedi ve Osmanlı kesin zafer kazandı.",
-        "Savaşın Genel Sonucu (1918): ABD'nin İtilaf devletleri safında savaşa katılması ve Rusya'da ihtilal çıkıp savaştan çekilmesinin ardından Almanya, Avusturya ve Osmanlı grubu yenilgiyi kabul etti."
+      geography: "Avrupa, Çanakkale, Kafkasya ve Orta Doğu",
+      title: "I. Dünya Savaşı ve Çanakkale (1914–1918): Teknoloji, Tıp ve Yeni Dünya",
+      howItStarted: "20. yüzyıl başında Avrupa iki rakip bloka bölünmüş, sömürge ve silahlanma yarışı doruğa çıkmıştı. 28 Haziran 1914'te Saraybosna'daki suikastın ardından ittifak antlaşmaları zincirleme devreye girdi ve Osmanlı Kasım 1914'te savaşa katıldı.",
+      turningPoint: "1915'te İngiltere ve Fransa Boğaz'ı geçip İstanbul'u alarak Rusya'ya yardım göndermek istedi; ancak Çanakkale'de karada Mustafa Kemal ve Mehmetçiğin savunması, denizde ise stratejik mayın hattı geçit vermedi.",
+      fascinatingDetails: [
+        "Nusret Mayın Gemisinin Kader Değiştiren 26 Mayını: 8 Mart 1915 sabahı sis altında Erenköy Koyu'na kıyıya paralel döşenen 26 mayın, 18 Mart'taki dev İtilaf donanmasının manevra sırasında ağır zırhlılarını kaybetmesine yol açtı.",
+        "Cephede Mobil Röntgen Araçları ('Küçük Curie'ler'): Nobel ödüllü bilim insanı Marie Curie, yaralı askerlerin vücudundaki şarapnelleri ameliyattan önce görmek için röntgen cihazlarını otomobillere yerleştirip bizzat cephe hastanelerine taşıdı.",
+        "Telsiz, Uçak ve Denizaltının Yaygınlaşması: Tarihte ilk kez bu savaşta hava keşif uçakları, denizaltılar ve kablosuz telsiz haberleşmesi tüm cephelerin kaderini belirleyen ana araçlara dönüştü; kan nakli ve plastik cerrahi savaş tıbbıyla gelişti."
       ],
-      howTableChanged: "Savaş bittiğinde dünya haritası baştan çizildi; Osmanlı, Alman, Avusturya-Macaristan ve Rus imparatorlukları tarihe karıştı. Orta Doğu İngiltere ve Fransa arasında yeni sınırlara bölündü; Anadolu'daki ağır işgal şartlarına karşı ise Türk Kurtuluş Savaşı başlatıldı.",
-      crossConnection: "Bugün Orta Doğu'da devam eden pek çok sınır tartışması ve petrol bölgeleri üzerindeki rekabet, doğrudan I. Dünya Savaşı sonrasında çizilen haritaların sonucudur.",
-      sourcesCited: "Encyclopaedia Britannica ('World War I'); TDV İslam Ansiklopedisi ('Çanakkale Muharebeleri'); Wikipedia TR.",
+      warsAndRivals: [
+        "Çanakkale Zaferi (1915) ve 1918 Sonucu: Osmanlı Çanakkale'de geçit vermedi; ancak ABD'nin savaşa girmesi ve genel yıpranma sonucu 1918'de İttifak bloku yenildi."
+      ],
+      howTableChanged: "Dört imparatorluk (Osmanlı, Alman, Avusturya-Macaristan, Rus Çarlığı) yıkıldı. Orta Doğu yeni manda sınırlarına bölündü; Anadolu'da ise işgale karşı Türk Kurtuluş Savaşı başladı.",
+      crossConnection: "1918 sonrasında Orta Doğu petrol havzaları çevresinde cetvelle çizilen sınırlar, bugün bile küresel enerji güvenliğini ve bölge diplomasisini etkileyen ana kırılma noktalarıdır.",
+      sourcesCited: "TDV İslâm Ansiklopedisi ('Çanakkale Muharebeleri'); Encyclopaedia Britannica ('World War I'); Wikipedia TR ('I. Dünya Savaşı', 'Nusret').",
       links: [
-        { label: "TDV İslam Ansiklopedisi: Çanakkale", url: "https://islamansiklopedisi.org.tr/canakkale-muharebeleri" },
+        { label: "TDV İA: Çanakkale", url: "https://islamansiklopedisi.org.tr/canakkale-muharebeleri" },
+        { label: "Wikipedia: Nusret Mayın Gemisi", url: "https://tr.wikipedia.org/wiki/Nusret" },
         { label: "Wikipedia: I. Dünya Savaşı", url: "https://tr.wikipedia.org/wiki/I._D%C3%BCnya_Sava%C5%9F%C4%B1" }
       ]
     },
@@ -506,17 +580,24 @@ window.BRIEFING_STATIC = {
       era: "Tarih Öncesi (Neolitik Çağ)",
       period: "M.Ö. 9600 – 8200",
       geography: "Şanlıurfa / Güneydoğu Anadolu (Taş Tepeler)",
-      title: "Göbeklitepe ve Tarım Devrimi: İlk Yerleşik Uygarlığın Doğuşu",
-      howItStarted: "Uzun yıllar boyunca tarih kitaplarında insanların önce tarımı öğrenip köyler kurduğu, daha sonra büyük anıtlar ve tapınaklar yaptığı yazılırdı. İnsanlık yüz binlerce yıl boyunca tarım yapmadan, avlanarak ve doğadan meyve-tahıl toplayarak küçük gruplar hâlinde yaşamıştı.",
-      turningPoint: "Alman arkeolog Klaus Schmidt'in 1995 yılında Şanlıurfa yakınlarındaki Göbeklitepe'de başlattığı kazılar tarih bilgisini değiştirdi. Burada tarımın ve çanak çömleğin ortaya çıkışından bile yaklaşık bin yıl öncesine ait, 10–12 ton ağırlığında T biçimli taş sütunlardan oluşan dev yapılar gün yüzüne çıkarıldı.",
-      warsAndRivals: [
-        "Ortak Organizasyon Başarısı: Devletlerin veya şehirlerin henüz kurulmadığı bir çağda, bu ağır taşları kesip kilometrelerce taşımak için yüzlerce insanın ortak bir inanç ve iş bölümüyle birlikte çalışması gerekti."
+      title: "Göbeklitepe ve Taş Tepeler: 12 Bin Yıl Öncesinin Su Mühendisliği ve Sanatı",
+      howItStarted: "Uzun yıllar boyunca insanların önce tarımı öğrenip köyler kurduğu, sonra büyük anıtlar ve tapınaklar yaptığı düşünülürdü. İnsanlık yüz binlerce yıl boyunca avcılık ve toplayıcılıkla küçük gruplar hâlinde yaşamıştı.",
+      turningPoint: "Alman arkeolog Klaus Schmidt'in 1995'te Şanlıurfa Göbeklitepe'de başlattığı kazılar, çanak çömlekten bile yaklaşık bin yıl öncesine tarihlenen 10–12 tonluk T biçimli dikilitaşlı dairesel anıtları gün yüzüne çıkardı.",
+      fascinatingDetails: [
+        "Kaya Kanalları ve Sarnıçlarla Su Mühendisliği: Taş Tepeler kapsamındaki Karahantepe ve Göbeklitepe'de, eğimli ana kayaya oyulmuş yağmur suyu toplama kanalları ve büyük sarnıçlar bulundu. Bu keşif, insanların 12.000 yıl önce suyu yönlendirip depolayabildiğini kanıtladı.",
+        "Karahantepe'de İnsan Yüzlü Dikilitaş: Göbeklitepe'deki sütunların kol-el kabartmaları nedeniyle insanı simgelediği düşünülüyordu; yakın dönem Karahantepe kazılarında T biçimli dikilitaş üzerinde net bir insan yüzü kabartması bulunarak bu tez doğrulandı.",
+        "Siyez Buğdayının Genetik Merkezi: Şanlıurfa çevresindeki Karacadağ etekleri, insanlığın tarıma aldığı ilk yabani buğday türlerinin (siyez/einkorn) ana vatanı olarak kabul edilir."
       ],
-      howTableChanged: "Bu büyük buluşma merkezlerine gelen kalabalık insan gruplarını doyurma ihtiyacı, yabani buğday ve arpanın tarlalarda ekilip biçilmesini (tarım devrimini) hızlandırdı. Göbeklitepe ve çevresindeki Taş Tepeler kazıları, insanlık tarihinin dönüm noktasının Anadolu topraklarında yaşandığını tüm dünyaya gösterdi.",
-      crossConnection: "Tarımın başlamasıyla insanların ürettiği fazla ürünün depolanması ve takas edilmesi ekonomi tarihinin de ilk adımı oldu. Şanlıurfa'daki bu keşifler bugün Türkiye'nin kültür turizmi ve bilimsel mirası açısından en değerli varlıkları arasındadır.",
-      sourcesCited: "UNESCO Dünya Mirası Listesi ('Göbekli Tepe'); German Archaeological Institute (DAI); Wikipedia TR ('Göbeklitepe').",
+      warsAndRivals: [
+        "Ortak İş Bölümü Başarısı: Devlet veya şehirlerin olmadığı çağda, 10–12 tonluk taşları taş ocağından kesip taşımak ve işçileri doyurmak için yüzlerce insanın ortak bir amaç etrafında örgütlenmesi gerekti."
+      ],
+      howTableChanged: "Bu büyük toplanma merkezlerine gelen kalabalıkları doyurma ihtiyacı yabani tahılların evcilleştirilmesini hızlandırdı; Taş Tepeler keşifleri insanlığın yerleşik hayata geçiş hikâyesini Anadolu merkezli olarak yeniden yazdı.",
+      crossConnection: "Tarımın başlamasıyla ortaya çıkan fazla ürünün depolanması ve takas edilmesi, insanlık tarihinde mülkiyet, ticaret ve ekonomi kavramlarının ilk doğuşunu temsil eder.",
+      sourcesCited: "T.C. Kültür ve Turizm Bakanlığı (Taş Tepeler Projesi); UNESCO Dünya Mirası Listesi; German Archaeological Institute (DAI); Wikipedia TR ('Göbeklitepe', 'Karahan Tepe').",
       links: [
+        { label: "Resmî Portal: Taş Tepeler", url: "https://tastepeler.org/" },
         { label: "Wikipedia: Göbeklitepe", url: "https://tr.wikipedia.org/wiki/G%C3%B6beklitepe" },
+        { label: "Wikipedia: Karahantepe", url: "https://tr.wikipedia.org/wiki/Karahan_Tepe" },
         { label: "UNESCO: Göbekli Tepe", url: "https://whc.unesco.org/en/list/1572/" }
       ]
     }
