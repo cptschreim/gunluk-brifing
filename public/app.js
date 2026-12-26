@@ -20,6 +20,8 @@
   const SVG_ARROW_NE = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>`;
   const SVG_SPEAKER = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
   const SVG_REFRESH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`;
+  const SVG_INFO = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`;
+  const SVG_CHEVRON_UP = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>`;
 
   const state = {
     activeNav: "feed",
@@ -41,6 +43,10 @@
     isStaticHost: false,
     lanUrls: [],
     isRefreshing: false,
+    currentReelIndex: 0,
+    reelsDeck: [],
+    reelsQuizMap: {},
+    reelsObserver: null,
     renderedItemsMap: {},
     renderedContextsMap: {},
     renderedSheetPayload: {},
@@ -241,19 +247,44 @@
     return list.includes(key);
   }
 
-  function toggleCardRead(key) {
+  function isReelsModeActive() {
+    return state.activeNav === "feed" || state.activeNav === "gundem";
+  }
+
+  function pulseButton(btnEl) {
+    if (!btnEl) return;
+    btnEl.classList.remove("is-pop");
+    void btnEl.offsetWidth;
+    btnEl.classList.add("is-pop");
+    if (navigator.vibrate) {
+      try { navigator.vibrate(12); } catch { }
+    }
+  }
+
+  function toggleCardRead(key, sourceBtn = null) {
     const tk = todayKey();
     if (!Array.isArray(state.user.readCards[tk])) state.user.readCards[tk] = [];
     const list = state.user.readCards[tk];
+    let nowRead = false;
     if (list.includes(key)) {
       state.user.readCards[tk] = list.filter((x) => x !== key);
+      nowRead = false;
     } else {
       list.push(key);
+      nowRead = true;
       if (!state.user.streak.activeDays.includes(tk)) {
         state.user.streak.activeDays.push(tk);
       }
     }
     saveUserProgress();
+    if (isReelsModeActive()) {
+      pulseButton(sourceBtn);
+      document.querySelectorAll("[data-read-key]").forEach((b) => {
+        if (b.dataset.readKey === key) b.classList.toggle("active", nowRead);
+      });
+      if (nowRead) showToast("Okundu olarak işaretlendi.");
+      return;
+    }
     render();
   }
 
@@ -322,10 +353,12 @@
     return state.user.savedItems.some((i) => i.url === url);
   }
 
-  function toggleSaveItem(item) {
+  function toggleSaveItem(item, sourceBtn = null) {
     if (!item || !item.url) return;
+    let nowSaved = false;
     if (isItemSaved(item.url)) {
       state.user.savedItems = state.user.savedItems.filter((i) => i.url !== item.url);
+      nowSaved = false;
       showToast("Sonra Oku listesinden çıkarıldı.");
     } else {
       state.user.savedItems.unshift({
@@ -338,9 +371,22 @@
         epistemic: item.epistemic || null,
         savedAt: new Date().toLocaleString("tr-TR")
       });
+      nowSaved = true;
       showToast("Sonra Oku listesine kaydedildi.");
     }
     saveUserProgress();
+    updateBottomNav();
+    if (isReelsModeActive()) {
+      pulseButton(sourceBtn);
+      document.querySelectorAll("[data-save-key]").forEach((b) => {
+        const it = state.renderedItemsMap[b.dataset.saveKey];
+        if (it && it.url === item.url) {
+          b.classList.toggle("active", nowSaved);
+          b.innerHTML = nowSaved ? SVG_BOOKMARK_FILLED : SVG_BOOKMARK;
+        }
+      });
+      return;
+    }
     render();
   }
 
@@ -1193,17 +1239,24 @@
           </div>
         </div>
         <div class="sheet-section">
+          <div class="sheet-section-lbl">Ek Modüller</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+            <button class="btn" id="sheetGoSummaryBtn">Haftalık Özet &amp; Test</button>
+            <button class="btn" id="sheetGoSystemBtn">Sistem Durumu</button>
+            <button class="btn btn-accent" id="sheetGoMobileBtn">iPhone'da Aç</button>
+          </div>
+        </div>
+        <div class="sheet-section">
           <div class="sheet-section-lbl">Veri &amp; Sistem Durumu</div>
           <div>Son Güncellenme: <strong>${escapeHtml((b && b.updatedAt) || "--")}</strong> (${cacheBadge}) • ${okCount}/${rows.length} kaynak aktif.</div>
         </div>
       `,
-      footerHtml: `
-        <button class="btn" id="sheetGoSystemBtn">Sistem Durumu</button>
-        <button class="btn btn-accent" id="sheetGoMobileBtn">Telefonda Aç</button>
-      `,
+      footerHtml: `<button class="btn btn-accent" id="sheetCloseToolsBtn" style="margin-left:auto;">Kapat</button>`,
       onBind: (sh) => {
+        sh.querySelector("#sheetCloseToolsBtn").addEventListener("click", closeBottomSheet);
         sh.querySelector("#sheetUnreadToggle").addEventListener("change", (e) => {
           state.unreadOnly = !!e.target.checked;
+          state.currentReelIndex = 0;
           render();
         });
         sh.querySelector("#sheetFontDec").addEventListener("click", () => {
@@ -1213,6 +1266,12 @@
         sh.querySelector("#sheetFontInc").addEventListener("click", () => {
           applyFontScale(state.fontScale + 0.1);
           sh.querySelector("#sheetFontLbl").textContent = `%${Math.round(state.fontScale * 100)}`;
+        });
+        sh.querySelector("#sheetGoSummaryBtn").addEventListener("click", () => {
+          closeBottomSheet();
+          state.activeNav = "summary";
+          state.activeCat = "quiz";
+          render();
         });
         sh.querySelector("#sheetGoSystemBtn").addEventListener("click", () => {
           closeBottomSheet();
@@ -2405,26 +2464,61 @@
     }
     bar.classList.remove("hidden");
 
-    const feedIds = ["all", "gundem", "bilim", "tr_siyaset", "dunya_siyaset", "finans", "tarih_kultur", "futbol", "ingilizce"];
+    if (state.activeNav === "gundem") {
+      const g = (state.briefing && state.briefing.gundem) || null;
+      const trSources = (g && g.turkiyeSources) || [];
+      const worldSources = (g && g.dunyaSources) || [];
+      const activeSources = state.gundemRegionFilter === "turkiye"
+        ? trSources
+        : state.gundemRegionFilter === "dunya"
+          ? worldSources
+          : [...trSources, ...worldSources];
+      const failedSources = activeSources.filter((s) => !s.ok);
+
+      bar.innerHTML = `
+        <button class="cat-tab ${state.gundemRegionFilter === "all" ? "active" : ""}" data-gundem-reg="all">Tümü</button>
+        <button class="cat-tab ${state.gundemRegionFilter === "turkiye" ? "active" : ""}" data-gundem-reg="turkiye">Türkiye</button>
+        <button class="cat-tab ${state.gundemRegionFilter === "dunya" ? "active" : ""}" data-gundem-reg="dunya">Dünya</button>
+        ${failedSources.length ? `<button class="gundem-warn-chip" id="gundemWarnChip">${failedSources.length} Kaynak Uyarısı</button>` : ""}
+      `;
+      bar.querySelectorAll("[data-gundem-reg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.gundemRegionFilter = btn.dataset.gundemReg;
+          state.currentReelIndex = 0;
+          render();
+        });
+      });
+      const warnChip = bar.querySelector("#gundemWarnChip");
+      if (warnChip) {
+        warnChip.addEventListener("click", () => {
+          openBottomSheet({
+            badgesHtml: `<span class="pill pill-warn">Gündem Kaynak Durumu</span>`,
+            title: "Güncellenemeyen Kaynaklar",
+            bodyHtml: failedSources.map((fs) => `<div class="sheet-section"><div class="sheet-section-lbl">${escapeHtml(fs.name)}</div><div>${escapeHtml(fs.message || "Bu kaynak şu an güncellenemedi")}</div></div>`).join(""),
+            footerHtml: `<button class="btn btn-accent" id="closeWarnSheetBtn" style="margin-left:auto;">Tamam</button>`,
+            onBind: (sh) => sh.querySelector("#closeWarnSheetBtn").addEventListener("click", closeBottomSheet)
+          });
+        });
+      }
+      return;
+    }
+
+    const feedIds = ["all", "bilim", "tr_siyaset", "dunya_siyaset", "finans", "tarih_kultur", "futbol", "ingilizce"];
     const feedCats = (STATIC.categories || []).filter((c) => feedIds.includes(c.id));
 
     bar.innerHTML = feedCats
       .map((c) => {
         const label = c.id === "all" ? "Tümü" : c.label;
-        const isAct = (state.activeNav === "gundem" && c.id === "gundem") || (state.activeNav === "feed" && state.activeCat === c.id);
+        const isAct = state.activeCat === c.id;
         return `<button class="cat-tab ${isAct ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
       })
       .join("");
     bar.querySelectorAll("[data-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (btn.dataset.cat === "gundem") {
-          state.activeNav = "gundem";
-          state.activeCat = "gundem";
-        } else {
-          state.activeNav = "feed";
-          state.activeCat = btn.dataset.cat;
-          state.lastFeedCat = btn.dataset.cat;
-        }
+        state.activeNav = "feed";
+        state.activeCat = btn.dataset.cat;
+        state.lastFeedCat = btn.dataset.cat;
+        state.currentReelIndex = 0;
         render();
       });
     });
@@ -2588,11 +2682,732 @@
     `;
   }
 
+  function formatReelsSummary(text, maxChars = 225) {
+    const clean = (text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    const sentences = clean.match(/[^.!?]+[.!?]+(?:\s|$)/g) || [clean];
+    let picked = "";
+    for (let i = 0; i < Math.min(3, sentences.length); i++) {
+      const candidate = (picked ? picked + " " : "") + sentences[i].trim();
+      if (candidate.length <= maxChars || i === 0) {
+        picked = candidate;
+      } else {
+        break;
+      }
+    }
+    if (picked.length > maxChars) {
+      return picked.slice(0, maxChars - 3).replace(/\s+\S*$/, "") + "...";
+    }
+    return picked;
+  }
+
+  function firstSentence(text, maxChars = 140) {
+    const clean = (text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+    const m = clean.match(/[^.!?]+[.!?]+/);
+    let s = m ? m[0].trim() : clean;
+    if (s.length > maxChars) {
+      s = s.slice(0, maxChars - 3).replace(/\s+\S*$/, "") + "...";
+    }
+    return s;
+  }
+
+  function getGradClass(catName) {
+    const c = (catName || "").toLowerCase();
+    if (c.includes("bilim")) return "grad-science";
+    if (c.includes("finans") || c.includes("piyasa") || c.includes("borsa")) return "grad-finance";
+    if (c.includes("tarih") || c.includes("kültür") || c.includes("wikipedia")) return "grad-history";
+    if (c.includes("siyaset") || c.includes("gündem") || c.includes("türkiye") || c.includes("dünya")) return "grad-politics";
+    if (c.includes("futbol")) return "grad-football";
+    if (c.includes("ingilizce")) return "grad-english";
+    return "grad-quiz";
+  }
+
+  function getSectionItemsPrioritized(sectionList, clusterList, seenUrls) {
+    const collected = [];
+    (clusterList || []).forEach((cl) => {
+      const angles = cl.angles || [];
+      if (!angles.length) return;
+      const lead = Object.assign({}, angles[0], {
+        comparisons: angles,
+        isMerged: angles.length > 1
+      });
+      if (lead.url && !seenUrls.has(lead.url)) {
+        seenUrls.add(lead.url);
+        collected.push(lead);
+      }
+    });
+    (sectionList || []).forEach((src) => {
+      if (!src.ok || !src.items) return;
+      src.items.forEach((it) => {
+        if (it.url && !seenUrls.has(it.url)) {
+          seenUrls.add(it.url);
+          collected.push(it);
+        }
+      });
+    });
+    // Lead with visual stories cleanly within freshness without dropping text items
+    const withPhoto = collected.filter((x) => hasValidImage(x.imageUrl));
+    const withoutPhoto = collected.filter((x) => !hasValidImage(x.imageUrl));
+    const mixed = [...withPhoto, ...withoutPhoto];
+    return state.unreadOnly ? mixed.filter((it) => !isCardReadToday(cardKey(it))) : mixed;
+  }
+
+  function makeArticleReelSlide(it, opts = {}) {
+    const isGundem = !!opts.isGundem;
+    const key = registerCardItem(it);
+    const ctx = getArticleContext(it);
+    const ctxKey = ctx ? "ctx_" + key : "";
+    if (ctx) state.renderedContextsMap[ctxKey] = { title: ctx.conceptTitle, summary: ctx.background, category: it.category };
+    state.renderedSheetPayload[key] = { item: it, ctx, ctxKey };
+
+    let gKey = "";
+    if (isGundem) {
+      gKey = "rg_" + Object.keys(state.renderedGundemMap).length;
+      state.renderedGundemMap[gKey] = it;
+    }
+
+    const label = opts.labelOverride || (isGundem ? (it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya")) : (it.category || "Gündem"));
+    const whyText = ctx ? firstSentence(ctx.whyImportant, 138) : "";
+
+    return {
+      slideType: "article",
+      key,
+      ck: cardKey(it),
+      openAttr: isGundem ? "data-open-gundem" : "data-open-sheet",
+      openVal: isGundem ? gKey : key,
+      item: it,
+      label,
+      timeMeta: formatRelativeTime(it.pubIso, it.pubDisplay),
+      readMin: estimateReadMinutes(it),
+      title: it.title || "",
+      summary: formatReelsSummary(it.summary || "", 220),
+      whyImportant: whyText,
+      imageUrl: it.imageUrl || "",
+      gradCls: getGradClass(isGundem ? "Gündem" : label),
+      source: it.source || "",
+      url: it.url || "#",
+      epistemic: it.epistemic || null,
+      mergedCount: it.isMerged && it.comparisons ? it.comparisons.length : 0
+    };
+  }
+
+  function makeDossierReelSlide(d) {
+    const dImg = (state.briefing && state.briefing.dossierImages && state.briefing.dossierImages[d.id]) || null;
+    const detailLine = (d.fascinatingDetails && d.fascinatingDetails[0]) || d.turningPoint || "";
+    return {
+      slideType: "dossier",
+      dossier: d,
+      ck: d.id,
+      openAttr: "data-open-dossier",
+      openVal: d.id,
+      label: "Tarih Dosyası",
+      timeMeta: d.era || "",
+      readMin: 3,
+      title: d.title,
+      summary: formatReelsSummary(d.howItStarted, 220),
+      whyImportant: firstSentence(detailLine, 140),
+      imageUrl: (dImg && (dImg.largeImageUrl || dImg.imageUrl)) || "",
+      gradCls: "grad-history",
+      source: d.geography || "Tarih Arşivi",
+      url: (d.links && d.links[0] && d.links[0].url) || "#"
+    };
+  }
+
+  function makeEnglishWordReelSlide(w, idx, enArticle) {
+    const bgImg = (enArticle && enArticle.imageUrl) || "";
+    return {
+      slideType: "english",
+      wordObj: w,
+      wordIdx: idx,
+      ck: `en_${w.word}_${todayKey()}`,
+      openAttr: "data-open-vocab",
+      openVal: String(idx),
+      label: "İngilizce Pratiği",
+      timeMeta: `Kelime ${idx + 1}/5`,
+      readMin: 1,
+      title: w.word,
+      trMeaning: w.tr,
+      newsSentence: w.newsSentence || w.example || "",
+      whyImportant: firstSentence(w.example || "", 135),
+      imageUrl: bgImg,
+      gradCls: "grad-english",
+      source: w.source || "BBC / Reuters",
+      url: w.articleUrl || (enArticle && enArticle.url) || "#"
+    };
+  }
+
+  function makeMarketsReelSlide(b) {
+    const m = b.markets || { ok: false };
+    const tips = STATIC.stockTips || [];
+    const dayIdx = new Date().getDate() + new Date().getMonth() * 31;
+    const tip = tips.length ? tips[dayIdx % tips.length] : null;
+    const signals = STATIC.marketSignals || [];
+    const sig = signals.length ? signals[dayIdx % signals.length] : null;
+    return {
+      slideType: "markets",
+      markets: m,
+      ck: `markets_${todayKey()}`,
+      openAttr: "data-open-fin-guide",
+      openVal: "tips",
+      label: "Piyasa Özeti",
+      timeMeta: "Canlı Veriler",
+      readMin: 1,
+      title: tip ? tip.title : "Borsada Temel Yatırım İlkeleri",
+      summary: tip ? formatReelsSummary(tip.summary, 180) : "Piyasa göstergeleri ve günlük borsa prensipleri.",
+      whyImportant: sig ? `${sig.label}: ${firstSentence(sig.effect, 110)}` : "",
+      imageUrl: "",
+      gradCls: "grad-finance",
+      source: "ECB / Yahoo Finance",
+      url: "https://www.frankfurter.app"
+    };
+  }
+
+  function buildSurprisePool(b) {
+    const pool = [];
+    const miniQs = buildBottomMiniQuiz();
+    const dailyQs = buildTodayQuizQuestions();
+    const seenQIds = new Set();
+    const quizzes = [];
+    [...miniQs, ...dailyQs].forEach((q) => {
+      if (q && q.id && !seenQIds.has(q.id)) {
+        seenQIds.add(q.id);
+        quizzes.push({
+          slideType: "quiz",
+          quiz: {
+            id: q.id,
+            tag: q.tag || q.category || "Genel Kültür",
+            q: q.q,
+            options: q.options || [],
+            answer: Number(q.answer),
+            exp: q.exp || "",
+            source: q.source || "Günlük Brifing",
+            sourceUrl: q.sourceUrl || "#"
+          }
+        });
+      }
+    });
+
+    const facts = [];
+    const dossiers = STATIC.historyDossiers || [];
+    const dailyIdx = getDailyDossierIndex(dossiers.length);
+    for (let i = 0; i < Math.min(4, dossiers.length); i++) {
+      const d = dossiers[(dailyIdx + i) % dossiers.length];
+      if (d && d.fascinatingDetails && d.fascinatingDetails.length) {
+        const dImg = (b.dossierImages && b.dossierImages[d.id]) || null;
+        facts.push({
+          slideType: "fact",
+          dossier: d,
+          label: "Biliyor Muydun?",
+          title: d.title,
+          summary: formatReelsSummary(d.fascinatingDetails[0], 235),
+          whyImportant: firstSentence(d.howTableChanged || d.turningPoint, 130),
+          imageUrl: (dImg && (dImg.largeImageUrl || dImg.imageUrl)) || "",
+          gradCls: "grad-history",
+          source: d.sourcesCited || d.geography || "Tarih Dosyası",
+          url: (d.links && d.links[0] && d.links[0].url) || "#"
+        });
+      }
+    }
+
+    const maxLen = Math.max(quizzes.length, facts.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (quizzes[i]) pool.push(quizzes[i]);
+      if (facts[i]) pool.push(facts[i]);
+    }
+    return pool;
+  }
+
+  function injectSurpriseSlides(baseSlides, surprisePool, everyN = 6) {
+    if (!surprisePool.length || !baseSlides.length) return baseSlides;
+    const out = [];
+    let sIdx = 0;
+    baseSlides.forEach((slide, i) => {
+      out.push(slide);
+      if ((i + 1) % everyN === 0 && sIdx < surprisePool.length) {
+        out.push(surprisePool[sIdx++]);
+      }
+    });
+    return out;
+  }
+
+  function buildInterleavedReelsDeck(mode, catFilter) {
+    const b = state.briefing;
+    if (!b || !b.sections) return [];
+    const seenUrls = new Set();
+    const surprisePool = buildSurprisePool(b);
+
+    if (mode === "gundem") {
+      const g = b.gundem || { items: [] };
+      let gItems = (g.items || []).filter((it) => {
+        if (state.gundemRegionFilter === "turkiye") return it.region === "turkiye";
+        if (state.gundemRegionFilter === "dunya") return it.region === "dunya";
+        return true;
+      });
+      if (state.unreadOnly) {
+        gItems = gItems.filter((it) => !isCardReadToday(cardKey(it)));
+      }
+      const slides = gItems.map((it) => makeArticleReelSlide(it, { isGundem: true }));
+      const onlyQuizzes = surprisePool.filter((s) => s.slideType === "quiz");
+      return injectSurpriseSlides(slides, onlyQuizzes, 6);
+    }
+
+    if (catFilter !== "all") {
+      let slides = [];
+      if (catFilter === "bilim") {
+        slides = getSectionItemsPrioritized(b.sections.bilim, b.clusters && b.clusters.bilim, seenUrls).map((it) => makeArticleReelSlide(it));
+      } else if (catFilter === "tr_siyaset") {
+        slides = getSectionItemsPrioritized(b.sections.tr_siyaset, b.clusters && b.clusters.tr_siyaset, seenUrls).map((it) => makeArticleReelSlide(it));
+      } else if (catFilter === "dunya_siyaset") {
+        slides = getSectionItemsPrioritized(b.sections.dunya_siyaset, b.clusters && b.clusters.dunya_siyaset, seenUrls).map((it) => makeArticleReelSlide(it));
+      } else if (catFilter === "futbol") {
+        slides = getSectionItemsPrioritized(b.sections.futbol, b.clusters && b.clusters.futbol, seenUrls).map((it) => makeArticleReelSlide(it));
+      } else if (catFilter === "finans") {
+        slides.push(makeMarketsReelSlide(b));
+        const finNews = getSectionItemsPrioritized(b.sections.finans, b.clusters && b.clusters.finans, seenUrls).map((it) => makeArticleReelSlide(it));
+        slides.push(...finNews);
+      } else if (catFilter === "tarih_kultur") {
+        const dossiers = STATIC.historyDossiers || [];
+        const dailyIdx = getDailyDossierIndex(dossiers.length);
+        const hItems = (b.history && b.history.ok ? b.history.items || [] : [])
+          .filter((it) => !state.unreadOnly || !isCardReadToday(cardKey(it)))
+          .map((it) => makeArticleReelSlide(it, { labelOverride: "Tarihte Bugün" }));
+        if (dossiers[dailyIdx]) slides.push(makeDossierReelSlide(dossiers[dailyIdx]));
+        slides.push(...hItems);
+        dossiers.forEach((d, idx) => {
+          if (idx !== dailyIdx && slides.length < 18) slides.push(makeDossierReelSlide(d));
+        });
+      } else if (catFilter === "ingilizce") {
+        const enData = computeTodayEnglishData();
+        if (enData) {
+          (enData.words || []).forEach((w, idx) => {
+            slides.push(makeEnglishWordReelSlide(w, idx, enData.article));
+          });
+          slides.push(makeArticleReelSlide(enData.article, { labelOverride: "İngilizce Haber" }));
+        }
+      }
+      return injectSurpriseSlides(slides, surprisePool, 6);
+    }
+
+    // Interleaved "Akış" ("Bir Tane Daha" discovery loop)
+    const gundemRaw = (b.gundem && b.gundem.items) ? b.gundem.items : [];
+    const gundemBucket = [];
+    gundemRaw.forEach((it) => {
+      if (it.url && !seenUrls.has(it.url) && (!state.unreadOnly || !isCardReadToday(cardKey(it)))) {
+        seenUrls.add(it.url);
+        gundemBucket.push(makeArticleReelSlide(it, { isGundem: true }));
+      }
+    });
+    const extraPolitics = [
+      ...getSectionItemsPrioritized(b.sections.tr_siyaset, b.clusters && b.clusters.tr_siyaset, seenUrls),
+      ...getSectionItemsPrioritized(b.sections.dunya_siyaset, b.clusters && b.clusters.dunya_siyaset, seenUrls)
+    ];
+    extraPolitics.slice(0, 6).forEach((it) => gundemBucket.push(makeArticleReelSlide(it)));
+
+    const bilimBucket = getSectionItemsPrioritized(b.sections.bilim, b.clusters && b.clusters.bilim, seenUrls).map((it) => makeArticleReelSlide(it));
+
+    const tarihBucket = [];
+    const dossiers = STATIC.historyDossiers || [];
+    if (dossiers.length) {
+      const spotDossier = dossiers[getDailyDossierIndex(dossiers.length)];
+      if (!state.unreadOnly || !isCardReadToday(spotDossier.id)) {
+        tarihBucket.push(makeDossierReelSlide(spotDossier));
+      }
+    }
+    if (b.history && b.history.ok && b.history.items) {
+      b.history.items.forEach((it) => {
+        if (!state.unreadOnly || !isCardReadToday(cardKey(it))) {
+          tarihBucket.push(makeArticleReelSlide(it, { labelOverride: "Tarihte Bugün" }));
+        }
+      });
+    }
+
+    const enBucket = [];
+    const enData = computeTodayEnglishData();
+    if (enData && enData.words) {
+      enData.words.forEach((w, idx) => enBucket.push(makeEnglishWordReelSlide(w, idx, enData.article)));
+    }
+
+    const finansBucket = [
+      makeMarketsReelSlide(b),
+      ...getSectionItemsPrioritized(b.sections.finans, b.clusters && b.clusters.finans, seenUrls).map((it) => makeArticleReelSlide(it))
+    ];
+
+    const futbolBucket = getSectionItemsPrioritized(b.sections.futbol, b.clusters && b.clusters.futbol, seenUrls).map((it) => makeArticleReelSlide(it));
+
+    const order = [gundemBucket, bilimBucket, tarihBucket, enBucket, finansBucket, futbolBucket];
+    const interleaved = [];
+    let added = true;
+    while (added && interleaved.length < 32) {
+      added = false;
+      for (const bucket of order) {
+        if (bucket.length > 0 && interleaved.length < 32) {
+          interleaved.push(bucket.shift());
+          added = true;
+        }
+      }
+    }
+
+    return injectSurpriseSlides(interleaved, surprisePool, 6);
+  }
+
+  function renderReelRailHtml({ saveKey = "", isSaved = false, readKey = "", isRead = false, openAttr = "", openVal = "", url = "" }) {
+    return `
+      <div class="reel-rail" aria-label="Hızlı işlemler">
+        ${saveKey ? `
+          <div class="reel-rail-item">
+            <button class="reel-rail-btn ${isSaved ? "active" : ""}" data-save-key="${escapeHtml(saveKey)}" title="Kaydet" aria-label="Kaydet">
+              ${isSaved ? SVG_BOOKMARK_FILLED : SVG_BOOKMARK}
+            </button>
+            <span class="reel-rail-lbl">Kaydet</span>
+          </div>` : ""}
+        ${readKey ? `
+          <div class="reel-rail-item">
+            <button class="reel-rail-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(readKey)}" title="Okundu" aria-label="Okundu">
+              ${SVG_CHECK}
+            </button>
+            <span class="reel-rail-lbl">Okundu</span>
+          </div>` : ""}
+        ${openAttr && openVal ? `
+          <div class="reel-rail-item">
+            <button class="reel-rail-btn" ${openAttr}="${escapeHtml(openVal)}" title="Detay ve Bağlam" aria-label="Detay">
+              ${SVG_INFO}
+            </button>
+            <span class="reel-rail-lbl">Detay</span>
+          </div>` : ""}
+        ${url && url !== "#" ? `
+          <div class="reel-rail-item">
+            <a class="reel-rail-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" title="Kaynağa Git" aria-label="Kaynağa Git">
+              ${SVG_ARROW_NE}
+            </a>
+            <span class="reel-rail-lbl">Kaynak</span>
+          </div>` : ""}
+      </div>
+    `;
+  }
+
+  function renderReelCardHtml(slide, idx) {
+    const hasImg = hasValidImage(slide.imageUrl);
+    const bgHtml = `
+      <div class="reel-fallback-bg ${slide.gradCls || "grad-quiz"}"></div>
+      ${hasImg ? `<img class="reel-bg-img" src="${escapeHtml(slide.imageUrl.trim())}" alt="${escapeHtml(slide.title || slide.label || "")}" loading="${idx < 2 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){this.remove();return;}this.classList.add('loaded');" onerror="this.remove();" />` : ""}
+      <div class="reel-scrim"></div>
+    `;
+
+    if (slide.slideType === "quiz") {
+      const q = slide.quiz;
+      const qKey = `rq_${idx}_${q.id}`;
+      state.reelsQuizMap[qKey] = q;
+      const tk = todayKey();
+      const picked = state.user.bottomMiniQuiz[tk] ? state.user.bottomMiniQuiz[tk][q.id] : undefined;
+      const isAnswered = picked !== undefined;
+      return `
+        <article class="reel-card is-has-quiz is-centered" data-reel-idx="${idx}">
+          ${bgHtml}
+          <div class="reel-body">
+            <div class="reel-meta-row">
+              <span class="reel-pill reel-pill-teal">Mini Quiz · ${escapeHtml(q.tag)}</span>
+              <span class="reel-meta-txt">Sürpriz Soru</span>
+            </div>
+            <div class="reel-glass-card">
+              <h2 class="reel-title" style="-webkit-line-clamp:4; font-size:1.28rem;">${escapeHtml(q.q)}</h2>
+              <div class="reel-quiz-opts">
+                ${q.options.map((opt, oIdx) => {
+                  let cls = "reel-quiz-opt";
+                  if (isAnswered) {
+                    if (oIdx === q.answer) cls += " correct";
+                    else if (oIdx === picked) cls += " wrong";
+                  }
+                  return `<button class="${cls}" data-rquiz-key="${escapeHtml(qKey)}" data-rquiz-opt="${oIdx}" ${isAnswered ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
+                }).join("")}
+              </div>
+              <div class="reel-quiz-exp ${isAnswered ? "" : "hidden"}" data-rquiz-exp="${escapeHtml(qKey)}">
+                ${isAnswered ? `<strong>${picked === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}` : ""}
+              </div>
+            </div>
+            <div class="reel-source-hint">Kaynak: ${escapeHtml(q.source)} · Yukarı kaydırmaya devam et</div>
+          </div>
+        </article>
+      `;
+    }
+
+    if (slide.slideType === "fact") {
+      const d = slide.dossier;
+      return `
+        <article class="reel-card is-centered ${hasImg ? "" : "is-no-photo"}" data-reel-idx="${idx}" data-open-dossier="${escapeHtml(d.id)}">
+          ${bgHtml}
+          <div class="reel-body" style="padding-right:76px;">
+            <div class="reel-meta-row">
+              <span class="reel-pill reel-pill-teal">Biliyor Muydun?</span>
+              <span class="reel-meta-txt">${escapeHtml(d.era || "")}</span>
+            </div>
+            <div class="reel-glass-card">
+              <div class="sheet-section-lbl" style="color:#5EEAD4; margin-bottom:6px;">${escapeHtml(slide.title)}</div>
+              <p class="reel-summary" style="-webkit-line-clamp:6; font-size:1.05rem;">${escapeHtml(slide.summary)}</p>
+              ${slide.whyImportant ? `<div class="reel-why" style="margin-top:10px;"><strong>Tarihsel Etki:</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+            </div>
+            <div class="reel-source-hint">Kaynak: ${escapeHtml(d.geography || "Tarih Dosyası")} · Tam dosya için Detay'a dokun</div>
+          </div>
+          ${renderReelRailHtml({
+            readKey: d.id,
+            isRead: isCardReadToday(d.id),
+            openAttr: "data-open-dossier",
+            openVal: d.id,
+            url: slide.url
+          })}
+        </article>
+      `;
+    }
+
+    if (slide.slideType === "english") {
+      const w = slide.wordObj;
+      return `
+        <article class="reel-card is-centered ${hasImg ? "" : "is-no-photo"}" data-reel-idx="${idx}" data-open-vocab="${slide.wordIdx}">
+          ${bgHtml}
+          <div class="reel-body" style="padding-right:76px;">
+            <div class="reel-meta-row">
+              <span class="reel-pill">${escapeHtml(slide.label)}</span>
+              <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · 1 dk</span>
+            </div>
+            <div class="reel-glass-card">
+              <div class="reel-word-head">
+                <div>
+                  <div class="reel-word-big">${escapeHtml(w.word)}</div>
+                  <div class="reel-word-tr">${escapeHtml(w.tr)}</div>
+                </div>
+                <button class="reel-btn-glass" data-speak-word="${escapeHtml(w.word)}" aria-label="Telaffuzu dinle">${SVG_SPEAKER} Dinle</button>
+              </div>
+              <p class="reel-summary" style="margin-top:10px; -webkit-line-clamp:3;">"${escapeHtml(slide.newsSentence)}"</p>
+              ${slide.whyImportant ? `<div class="reel-why" style="margin-top:10px;"><strong>Örnek Kullanım:</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+            </div>
+            <div class="reel-source-hint">${escapeHtml(slide.source)} · Kelime defterine eklendi</div>
+          </div>
+          ${renderReelRailHtml({
+            readKey: slide.ck,
+            isRead: isCardReadToday(slide.ck),
+            openAttr: "data-open-vocab",
+            openVal: String(slide.wordIdx),
+            url: slide.url
+          })}
+        </article>
+      `;
+    }
+
+    if (slide.slideType === "markets") {
+      const m = slide.markets || {};
+      const boxes = [];
+      (m.currencies || []).forEach((c) => {
+        boxes.push({ lbl: c.code, val: `${c.price.toFixed(2)} ₺`, sub: c.source, url: c.url });
+      });
+      if (m.gold) {
+        boxes.push({ lbl: "GRAM ALTIN", val: `${m.gold.gramTry.toLocaleString("tr-TR")} ₺`, sub: `${m.gold.change >= 0 ? "+" : ""}${m.gold.change}%`, url: m.gold.url });
+      }
+      if (m.bist) {
+        boxes.push({ lbl: "BIST 100", val: `${m.bist.price.toLocaleString("tr-TR")}`, sub: `${m.bist.change >= 0 ? "+" : ""}${m.bist.change}%`, url: m.bist.url });
+      }
+      return `
+        <article class="reel-card is-centered is-no-photo" data-reel-idx="${idx}" data-open-fin-guide="tips">
+          ${bgHtml}
+          <div class="reel-body" style="padding-right:76px;">
+            <div class="reel-meta-row">
+              <span class="reel-pill reel-pill-teal">${escapeHtml(slide.label)}</span>
+              <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · 1 dk</span>
+            </div>
+            <h2 class="reel-title">${escapeHtml(slide.title)}</h2>
+            ${boxes.length ? `
+              <div class="reel-market-grid">
+                ${boxes.slice(0, 4).map((bx) => `
+                  <a class="reel-market-box" href="${escapeHtml(bx.url)}" target="_blank" rel="noopener noreferrer">
+                    <div class="reel-market-lbl">${escapeHtml(bx.lbl)}</div>
+                    <div class="reel-market-val">${escapeHtml(bx.val)}</div>
+                    <div class="reel-market-sub">${escapeHtml(bx.sub)}</div>
+                  </a>`).join("")}
+              </div>` : `<div class="reel-why">Piyasa verileri şu an güncellenemedi.</div>`}
+            <p class="reel-summary" style="-webkit-line-clamp:3;">${escapeHtml(slide.summary)}</p>
+            ${slide.whyImportant ? `<div class="reel-why"><strong>Neden Önemli?</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+          </div>
+          ${renderReelRailHtml({
+            readKey: slide.ck,
+            isRead: isCardReadToday(slide.ck),
+            openAttr: "data-open-fin-guide",
+            openVal: "tips",
+            url: slide.url
+          })}
+        </article>
+      `;
+    }
+
+    // Standard Article / Gündem / Tarih Dossier Slide
+    const saved = slide.item ? isItemSaved(slide.item.url) : isDossierSaved(slide.ck);
+    const isRead = isCardReadToday(slide.ck);
+    const isClaim = slide.epistemic && slide.epistemic.type === "iddia";
+
+    return `
+      <article class="reel-card ${hasImg ? "" : "is-no-photo"} ${isRead ? "is-read" : ""}" data-reel-idx="${idx}" ${slide.openAttr}="${escapeHtml(slide.openVal)}">
+        ${bgHtml}
+        <div class="reel-body">
+          <div class="reel-meta-row">
+            <span class="reel-pill">${escapeHtml(slide.label)}</span>
+            <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · ${slide.readMin} dk</span>
+            ${slide.mergedCount > 1 ? `<span class="reel-pill reel-pill-teal">${slide.mergedCount} Kaynak</span>` : ""}
+            ${isClaim ? `<span class="reel-pill reel-pill-danger">İddia</span>` : ""}
+          </div>
+          <h2 class="reel-title">${escapeHtml(slide.title)}</h2>
+          ${slide.summary ? `<p class="reel-summary">${escapeHtml(slide.summary)}</p>` : ""}
+          ${slide.whyImportant ? `<div class="reel-why"><strong>Neden Önemli?</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+          <div class="reel-source-hint">
+            <span>${escapeHtml(slide.source)}</span>
+            ${idx === 0 ? `<span class="reel-swipe-hint">· ${SVG_CHEVRON_UP} Yukarı kaydır</span>` : ""}
+          </div>
+        </div>
+        ${renderReelRailHtml({
+          saveKey: slide.key || "",
+          isSaved: saved,
+          readKey: slide.ck,
+          isRead,
+          openAttr: slide.openAttr,
+          openVal: slide.openVal,
+          url: slide.url
+        })}
+      </article>
+    `;
+  }
+
+  function updateReelsProgressUI(activeIdx) {
+    state.currentReelIndex = activeIdx;
+    const total = state.reelsDeck.length;
+    const posEl = document.getElementById("reelsPositionLabel");
+    const segBar = document.getElementById("reelsSegmentBar");
+
+    if (!isReelsModeActive() || total === 0) {
+      if (posEl) posEl.textContent = "";
+      if (segBar) segBar.classList.add("hidden");
+      return;
+    }
+
+    if (posEl) posEl.textContent = `${activeIdx + 1} / ${total}`;
+    if (segBar) {
+      segBar.classList.remove("hidden");
+      const segCount = Math.min(18, total);
+      const activeSeg = total <= segCount ? activeIdx : Math.min(segCount - 1, Math.floor((activeIdx / total) * segCount));
+      segBar.innerHTML = Array.from({ length: segCount }, (_, s) => {
+        const cls = s === activeSeg ? "reels-seg active" : s < activeSeg ? "reels-seg past" : "reels-seg";
+        return `<span class="${cls}"></span>`;
+      }).join("");
+    }
+  }
+
+  function renderReelsDeckView(container) {
+    const mode = state.activeNav === "gundem" ? "gundem" : "feed";
+    const deck = buildInterleavedReelsDeck(mode, state.activeCat);
+    state.reelsDeck = deck;
+
+    if (!deck.length) {
+      container.innerHTML = `
+        <article class="reel-card is-centered is-no-photo" data-reel-idx="0">
+          <div class="reel-fallback-bg grad-quiz"></div>
+          <div class="reel-scrim"></div>
+          <div class="reel-body" style="text-align:center;">
+            <h2 class="reel-title">Gösterilecek Yeni Kart Kalmadı</h2>
+            <p class="reel-summary">Seçili filtredeki içeriklerin tamamını okudunuz veya şu an yeni kayıt yok.</p>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+              ${state.unreadOnly ? `<button class="reel-btn-glass" id="reelShowAllBtn">Tüm Kartları Göster</button>` : ""}
+              <button class="reel-btn-glass" id="reelReloadBtn">Yenile</button>
+            </div>
+          </div>
+        </article>
+      `;
+      updateReelsProgressUI(0);
+      const sa = container.querySelector("#reelShowAllBtn");
+      if (sa) sa.addEventListener("click", () => { state.unreadOnly = false; render(); });
+      const rl = container.querySelector("#reelReloadBtn");
+      if (rl) rl.addEventListener("click", () => loadBriefing(true));
+      return;
+    }
+
+    container.innerHTML = deck.map((slide, idx) => renderReelCardHtml(slide, idx)).join("");
+
+    if (state.currentReelIndex >= deck.length) state.currentReelIndex = 0;
+    const targetCard = container.querySelector(`[data-reel-idx="${state.currentReelIndex}"]`);
+    if (targetCard && state.currentReelIndex > 0) {
+      targetCard.scrollIntoView({ behavior: "auto" });
+    }
+    updateReelsProgressUI(state.currentReelIndex);
+
+    if (state.reelsObserver) {
+      state.reelsObserver.disconnect();
+    }
+    if ("IntersectionObserver" in window) {
+      state.reelsObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+              const idx = Number(entry.target.dataset.reelIdx);
+              if (!Number.isNaN(idx) && idx !== state.currentReelIndex) {
+                updateReelsProgressUI(idx);
+              }
+            }
+          });
+        },
+        { root: container, threshold: 0.6 }
+      );
+      container.querySelectorAll(".reel-card[data-reel-idx]").forEach((el) => state.reelsObserver.observe(el));
+    }
+
+    container.querySelectorAll(".reel-bg-img").forEach((img) => {
+      if (img.complete) {
+        if (img.naturalWidth === 0) img.remove();
+        else img.classList.add("loaded");
+      }
+    });
+
+    // Zero scroll-jump interactive mini-quiz handler inside Reels
+    container.querySelectorAll("[data-rquiz-key]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const qKey = btn.dataset.rquizKey;
+        const optIdx = Number(btn.dataset.rquizOpt);
+        const q = state.reelsQuizMap[qKey];
+        if (!q) return;
+        const tk = todayKey();
+        if (!state.user.bottomMiniQuiz[tk]) state.user.bottomMiniQuiz[tk] = {};
+        if (state.user.bottomMiniQuiz[tk][q.id] !== undefined) return;
+        state.user.bottomMiniQuiz[tk][q.id] = optIdx;
+        if (!state.user.streak.activeDays.includes(tk)) state.user.streak.activeDays.push(tk);
+        saveUserProgress();
+
+        const siblings = container.querySelectorAll(`[data-rquiz-key="${qKey}"]`);
+        siblings.forEach((sb) => {
+          sb.disabled = true;
+          const idx = Number(sb.dataset.rquizOpt);
+          if (idx === q.answer) sb.classList.add("correct");
+          else if (idx === optIdx) sb.classList.add("wrong");
+        });
+        pulseButton(btn);
+        const expBox = container.querySelector(`[data-rquiz-exp="${qKey}"]`);
+        if (expBox) {
+          expBox.classList.remove("hidden");
+          expBox.innerHTML = `<strong>${optIdx === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}`;
+        }
+      });
+    });
+  }
+
   function render() {
     state.renderedItemsMap = {};
     state.renderedContextsMap = {};
     state.renderedSheetPayload = {};
     state.renderedGundemMap = {};
+    state.reelsQuizMap = {};
+
+    const reelsActive = isReelsModeActive();
+    document.body.classList.toggle("is-reels-mode", reelsActive);
+    const metaTheme = document.getElementById("metaThemeColor");
+    if (metaTheme) {
+      const curTheme = document.documentElement.getAttribute("data-theme") || "light";
+      metaTheme.setAttribute("content", reelsActive ? "#090B10" : (curTheme === "dark" ? "#101216" : "#F7F6F2"));
+    }
+
     renderCategoryBar();
     updateProgressHeader();
     updateBottomNav();
@@ -2600,69 +3415,46 @@
     const container = document.getElementById("mainContainer");
     if (!state.briefing || !state.briefing.sections) return;
 
-    const b = state.briefing;
-    const isAll = state.activeNav === "feed" && state.activeCat === "all";
-    const maxItems = isAll ? 5 : 10;
-    let html = "";
-
-    if (state.activeNav === "gundem" || state.activeCat === "gundem") {
-      html = renderGundemView();
-    } else if (state.activeNav === "saved" || state.activeCat === "saved") {
-      html = renderSavedView();
-    } else if (state.activeNav === "vocab" || state.activeCat === "vocab") {
-      html = renderEnglishSection() + renderVocabNotebookView();
-    } else if (state.activeCat === "sistem") {
-      html = renderSystemStatusView();
-    } else if (state.activeCat === "mobile") {
-      html = renderMobileGuideView();
-    } else if (state.activeNav === "summary" || state.activeCat === "quiz") {
-      state.showWeeklyPreview = true;
-      html = `
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-          <button class="btn" data-goto-cat="sistem">Sistem Durumu</button>
-          <button class="btn" data-goto-cat="mobile">iPhone'da Aç</button>
-        </div>
-      `;
-      html += renderWeeklyBigPictureSection();
-      html += renderDailyQuizSection(false);
-      html += renderBottomMiniQuiz();
+    if (reelsActive) {
+      renderReelsDeckView(container);
+      // Bind card tap & rail actions below synchronously
     } else {
-      if (isAll) {
+      updateReelsProgressUI(0);
+      const segBar = document.getElementById("reelsSegmentBar");
+      if (segBar) segBar.classList.add("hidden");
+      let html = "";
+      if (state.activeNav === "saved" || state.activeCat === "saved") {
+        html = renderSavedView();
+      } else if (state.activeNav === "vocab" || state.activeCat === "vocab") {
+        html = renderEnglishSection() + renderVocabNotebookView();
+      } else if (state.activeCat === "sistem") {
+        html = renderSystemStatusView();
+      } else if (state.activeCat === "mobile") {
+        html = renderMobileGuideView();
+      } else if (state.activeNav === "summary" || state.activeCat === "quiz") {
+        state.showWeeklyPreview = true;
+        html = `
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <button class="btn" data-goto-cat="sistem">Sistem Durumu</button>
+            <button class="btn" data-goto-cat="mobile">iPhone'da Aç</button>
+          </div>
+        `;
         html += renderWeeklyBigPictureSection();
-        html += renderDueReviewsBlock(true);
+        html += renderDailyQuizSection(false);
+        html += renderBottomMiniQuiz();
       }
-      if (isAll || state.activeCat === "bilim") {
-        html += renderDualSourceSection("bilim", "Bilim", 5, b.sections.bilim, maxItems, { strict24h: false });
-      }
-      if (isAll || state.activeCat === "tr_siyaset") {
-        html += renderDualSourceSection("tr_siyaset", "Türkiye Siyaseti &amp; Gündem", 5, b.sections.tr_siyaset, maxItems, { strict24h: true, epistemicFilter: true });
-      }
-      if (isAll || state.activeCat === "dunya_siyaset") {
-        html += renderDualSourceSection("dunya_siyaset", "Dünya Siyaseti &amp; Gündem", 5, b.sections.dunya_siyaset, maxItems, { strict24h: true, epistemicFilter: true });
-      }
-      if (isAll || state.activeCat === "finans") {
-        html += renderFinanceSection(maxItems);
-      }
-      if (isAll || state.activeCat === "tarih_kultur") {
-        html += renderHistoryCultureSection(isAll ? 4 : 10, !isAll);
-      }
-      if (isAll) {
-        html += renderDailyQuizSection(true);
-      }
-      if (isAll || state.activeCat === "futbol") {
-        html += renderDualSourceSection("futbol", "Futbol", 4, b.sections.futbol, maxItems, { strict24h: true });
-      }
-      if (isAll || state.activeCat === "ingilizce") {
-        html += renderEnglishSection();
-      }
-      html += renderBottomMiniQuiz();
+      container.innerHTML = html;
     }
 
-    container.innerHTML = html;
+    const shouldOpenTrigger = (el, target) => {
+      const closestBtn = target.closest("a, button");
+      return !closestBtn || closestBtn === el;
+    };
 
     container.querySelectorAll("[data-open-gundem]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openGundemDetailSheet(card.dataset.openGundem);
       });
     });
@@ -2670,6 +3462,7 @@
     container.querySelectorAll("[data-gundem-reg]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.gundemRegionFilter = btn.dataset.gundemReg;
+        state.currentReelIndex = 0;
         render();
       });
     });
@@ -2692,35 +3485,40 @@
 
     container.querySelectorAll("[data-open-sheet]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openArticleDetailSheet(card.dataset.openSheet);
       });
     });
 
     container.querySelectorAll("[data-open-dossier]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openDossierSheet(card.dataset.openDossier);
       });
     });
 
     container.querySelectorAll("[data-open-fin-guide]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openFinanceGuideSheet(card.dataset.openFinGuide);
       });
     });
 
     container.querySelectorAll("[data-open-vocab]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openVocabDetailSheet(card.dataset.openVocab);
       });
     });
 
     container.querySelectorAll("[data-open-weekly]").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
+        if (!shouldOpenTrigger(card, e.target)) return;
+        e.stopPropagation();
         openWeeklyItemSheet(card.dataset.openWeekly);
       });
     });
@@ -2733,15 +3531,24 @@
     });
 
     container.querySelectorAll("[data-read-key]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleCardRead(btn.dataset.readKey));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleCardRead(btn.dataset.readKey, btn);
+      });
     });
 
     container.querySelectorAll("[data-save-key]").forEach((btn) => {
-      btn.addEventListener("click", () => toggleSaveItem(state.renderedItemsMap[btn.dataset.saveKey]));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleSaveItem(state.renderedItemsMap[btn.dataset.saveKey], btn);
+      });
     });
 
     container.querySelectorAll("[data-speak-word]").forEach((btn) => {
-      btn.addEventListener("click", () => speakEnglish(btn.dataset.speakWord));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakEnglish(btn.dataset.speakWord);
+      });
     });
 
     container.querySelectorAll("[data-goto-cat]").forEach((btn) => {
@@ -3032,27 +3839,36 @@
           state.activeNav = target;
           if (target === "feed") {
             state.activeCat = state.lastFeedCat && state.lastFeedCat !== "gundem" ? state.lastFeedCat : "all";
+            state.currentReelIndex = 0;
           } else if (target === "gundem") {
             state.activeCat = "gundem";
+            state.currentReelIndex = 0;
           } else if (target === "vocab") {
             state.activeCat = "vocab";
           } else if (target === "saved") {
             state.activeCat = "saved";
-          } else if (target === "summary") {
-            state.activeCat = "quiz";
           }
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          const cont = document.getElementById("mainContainer");
+          if (cont) cont.scrollTo({ top: 0, behavior: "auto" });
+          window.scrollTo({ top: 0, behavior: "auto" });
           render();
         });
       });
     }
 
-    // Mobile pull-to-refresh gesture
+    // Mobile pull-to-refresh gesture (works cleanly in both Reels snap mode and scroll mode)
     let ptrStartY = 0;
     let ptrPulling = false;
     const ptrInd = document.getElementById("ptrIndicator");
+    const getCurScrollTop = () => {
+      if (isReelsModeActive()) {
+        const cont = document.getElementById("mainContainer");
+        return cont ? cont.scrollTop : 0;
+      }
+      return window.scrollY;
+    };
     document.addEventListener("touchstart", (e) => {
-      if (window.scrollY <= 2 && e.touches.length === 1 && !state.isRefreshing) {
+      if (getCurScrollTop() <= 2 && e.touches.length === 1 && !state.isRefreshing) {
         ptrStartY = e.touches[0].clientY;
         ptrPulling = true;
       } else {
@@ -3062,9 +3878,9 @@
     document.addEventListener("touchmove", (e) => {
       if (!ptrPulling || !ptrInd) return;
       const dy = e.touches[0].clientY - ptrStartY;
-      if (dy > 45 && window.scrollY <= 2) {
+      if (dy > 55 && getCurScrollTop() <= 2) {
         ptrInd.classList.remove("hidden");
-        ptrInd.textContent = dy > 80 ? "↻ Yenilemek için bırakın..." : "↓ Yenilemek için aşağı çekin...";
+        ptrInd.textContent = dy > 95 ? "Yenilemek için bırakın" : "Yenilemek için aşağı çekin";
       } else {
         ptrInd.classList.add("hidden");
       }
@@ -3074,7 +3890,7 @@
       ptrPulling = false;
       if (ptrInd) ptrInd.classList.add("hidden");
       const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : ptrStartY;
-      if ((endY - ptrStartY) > 80 && window.scrollY <= 2 && !state.isRefreshing) {
+      if ((endY - ptrStartY) > 95 && getCurScrollTop() <= 2 && !state.isRefreshing) {
         loadBriefing(true);
       }
     }, { passive: true });
@@ -3086,7 +3902,18 @@
     if (sheetClose) sheetClose.addEventListener("click", closeBottomSheet);
     if (sheetHandle) sheetHandle.addEventListener("click", closeBottomSheet);
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeBottomSheet();
+      if (e.key === "Escape") { closeBottomSheet(); return; }
+      if (isReelsModeActive() && !document.querySelector(".bottom-sheet.open")) {
+        const cont = document.getElementById("mainContainer");
+        if (!cont) return;
+        if (e.key === "ArrowDown" || e.key === "PageDown") {
+          e.preventDefault();
+          cont.scrollBy({ top: cont.clientHeight, behavior: "smooth" });
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          e.preventDefault();
+          cont.scrollBy({ top: -cont.clientHeight, behavior: "smooth" });
+        }
+      }
     });
 
     if ("serviceWorker" in navigator) {
