@@ -8,6 +8,10 @@
   const LS_CONCEPTS_KEY = "briefing_concept_notebook";
   const LS_USER_KEY = "briefing_user";
   const LS_FONT_KEY = "briefing_font_scale";
+  const LS_OTD_CACHE_PREFIX = "briefing_cache_otd_";
+  const LS_EN_CACHE_PREFIX = "briefing_cache_en_";
+  const LS_SEEN_EN_KEY = "briefing_seen_en_words_v1";
+  const LS_QUIZ_OFFSET_PREFIX = "briefing_quiz_offset_";
   const SRS_INTERVALS = [1, 3, 7, 14, 30];
 
   const SVG_MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
@@ -39,6 +43,14 @@
     revealedSrsIds: {},
     wikiQuery: "",
     wikiResults: [],
+    liveHistory: [],
+    liveHistoryExtras: [],
+    historyVisibleCount: 14,
+    historyLoadingMore: false,
+    liveEnglish: null,
+    enSetOffset: 0,
+    enLoadingNewSet: false,
+    quizSeedOffset: 0,
     vocabSearch: "",
     fontScale: 1,
     briefing: null,
@@ -87,6 +99,509 @@
     return item.url || item.id || item.title;
   }
 
+  function hashSeed(str) {
+    let h = 2166136261;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function seededShuffle(arr, seedStr) {
+    const copy = [...(arr || [])];
+    let s = hashSeed(seedStr) || 1;
+    for (let i = copy.length - 1; i > 0; i--) {
+      s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function pruneStaleDailyCaches() {
+    const tk = todayKey();
+    try {
+      const prefixes = [LS_OTD_CACHE_PREFIX, LS_EN_CACHE_PREFIX, LS_QUIZ_OFFSET_PREFIX];
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        for (const p of prefixes) {
+          if (k.startsWith(p) && k !== `${p}${tk}`) {
+            localStorage.removeItem(k);
+          }
+        }
+      }
+      const cutoffDate = addDaysStr(tk, -14);
+      const seenRaw = localStorage.getItem(LS_SEEN_EN_KEY);
+      if (seenRaw) {
+        const seenMap = JSON.parse(seenRaw);
+        if (seenMap && typeof seenMap === "object") {
+          let changed = false;
+          Object.keys(seenMap).forEach((dk) => {
+            if (dk < cutoffDate) { delete seenMap[dk]; changed = true; }
+          });
+          if (changed) localStorage.setItem(LS_SEEN_EN_KEY, JSON.stringify(seenMap));
+        }
+      }
+      if (state.user) {
+        ["readCards", "dailyQuiz", "bottomMiniQuiz"].forEach((field) => {
+          const obj = state.user[field];
+          if (obj && typeof obj === "object") {
+            Object.keys(obj).forEach((dk) => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dk) && dk < cutoffDate) delete obj[dk];
+            });
+          }
+        });
+      }
+    } catch { }
+  }
+
+  function readTodayQuizOffset() {
+    try {
+      const raw = localStorage.getItem(`${LS_QUIZ_OFFSET_PREFIX}${todayKey()}`);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed.offset === "number" ? parsed.offset : 0;
+    } catch { return 0; }
+  }
+
+  function saveTodayQuizOffset(offset) {
+    try {
+      localStorage.setItem(`${LS_QUIZ_OFFSET_PREFIX}${todayKey()}`, JSON.stringify({ dateKey: todayKey(), offset }));
+    } catch { }
+  }
+
+  function preserveScrollRender() {
+    const cont = document.getElementById("mainContainer");
+    const prevTop = cont ? cont.scrollTop : 0;
+    const prevWinY = window.scrollY;
+    const prevIdx = state.currentReelIndex;
+    render();
+    if (isReelsModeActive() && cont) {
+      if (prevTop > 0) cont.scrollTop = prevTop;
+      state.currentReelIndex = prevIdx;
+      updateReelsProgressUI(prevIdx);
+    } else if (prevWinY > 0) {
+      window.scrollTo({ top: prevWinY, behavior: "auto" });
+    }
+  }
+
+  function mapWikiOtdItems(rawJson, langLabel, kindPairs, mm, dd) {
+    const out = [];
+    const seen = new Set();
+    for (const pair of kindPairs) {
+      const arr = (rawJson && rawJson[pair.key]) || [];
+      for (const el of arr) {
+        const pages = el.pages || [];
+        const p0 = pages[0] || {};
+        const pageTitle = p0.normalizedtitle || p0.title || "Wikipedia";
+        const key = `${el.year || ""}::${pageTitle}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        let imageUrl = "";
+        let largeImageUrl = "";
+        let imageCaption = "";
+        for (const pg of pages) {
+          if (pg.thumbnail && pg.thumbnail.source) {
+            imageUrl = pg.thumbnail.source;
+            largeImageUrl = (pg.originalimage && pg.originalimage.source) || imageUrl;
+            imageCaption = pg.description ? `${pg.normalizedtitle || ""} — ${pg.description}` : (pg.normalizedtitle || "");
+            break;
+          }
+        }
+        const pageUrl = (p0.content_urls && p0.content_urls.desktop && p0.content_urls.desktop.page) || `https://${langLabel === "EN" ? "en" : "tr"}.wikipedia.org/wiki/Tarihte_bug%C3%BCn`;
+        let summary = (p0.extract || el.text || "").replace(/\s+/g, " ").trim();
+        if (summary.length > 260) summary = summary.slice(0, 257).replace(/\s+\S*$/, "") + "...";
+        out.push({
+          category: "Tarih & Genel Kültür",
+          historyKind: pair.label,
+          lang: langLabel,
+          title: el.year ? `${el.year} — ${el.text}` : el.text,
+          eventText: el.text || "",
+          summary,
+          source: `Wikipedia (${pair.label}${langLabel === "EN" ? " · EN" : ""})`,
+          pubDisplay: `${dd}.${mm}.${el.year || ""}`,
+          url: pageUrl,
+          imageUrl,
+          largeImageUrl,
+          imageCaption,
+          year: el.year,
+          pageTitle
+        });
+      }
+    }
+    return out;
+  }
+
+  async function fetchLiveOnThisDay(force = false) {
+    const tk = todayKey();
+    const cacheKey = `${LS_OTD_CACHE_PREFIX}${tk}`;
+    if (!force) {
+      try {
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const parsed = JSON.parse(cachedRaw);
+          if (parsed && parsed.dateKey === tk && Array.isArray(parsed.items) && parsed.items.length >= 10) {
+            state.liveHistory = parsed.items;
+            state.liveHistoryExtras = Array.isArray(parsed.randomExtras) ? parsed.randomExtras : [];
+            return;
+          }
+        }
+      } catch { }
+    }
+
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    let combined = [];
+
+    try {
+      const resTr = await fetch(`https://tr.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`);
+      if (resTr.ok) {
+        const jTr = await resTr.json();
+        const trItems = mapWikiOtdItems(jTr, "TR", [
+          { key: "selected", label: "Öne Çıkanlar" },
+          { key: "events", label: "Tarihte Bugün" },
+          { key: "births", label: "Doğumlar" }
+        ], mm, dd);
+        combined.push(...trItems);
+      }
+    } catch { }
+
+    const imgCountTr = combined.filter((x) => hasValidImage(x.imageUrl)).length;
+    if (combined.length < 15 || imgCountTr < 10) {
+      try {
+        const resEn = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`);
+        if (resEn.ok) {
+          const jEn = await resEn.json();
+          const enItems = mapWikiOtdItems(jEn, "EN", [
+            { key: "selected", label: "Dünya Tarihi" },
+            { key: "events", label: "Olaylar" },
+            { key: "births", label: "Kişiler" }
+          ], mm, dd);
+          const existingTitles = new Set(combined.map((x) => `${x.year}::${(x.pageTitle || "").toLowerCase()}`));
+          enItems.forEach((ei) => {
+            const k = `${ei.year}::${(ei.pageTitle || "").toLowerCase()}`;
+            if (!existingTitles.has(k) && hasValidImage(ei.imageUrl)) {
+              existingTitles.add(k);
+              combined.push(ei);
+            }
+          });
+        }
+      } catch { }
+    }
+
+    if (combined.length === 0 && state.briefing && state.briefing.history && Array.isArray(state.briefing.history.items)) {
+      combined = state.briefing.history.items;
+    }
+
+    const withImg = combined.filter((x) => hasValidImage(x.imageUrl));
+    const withoutImg = combined.filter((x) => !hasValidImage(x.imageUrl));
+    const prioritized = [...withImg.slice(0, 22), ...withoutImg.slice(0, 8)].slice(0, 30);
+
+    state.liveHistory = prioritized;
+    if (force) state.liveHistoryExtras = [];
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({
+        dateKey: tk,
+        fetchedAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        items: prioritized,
+        randomExtras: state.liveHistoryExtras || []
+      }));
+    } catch { }
+  }
+
+  async function loadMoreHistoryItems() {
+    if (state.historyLoadingMore) return;
+    state.historyLoadingMore = true;
+    state.historyVisibleCount = Math.min(35, (state.historyVisibleCount || 14) + 8);
+    showToast("Yeni tarih ve kültür özetleri getiriliyor...");
+
+    const fetchedExtras = [];
+    const requests = [0, 1, 2].map(async () => {
+      try {
+        const res = await fetch(`https://tr.wikipedia.org/api/rest_v1/page/random/summary?t=${Date.now()}_${Math.random()}`);
+        if (!res.ok) return null;
+        const j = await res.json();
+        if (!j || j.type !== "standard" || !j.extract || j.extract.length < 75) return null;
+        const sum = j.extract.length > 260 ? j.extract.slice(0, 257).replace(/\s+\S*$/, "") + "..." : j.extract;
+        return {
+          category: "Tarih & Genel Kültür",
+          historyKind: "Rastgele Kültür Keşfi",
+          title: j.title || "Wikipedia Kültür",
+          summary: sum,
+          source: "Wikipedia Keşif",
+          pubDisplay: todayKey(),
+          url: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || "https://tr.wikipedia.org",
+          imageUrl: (j.thumbnail && j.thumbnail.source) || "",
+          largeImageUrl: (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source) || "",
+          imageCaption: j.description ? `${j.title} — ${j.description}` : (j.title || ""),
+          pageTitle: j.title || ""
+        };
+      } catch { return null; }
+    });
+
+    const results = await Promise.all(requests);
+    const seenUrls = new Set([
+      ...(state.liveHistory || []).map((x) => x.url),
+      ...(state.liveHistoryExtras || []).map((x) => x.url)
+    ]);
+    results.forEach((item) => {
+      if (item && item.url && !seenUrls.has(item.url)) {
+        seenUrls.add(item.url);
+        fetchedExtras.push(item);
+      }
+    });
+
+    if (fetchedExtras.length) {
+      state.liveHistoryExtras = [...(state.liveHistoryExtras || []), ...fetchedExtras];
+      const tk = todayKey();
+      try {
+        localStorage.setItem(`${LS_OTD_CACHE_PREFIX}${tk}`, JSON.stringify({
+          dateKey: tk,
+          fetchedAt: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+          items: state.liveHistory || [],
+          randomExtras: state.liveHistoryExtras
+        }));
+      } catch { }
+    }
+    state.historyLoadingMore = false;
+    preserveScrollRender();
+  }
+
+  const EN_TRIVIAL_STOPWORDS = new Set([
+    "about", "after", "again", "against", "almost", "along", "already", "also", "although", "always",
+    "among", "another", "around", "because", "became", "become", "before", "being", "below", "between",
+    "beyond", "billion", "both", "could", "country", "countries", "currently", "during", "early", "either",
+    "enough", "every", "first", "former", "found", "further", "general", "government", "great", "group",
+    "having", "however", "important", "including", "instead", "known", "large", "later", "least", "local",
+    "major", "making", "million", "month", "months", "might", "never", "night", "often", "other", "others",
+    "people", "percent", "place", "point", "possible", "public", "quite", "rather", "recent", "recently",
+    "right", "several", "should", "since", "small", "something", "sometimes", "south", "north", "state",
+    "states", "still", "such", "taken", "their", "there", "these", "thing", "think", "third", "those",
+    "though", "three", "through", "today", "together", "under", "until", "using", "water", "where",
+    "whether", "which", "while", "whose", "within", "without", "woman", "women", "world", "would", "years",
+    "trump", "biden", "putin", "reuters", "bbcnews", "guardian", "monday", "tuesday", "wednesday",
+    "thursday", "friday", "saturday", "sunday", "january", "february", "march", "april", "august",
+    "september", "october", "november", "december"
+  ]);
+
+  function getPreviousDaysSeenWords(excludeToday = true) {
+    const tk = todayKey();
+    const seen = new Set();
+    try {
+      const map = JSON.parse(localStorage.getItem(LS_SEEN_EN_KEY) || "{}");
+      Object.keys(map).forEach((dk) => {
+        if (excludeToday && dk === tk) return;
+        (map[dk] || []).forEach((w) => seen.add(String(w).toLowerCase()));
+      });
+    } catch { }
+    return seen;
+  }
+
+  function recordSeenEnWordsToday(words) {
+    const tk = todayKey();
+    try {
+      const map = JSON.parse(localStorage.getItem(LS_SEEN_EN_KEY) || "{}");
+      const set = new Set(map[tk] || []);
+      (words || []).forEach((w) => {
+        if (w && w.word) set.add(w.word.toLowerCase());
+      });
+      map[tk] = Array.from(set);
+      localStorage.setItem(LS_SEEN_EN_KEY, JSON.stringify(map));
+    } catch { }
+  }
+
+  async function enrichEnglishWordsAsync(enObj, tk) {
+    if (!enObj || !enObj.words || !enObj.words.length) return;
+    let updatedAny = false;
+    await Promise.all(enObj.words.map(async (wObj) => {
+      if (wObj.dictEnriched) return;
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(wObj.word)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const entry = Array.isArray(data) ? data[0] : null;
+          if (entry) {
+            const ph = (entry.phonetics || []).find((p) => p.text) || {};
+            const aud = (entry.phonetics || []).find((p) => p.audio && /^https?:\/\//i.test(p.audio)) || {};
+            const m0 = (entry.meanings || [])[0] || {};
+            const defObj = (m0.definitions || [])[0] || {};
+            wObj.phonetic = entry.phonetic || ph.text || "";
+            wObj.audioUrl = aud.audio || "";
+            wObj.pos = m0.partOfSpeech || "";
+            wObj.enDef = defObj.definition || "";
+            if (defObj.example) wObj.example = defObj.example;
+            wObj.dictEnriched = true;
+            updatedAny = true;
+          }
+        }
+      } catch { }
+
+      if (!wObj.tr || wObj.tr === "haber terimi") {
+        try {
+          const trRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(wObj.word)}&langpair=en|tr`);
+          if (trRes.ok) {
+            const trJson = await trRes.json();
+            const txt = trJson && trJson.responseData && trJson.responseData.translatedText;
+            if (txt && txt.toLowerCase() !== wObj.word.toLowerCase()) {
+              wObj.tr = txt;
+              updatedAny = true;
+            }
+          }
+        } catch { }
+      }
+    }));
+
+    if (updatedAny) {
+      try {
+        localStorage.setItem(`${LS_EN_CACHE_PREFIX}${tk}`, JSON.stringify({
+          dateKey: tk,
+          setOffset: state.enSetOffset,
+          article: enObj.article,
+          words: enObj.words
+        }));
+      } catch { }
+      if (state.activeNav === "vocab" || (isReelsModeActive() && (state.activeCat === "ingilizce" || state.activeCat === "all"))) {
+        preserveScrollRender();
+      }
+    }
+  }
+
+  function initDailyEnglishSet(forceNextSet = false) {
+    const tk = todayKey();
+    const cacheKey = `${LS_EN_CACHE_PREFIX}${tk}`;
+    if (!forceNextSet) {
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.dateKey === tk && Array.isArray(parsed.words) && parsed.words.length >= 5) {
+            state.enSetOffset = parsed.setOffset || 0;
+            state.liveEnglish = { article: parsed.article, words: parsed.words };
+            autoCollectTodayEnglishVocab();
+            enrichEnglishWordsAsync(state.liveEnglish, tk);
+            return;
+          }
+        }
+      } catch { }
+    } else {
+      state.enSetOffset = (state.enSetOffset || 0) + 1;
+    }
+
+    const b = state.briefing;
+    const lex = STATIC.englishNewsLexicon || {};
+    const allEnArticles = [];
+    if (b && b.englishSources) {
+      b.englishSources.forEach((s) => { if (s.ok && s.items) allEnArticles.push(...s.items); });
+    }
+    if (b && b.gundem && b.gundem.items) {
+      b.gundem.items.forEach((it) => {
+        if (it.region === "dunya" && !/[çğıöşüÇĞİÖŞÜ]/.test(it.title || "")) {
+          allEnArticles.push(it);
+        }
+      });
+    }
+
+    const seenWords = getPreviousDaysSeenWords(!forceNextSet);
+    if (forceNextSet && state.liveEnglish && state.liveEnglish.words) {
+      state.liveEnglish.words.forEach((w) => seenWords.add(w.word.toLowerCase()));
+    }
+
+    const normalizeWord = (tok) => {
+      if (lex[tok]) return tok;
+      if (tok.endsWith("ies") && lex[tok.slice(0, -3) + "y"]) return tok.slice(0, -3) + "y";
+      if (tok.endsWith("ied") && lex[tok.slice(0, -3) + "y"]) return tok.slice(0, -3) + "y";
+      if (tok.endsWith("s") && lex[tok.slice(0, -1)]) return tok.slice(0, -1);
+      if (tok.endsWith("es") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
+      if (tok.endsWith("ed") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
+      if (tok.endsWith("ed") && lex[tok.slice(0, -1)]) return tok.slice(0, -1);
+      if (tok.endsWith("ing") && lex[tok.slice(0, -3)]) return tok.slice(0, -3);
+      if (tok.endsWith("ing") && lex[tok.slice(0, -3) + "e"]) return tok.slice(0, -3) + "e";
+      if (tok.endsWith("ly") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
+      return tok;
+    };
+
+    const candidates = [];
+    const candSeen = new Set();
+    allEnArticles.forEach((art) => {
+      const txt = `${art.title || ""} ${art.summary || ""}`;
+      const sentences = txt.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const rawTokens = txt.toLowerCase().match(/[a-z]{5,}/g) || [];
+      rawTokens.forEach((tok) => {
+        if (EN_TRIVIAL_STOPWORDS.has(tok)) return;
+        const base = normalizeWord(tok);
+        if (EN_TRIVIAL_STOPWORDS.has(base) || seenWords.has(base) || candSeen.has(base)) return;
+        // Prefer words with bilingual entry first, otherwise clean >=6 char authentic news terms
+        if (!lex[base] && base.length < 6) return;
+        candSeen.add(base);
+        const newsSentence = sentences.find((s) => new RegExp(`\\b${tok}\\b`, "i").test(s)) || art.title;
+        candidates.push({
+          word: base,
+          surface: tok,
+          tr: lex[base] ? lex[base].tr : "",
+          newsSentence,
+          example: lex[base] ? lex[base].example : newsSentence,
+          source: art.source || "BBC / Guardian",
+          articleUrl: art.url || "",
+          articleRef: art,
+          priority: lex[base] ? 1 : 2
+        });
+      });
+    });
+
+    const knownLive = seededShuffle(candidates.filter((c) => c.priority === 1), `${tk}#enKnown#${state.enSetOffset}`);
+    const novelLive = seededShuffle(candidates.filter((c) => c.priority === 2), `${tk}#enNovel#${state.enSetOffset}`);
+    const selected = [...knownLive.slice(0, 5), ...novelLive.slice(0, 2), ...knownLive.slice(5, 8)].slice(0, 7);
+
+    // Date-seeded fallback fill ONLY from unseen words if feeds yielded fewer than 6 unseen words
+    if (selected.length < 6) {
+      const lexKeys = seededShuffle(Object.keys(lex).filter((k) => !seenWords.has(k) && !candSeen.has(k)), `${tk}#lexFill#${state.enSetOffset}`);
+      for (const lk of lexKeys) {
+        if (selected.length >= 6) break;
+        selected.push({
+          word: lk,
+          surface: lk,
+          tr: lex[lk].tr,
+          newsSentence: lex[lk].example,
+          example: lex[lk].example,
+          source: "İngilizce Haber Sözlüğü",
+          articleUrl: allEnArticles[0] ? allEnArticles[0].url : "",
+          articleRef: allEnArticles[0] || null
+        });
+      }
+    }
+
+    const leadArticle = (selected[0] && selected[0].articleRef) || allEnArticles[0] || {
+      category: "İngilizce Pratiği",
+      title: "Günün Seçilmiş İngilizce Kelimeleri",
+      summary: "Canlı küresel haber başlıklarından günlük kelime çalışması.",
+      source: "BBC / The Guardian",
+      url: "https://www.bbc.com/news/world",
+      imageUrl: ""
+    };
+
+    const cleanWords = selected.map(({ articleRef, priority, ...rest }) => rest);
+    state.liveEnglish = { article: leadArticle, words: cleanWords };
+    recordSeenEnWordsToday(cleanWords);
+
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({
+        dateKey: tk,
+        setOffset: state.enSetOffset,
+        article: leadArticle,
+        words: cleanWords
+      }));
+    } catch { }
+
+    autoCollectTodayEnglishVocab();
+    enrichEnglishWordsAsync(state.liveEnglish, tk);
+  }
+
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -95,7 +610,14 @@
     el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
   }
 
-  function speakEnglish(text) {
+  function speakEnglish(text, audioUrl = "") {
+    if (audioUrl && /^https?:\/\//i.test(audioUrl)) {
+      try {
+        const audio = new Audio(audioUrl);
+        audio.play().catch(() => { });
+        return;
+      } catch { }
+    }
     if (!("speechSynthesis" in window)) {
       showToast("Tarayıcınız sesli telaffuzu desteklemiyor.");
       return;
@@ -516,11 +1038,21 @@
       if (dateLine) {
         const formatted = new Date().toLocaleDateString("tr-TR", { weekday: "long", month: "long", day: "numeric" });
         const timePart = (state.briefing.updatedAt || "").split(" ")[1] || "";
-        dateLine.textContent = timePart ? `${formatted} • Güncel ${timePart}` : formatted;
+        dateLine.textContent = timePart ? `${formatted} · Güncel ${timePart}` : formatted;
       }
 
+      pruneStaleDailyCaches();
+      state.quizSeedOffset = readTodayQuizOffset();
+      // Hydrate cached or fresh daily English word set immediately, then enrich async via dictionaryapi.dev
+      initDailyEnglishSet(false);
+      // Hydrate cached or live device-date Wikipedia On This Day (15+ items with images)
+      fetchLiveOnThisDay(forceRefresh).then(() => {
+        if (isReelsModeActive() && (state.activeCat === "tarih_kultur" || state.activeCat === "all")) {
+          preserveScrollRender();
+        }
+      });
+
       updateSystemStatusPill();
-      autoCollectTodayEnglishVocab();
       updateProgressHeader();
 
       if (forceRefresh) showToast(state.isStaticHost ? "Güncel yayın kontrol edildi." : "Tüm kaynaklar güncellendi.");
@@ -962,7 +1494,7 @@
   }
 
   function openDossierSheet(dossierId) {
-    const d = (STATIC.historyDossiers || []).find((x) => x.id === dossierId) || (state.user.savedDossiers || []).find((x) => x.id === dossierId);
+    const d = (state.user.savedDossiers || []).find((x) => x.id === dossierId);
     if (!d) return;
     const isFav = isDossierSaved(d.id);
     const attachedNotes = (state.user.notes || []).filter((n) => n.dossierId === d.id);
@@ -1087,9 +1619,14 @@
     const w = enData && enData.words && enData.words[Number(idx)];
     if (!w) return;
     openBottomSheet({
-      badgesHtml: `<span class="pill pill-info">Günün Kelimesi</span>`,
-      title: `${w.word.charAt(0).toUpperCase() + w.word.slice(1)} — ${w.tr}`,
+      badgesHtml: `<span class="pill pill-info">Günün Kelimesi</span>${w.pos ? `<span class="pill">${escapeHtml(w.pos)}</span>` : ""}${w.phonetic ? `<span class="section-sub">${escapeHtml(w.phonetic)}</span>` : ""}`,
+      title: `${w.word.charAt(0).toUpperCase() + w.word.slice(1)} — ${w.tr || ""}`,
       bodyHtml: `
+        ${w.enDef ? `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Sözlük Tanımı (DictionaryAPI)</div>
+          <div>${escapeHtml(w.enDef)}</div>
+        </div>` : ""}
         <div class="sheet-section">
           <div class="sheet-section-lbl">Canlı Haberde Kullanımı</div>
           <div>"${escapeHtml(w.newsSentence)}"</div>
@@ -1103,7 +1640,7 @@
         <button class="btn-soft" id="sheetSpeakWordBtn">${SVG_SPEAKER} Telaffuzu Dinle</button>
         ${w.articleUrl ? `<a class="btn btn-accent" href="${escapeHtml(w.articleUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Habere Git ${SVG_ARROW_NE}</a>` : ""}
       `,
-      onBind: (sh) => sh.querySelector("#sheetSpeakWordBtn").addEventListener("click", () => speakEnglish(w.word))
+      onBind: (sh) => sh.querySelector("#sheetSpeakWordBtn").addEventListener("click", () => speakEnglish(w.word, w.audioUrl || ""))
     });
   }
 
@@ -1525,12 +2062,12 @@
     `;
   }
 
-  function getDailyDossierIndex(total) {
-    if (!total) return 0;
-    const now = new Date();
-    const startOfYear = new Date(now.getFullYear(), 0, 0);
-    const dayOfYear = Math.floor((now - startOfYear) / 86400000);
-    return (now.getFullYear() * 366 + dayOfYear) % total;
+  function getCombinedLiveHistoryItems() {
+    const base = (state.liveHistory && state.liveHistory.length)
+      ? state.liveHistory
+      : ((state.briefing && state.briefing.history && state.briefing.history.items) || []);
+    const extras = state.liveHistoryExtras || [];
+    return [...base, ...extras];
   }
 
   function isDossierSaved(id) {
@@ -1605,49 +2142,35 @@
     `;
   }
 
-  function renderHistoryCultureSection(limit, expanded = false) {
-    const h = state.briefing.history || { ok: false, items: [] };
-    const dayIdx = new Date().getDate() + new Date().getMonth() * 31;
-    const concept = STATIC.cultureConcepts[dayIdx % STATIC.cultureConcepts.length];
+  function getCombinedLiveHistoryItems() {
+    const base = (state.liveHistory && state.liveHistory.length)
+      ? state.liveHistory
+      : ((state.briefing && state.briefing.history && state.briefing.history.items) || []);
+    const extras = state.liveHistoryExtras || [];
+    return [...base, ...extras];
+  }
 
-    const conceptItem = {
-      category: "Tarih & Genel Kültür • Günün Kavramı",
-      title: concept.title,
-      summary: concept.summary,
-      source: concept.source,
-      pubDisplay: "Günlük Kültür Kartı",
-      url: concept.url
-    };
-
-    let histItems = (h.items || []).slice(0, limit);
+  function renderHistoryCultureSection(limit = 15, expanded = false) {
+    const allHist = getCombinedLiveHistoryItems();
+    const visibleLimit = expanded ? (state.historyVisibleCount || 15) : limit;
+    let histItems = allHist.slice(0, visibleLimit);
     if (state.unreadOnly) histItems = histItems.filter((it) => !isCardReadToday(cardKey(it)));
 
-    const historyBody =
-      h.ok && (h.items || []).length
-        ? histItems.length
-          ? `<div class="feed-group">${histItems.map((it) => renderEditorialStory(it, { showEpistemic: false, isHero: false })).join("")}</div>`
-          : `<div class="empty-box" style="margin-bottom:14px;">Tarihte Bugün kartlarının tamamını okudunuz.</div>`
-        : `<div class="error-state-box" style="margin-bottom:14px;">Veri şu an bu kaynaktan alınamadı (Wikipedia On This Day)</div>`;
+    const historyBody = allHist.length
+      ? histItems.length
+        ? `<div class="feed-group">${histItems.map((it) => renderEditorialStory(it, { showEpistemic: false, isHero: hasValidImage(it.imageUrl) && it === histItems[0] })).join("")}</div>`
+        : `<div class="empty-box" style="margin-bottom:14px;">Bugünkü Tarihte Bugün kartlarının tamamını okudunuz.</div>`
+      : `<div class="error-state-box" style="margin-bottom:14px;">Wikipedia Tarihte Bugün verisi yükleniyor veya ulaşılamadı.</div>`;
 
-    const dossiers = STATIC.historyDossiers || [];
-    const dailyIdx = getDailyDossierIndex(dossiers.length);
-    const dailyDossier = dossiers[dailyIdx];
-
-    const cats = ["Tümü", ...new Set(dossiers.map((d) => d.category))];
-    const filteredDossiers = dossiers.filter((d) => state.historyCatFilter === "Tümü" || d.category === state.historyCatFilter);
-    // Keep today's spotlight first when viewing all
-    const orderedDossiers = [
-      ...filteredDossiers.filter((d) => dailyDossier && d.id === dailyDossier.id),
-      ...filteredDossiers.filter((d) => !dailyDossier || d.id !== dailyDossier.id)
-    ];
-
-    const dossiersBlock = `
-      <div style="margin-top:20px;">
-        <div class="filter-pills">
-          ${cats.map((c) => `<button class="filter-pill ${state.historyCatFilter === c ? "active" : ""}" data-hcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}
+    return `
+      <section class="section-block">
+        <div class="section-head">
+          <h2 class="section-title">Tarih &amp; Genel Kültür <span class="tag tag-accent">${todayKey()}</span></h2>
+          <button class="btn" style="min-height:34px; padding:4px 12px; font-size:0.76rem;" id="refreshOtdBtn">${SVG_REFRESH} Yenile</button>
         </div>
+
         <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <input type="search" id="wikiHistoryInput" class="search-input" placeholder="Wikipedia'da tarih konusu ara (ör. Timur, Fatih)..." value="${escapeHtml(state.wikiQuery)}" />
+          <input type="search" id="wikiHistoryInput" class="search-input" placeholder="Wikipedia'da tarih veya kültür ara..." value="${escapeHtml(state.wikiQuery)}" />
           <button class="btn btn-accent" id="wikiHistoryBtn" style="flex-shrink:0;">Ara</button>
         </div>
 
@@ -1675,33 +2198,20 @@
         : ""
       }
 
-        ${expanded
-        ? orderedDossiers.map((d) => renderDossierCard(d, dailyDossier && d.id === dailyDossier.id)).join("")
-        : dailyDossier
-          ? renderDossierCard(dailyDossier, true)
-          : ""
-      }
-        ${!expanded && dossiers.length > 1 ? `<button class="btn" data-goto-cat="tarih_kultur">Tüm Sıfırdan Tarih Arşivini Gör (${dossiers.length} Dosya)</button>` : ""}
-      </div>
-    `;
-
-    const showConcept = !state.unreadOnly || !isCardReadToday(cardKey(conceptItem));
-
-    return `
-      <section class="section-block">
-        ${sectionHeader("tarih_kultur", "Tarih &amp; Genel Kültür", 4)}
-        ${showConcept ? `<div class="feed-group">${renderEditorialStory(conceptItem, { showEpistemic: false })}</div>` : ""}
         ${historyBody}
-        ${dossiersBlock}
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-accent" id="loadMoreHistoryBtn" ${state.historyLoadingMore ? "disabled" : ""}>${state.historyLoadingMore ? "Yükleniyor..." : "Daha Fazla Tarih &amp; Kültür Yükle"}</button>
+        </div>
       </section>
     `;
   }
 
   function extractEnglishWordsFromArticle(article) {
-    const lex = STATIC.englishNewsLexicon;
-    const text = `${article.title} ${article.summary}`;
+    const lex = STATIC.englishNewsLexicon || {};
+    const text = `${article.title || ""} ${article.summary || ""}`;
     const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
-    const rawTokens = text.toLowerCase().match(/[a-z]{3,}/g) || [];
+    const rawTokens = text.toLowerCase().match(/[a-z]{5,}/g) || [];
 
     const matched = [];
     const seen = new Set();
@@ -1721,6 +2231,7 @@
     };
 
     for (const tok of rawTokens) {
+      if (EN_TRIVIAL_STOPWORDS.has(tok)) continue;
       const key = tryLookup(tok);
       if (key && !seen.has(key)) {
         seen.add(key);
@@ -1734,7 +2245,7 @@
           source: article.source,
           articleUrl: article.url
         });
-        if (matched.length >= 5) break;
+        if (matched.length >= 6) break;
       }
     }
     return matched;
@@ -1742,40 +2253,10 @@
 
   function computeTodayEnglishData() {
     if (!state.briefing) return null;
-    const sources = state.briefing.englishSources || [];
-    const allEnArticles = [];
-    sources.forEach((s) => {
-      if (s.ok && s.items) allEnArticles.push(...s.items);
-    });
-    if (allEnArticles.length === 0) return null;
-
-    let bestArticle = allEnArticles[0];
-    let bestWords = extractEnglishWordsFromArticle(bestArticle);
-
-    for (const art of allEnArticles.slice(0, 10)) {
-      const words = extractEnglishWordsFromArticle(art);
-      if (words.length > bestWords.length) {
-        bestArticle = art;
-        bestWords = words;
-        if (bestWords.length === 5) break;
-      }
+    if (!state.liveEnglish) {
+      initDailyEnglishSet(false);
     }
-
-    if (bestWords.length < 5) {
-      const seen = new Set(bestWords.map((w) => w.word));
-      for (const art of allEnArticles.slice(1, 10)) {
-        for (const w of extractEnglishWordsFromArticle(art)) {
-          if (!seen.has(w.word)) {
-            seen.add(w.word);
-            bestWords.push(w);
-            if (bestWords.length === 5) break;
-          }
-        }
-        if (bestWords.length === 5) break;
-      }
-    }
-
-    return { article: bestArticle, words: bestWords };
+    return state.liveEnglish;
   }
 
   function autoCollectTodayEnglishVocab() {
@@ -1847,38 +2328,213 @@
     `;
   }
 
-  function buildTodayQuizQuestions() {
+  function buildTodayQuizQuestions(customSeed = null) {
+    const b = state.briefing;
+    if (!b) return [];
+    const tk = todayKey();
+    const seedVal = customSeed !== null ? customSeed : (state.quizSeedOffset || 0);
+    const seedKey = `${tk}#quiz#${seedVal}`;
     const questions = [];
-    // 1. Live Wikipedia "Tarihte Bugün" questions (change automatically every calendar day)
-    const wikiQ = (state.briefing && state.briefing.history && state.briefing.history.wikiQuiz) || [];
-    wikiQ.slice(0, 4).forEach((wq) => {
-      questions.push({
-        id: wq.id,
-        category: wq.category || "Tarihte Bugün",
-        q: `Tarihte bugün (${wq.dayLabel || ""}) yaşanan şu olay hangi yılda gerçekleşmiştir: "${wq.q}"?`,
-        options: wq.options || [],
-        answer: Number(wq.answer),
-        exp: wq.exp || "",
-        source: wq.source || "Wikipedia Türkçe",
-        sourceUrl: wq.sourceUrl || "https://tr.wikipedia.org"
-      });
-    });
 
-    // 2. Daily-rotated sourced General Culture Bank (4 questions per day)
-    const bank = STATIC.cultureQuizBank || [];
-    if (bank.length > 0) {
-      const startIdx = getDailyDossierIndex(bank.length);
-      for (let i = 0; i < Math.min(4, bank.length); i++) {
-        questions.push(bank[(startIdx + i) % bank.length]);
+    // 1. Live Wikipedia "Tarihte Bugün" Questions (up to 2 per test set: Year + Subject Match)
+    const liveHist = getCombinedLiveHistoryItems();
+    const now = new Date();
+    const dayLabel = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+    const yearCandidates = seededShuffle(
+      liveHist.filter((it) => {
+        const y = parseInt(it.year, 10);
+        return !Number.isNaN(y) && y >= 900 && y <= 2024 && it.eventText && !String(it.eventText).includes(String(y));
+      }),
+      `${seedKey}#otdY`
+    );
+
+    if (yearCandidates.length > 0) {
+      const h1 = yearCandidates[0];
+      const yr = parseInt(h1.year, 10);
+      const offsets = seededShuffle([-22, -11, -6, 7, 13, 19], `${seedKey}#off1`);
+      const opts = [String(yr)];
+      for (const off of offsets) {
+        const cand = yr + off;
+        if (cand >= 600 && cand <= 2025 && !opts.includes(String(cand))) opts.push(String(cand));
+        if (opts.length >= 4) break;
+      }
+      const sortedOpts = opts.sort((a, z) => Number(a) - Number(z));
+      questions.push({
+        id: `dyn_otd_yr_${tk}_${seedVal}_0`,
+        category: `Tarihte Bugün (${dayLabel})`,
+        tag: `Tarihte Bugün (${dayLabel})`,
+        q: `Tarihte bugün (${dayLabel}) yaşanan şu gelişme hangi yılda gerçekleşmiştir: "${firstSentence(h1.eventText, 130)}"?`,
+        options: sortedOpts,
+        answer: sortedOpts.indexOf(String(yr)),
+        exp: h1.summary || `Wikipedia kayıtlarına göre bu olay ${yr} yılında yaşandı.`,
+        source: h1.source || "Wikipedia On This Day",
+        sourceUrl: h1.url || "https://tr.wikipedia.org"
+      });
+    }
+
+    const topicPool = seededShuffle(
+      liveHist.filter((it) => it.pageTitle && it.pageTitle !== "Wikipedia" && it.eventText && !it.eventText.toLowerCase().includes(it.pageTitle.toLowerCase().slice(0, 6))),
+      `${seedKey}#otdT`
+    );
+    if (topicPool.length >= 4) {
+      const target = topicPool[0];
+      const wrongTitles = topicPool.slice(1, 4).map((x) => x.pageTitle);
+      const rotated = seededShuffle([target.pageTitle, ...wrongTitles], `${seedKey}#otdTOpts`);
+      questions.push({
+        id: `dyn_otd_top_${tk}_${seedVal}_1`,
+        category: `Tarih & Kişiler (${dayLabel})`,
+        tag: `Tarihte Bugün (${dayLabel})`,
+        q: `Tarihte bugün (${dayLabel}${target.year ? ` · ${target.year}` : ""}) şu kayıt hangi isim veya konuyla ilgilidir: "${firstSentence(target.eventText, 125)}"?`,
+        options: rotated,
+        answer: rotated.indexOf(target.pageTitle),
+        exp: target.summary || `${target.pageTitle}: ${target.eventText}`,
+        source: target.source || "Wikipedia On This Day",
+        sourceUrl: target.url || "https://tr.wikipedia.org"
+      });
+    }
+
+    // 2. Live English Vocabulary Questions (up to 2 per test set: Meaning + News Cloze)
+    const enData = computeTodayEnglishData();
+    const lexVals = Object.values(STATIC.englishNewsLexicon || {});
+    if (enData && enData.words && enData.words.length > 0) {
+      const shuffledEn = seededShuffle(enData.words, `${seedKey}#enQ`);
+      const w1 = shuffledEn[0];
+      if (w1 && w1.tr) {
+        const otherTodayTr = shuffledEn.slice(1).map((x) => x.tr).filter((t) => t && t !== w1.tr);
+        const fillPool = seededShuffle(lexVals.map((e) => e.tr).filter((t) => t && t !== w1.tr && !otherTodayTr.includes(t)), `${seedKey}#enDist`);
+        const distractors = [...otherTodayTr, ...fillPool].slice(0, 3);
+        const opts = seededShuffle([w1.tr, ...distractors], `${seedKey}#enOpts1`);
+        questions.push({
+          id: `dyn_en_tr_${tk}_${seedVal}_0`,
+          category: "İngilizce Pratiği",
+          tag: "Günün İngilizce Kelimesi",
+          q: `Bugünkü haber setindeki "${w1.word}"${w1.phonetic ? ` (${w1.phonetic})` : ""} kelimesinin Türkçe anlamı nedir?`,
+          options: opts,
+          answer: opts.indexOf(w1.tr),
+          exp: `"${w1.word}" → "${w1.tr}". Canlı haberde: "${w1.newsSentence || w1.example}"`,
+          source: w1.source || "BBC / The Guardian",
+          sourceUrl: w1.articleUrl || "https://www.bbc.com/news/world"
+        });
+      }
+
+      if (shuffledEn.length >= 2) {
+        const w2 = shuffledEn[1];
+        const sent = w2.newsSentence || w2.example || "";
+        const targetTok = w2.surface || w2.word;
+        const blankRe = new RegExp(`\\b${targetTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+        if (blankRe.test(sent)) {
+          const masked = sent.replace(blankRe, "______");
+          const sameSetOthers = shuffledEn.filter((x) => x.word !== w2.word).map((x) => x.surface || x.word);
+          const fallbackWords = seededShuffle(Object.keys(STATIC.englishNewsLexicon || {}).filter((k) => k !== w2.word && !sameSetOthers.includes(k)), `${seedKey}#clozeFill`);
+          const distractors = [...sameSetOthers, ...fallbackWords].slice(0, 3);
+          const opts = seededShuffle([targetTok, ...distractors], `${seedKey}#clozeOpts`);
+          questions.push({
+            id: `dyn_en_cloze_${tk}_${seedVal}_1`,
+            category: "İngilizce Cümle Tamamlama",
+            tag: "İngilizce Pratiği",
+            q: `Canlı haber cümlesindeki boşluğu hangi kelime doğru tamamlar?\n"${firstSentence(masked, 135)}"`,
+            options: opts,
+            answer: opts.indexOf(targetTok),
+            exp: `Doğru kelime "${targetTok}" (${w2.tr || "haber terimi"}). Tam cümle: "${sent}"`,
+            source: w2.source || "BBC / The Guardian",
+            sourceUrl: w2.articleUrl || "https://www.bbc.com/news/world"
+          });
+        }
       }
     }
+
+    // 3. Live Today News & Finance Questions (2 questions from on-screen Bilim / Gündem / Markets)
+    const m = b.markets;
+    const marketChoices = [];
+    if (m && m.ok) {
+      const usd = (m.currencies || []).find((c) => c.code === "USD/TRY");
+      if (usd) {
+        const real = usd.price;
+        marketChoices.push({
+          id: `dyn_fin_usd_${tk}_${seedVal}`,
+          category: "Finans & Piyasa",
+          tag: "Canlı Piyasa",
+          q: "Bugünkü canlı kur verilerine göre 1 ABD Doları (USD/TRY) yaklaşık kaç TL seviyesindedir?",
+          options: seededShuffle([`${(real - 2.4).toFixed(2)} ₺`, `${real.toFixed(2)} ₺`, `${(real + 2.8).toFixed(2)} ₺`, `${(real + 5.6).toFixed(2)} ₺`], `${seedKey}#usd`),
+          correctVal: `${real.toFixed(2)} ₺`,
+          exp: `Bugünkü ECB/Frankfurter piyasa verisine göre 1 USD = ${real.toFixed(4)} ₺ olarak ölçüldü.`,
+          source: "ECB / Frankfurter",
+          sourceUrl: "https://www.frankfurter.app"
+        });
+      }
+      if (m.bist && m.bist.price) {
+        const p = Math.round(m.bist.price);
+        marketChoices.push({
+          id: `dyn_fin_bist_${tk}_${seedVal}`,
+          category: "Finans & Borsa",
+          tag: "BIST 100",
+          q: "Bugünkü canlı verilere göre Borsa İstanbul BIST 100 endeksi hangi seviyede işlem görüyor?",
+          options: seededShuffle([
+            (p - 650).toLocaleString("tr-TR"),
+            p.toLocaleString("tr-TR"),
+            (p + 580).toLocaleString("tr-TR"),
+            (p + 1240).toLocaleString("tr-TR")
+          ], `${seedKey}#bist`),
+          correctVal: p.toLocaleString("tr-TR"),
+          exp: `Günün canlı verisinde BIST 100 endeksi ${m.bist.price.toLocaleString("tr-TR")} (%${m.bist.change >= 0 ? "+" : ""}${m.bist.change}) seviyesindedir.`,
+          source: "Yahoo Finance (XU100.IS)",
+          sourceUrl: m.bist.url || "https://finance.yahoo.com/quote/XU100.IS"
+        });
+      }
+    }
+    if (marketChoices.length > 0) {
+      const pickedM = marketChoices[seedVal % marketChoices.length];
+      questions.push({
+        id: pickedM.id,
+        category: pickedM.category,
+        tag: pickedM.tag,
+        q: pickedM.q,
+        options: pickedM.options,
+        answer: pickedM.options.indexOf(pickedM.correctVal),
+        exp: pickedM.exp,
+        source: pickedM.source,
+        sourceUrl: pickedM.sourceUrl
+      });
+    }
+
+    // Headline-to-Category recognition using today's live Bilim / Finans / Futbol / Gündem headlines
+    const bucketPool = [];
+    [["bilim", "Bilim"], ["finans", "Finans"], ["futbol", "Futbol"], ["tr_siyaset", "Türkiye Siyaseti"]].forEach(([ck, lbl]) => {
+      const items = [];
+      ((b.sections && b.sections[ck]) || []).forEach((s) => { if (s.ok && s.items) items.push(...s.items); });
+      if (items.length) bucketPool.push({ catKey: ck, label: lbl, items });
+    });
+    if (bucketPool.length >= 4) {
+      const shuffledBuckets = seededShuffle(bucketPool, `${seedKey}#catB`);
+      const targetBucket = shuffledBuckets[0];
+      const itemPool = seededShuffle(targetBucket.items, `${seedKey}#itemPick`);
+      const lead = itemPool[0];
+      if (lead && lead.title) {
+        const wrongTitles = shuffledBuckets.slice(1, 4).map((bk) => seededShuffle(bk.items, `${seedKey}#w_${bk.catKey}`)[0].title);
+        const opts = seededShuffle([lead.title, ...wrongTitles], `${seedKey}#headOpts`);
+        questions.push({
+          id: `dyn_news_cat_${tk}_${seedVal}`,
+          category: `Günün ${targetBucket.label} Akışı`,
+          tag: targetBucket.label,
+          q: `Aşağıdaki başlıklardan hangisi bugünkü "${targetBucket.label}" akışında (${lead.source}) yer alan gelişmedir?`,
+          options: opts,
+          answer: opts.indexOf(lead.title),
+          exp: `"${lead.title}" bugün ${lead.source} tarafından ${targetBucket.label} kategorisinde yayımlandı.`,
+          source: lead.source || targetBucket.label,
+          sourceUrl: lead.url || "#"
+        });
+      }
+    }
+
     return questions;
   }
 
   function renderDailyQuizSection(compact = false) {
     const questions = buildTodayQuizQuestions();
     const tk = todayKey();
-    const answers = state.user.dailyQuiz[tk] || {};
+    const roundKey = `${tk}#${state.quizSeedOffset || 0}`;
+    const answers = state.user.dailyQuiz[roundKey] || {};
     const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length;
     const correctCount = questions.filter((q) => answers[q.id] === q.answer).length;
     const visibleQuestions = compact ? questions.slice(0, 2) : questions;
@@ -1886,13 +2542,17 @@
     return `
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title">
-            Günlük Genel Kültür Testi
-            <span class="tag tag-accent">${correctCount} / ${questions.length}</span>
-          </h2>
-          <span class="section-sub">${todayKey()}</span>
+          <div>
+            <h2 class="section-title">
+              Günlük Canlı Mini Test
+              <span class="tag tag-accent">${correctCount} / ${questions.length}</span>
+            </h2>
+            <div class="section-sub">Tarih: ${tk} · Canlı Wikipedia, İngilizce ve haberlerden üretildi (Set #${(state.quizSeedOffset || 0) + 1})</div>
+          </div>
+          <button class="btn btn-accent" style="min-height:34px; padding:5px 12px; font-size:0.76rem;" data-new-quiz-set="1">Yeni Test Oluştur</button>
         </div>
 
+        ${visibleQuestions.length ? `
         <div class="compare-grid">
           ${visibleQuestions
         .map((q, idx) => {
@@ -1932,7 +2592,7 @@
               </div>`;
         })
         .join("")}
-        </div>
+        </div>` : `<div class="empty-box">Canlı soru üretmek için haber veya Wikipedia akışı bekleniyor.</div>`}
         ${compact && questions.length > 2
         ? `<div style="margin-top:12px;"><button class="btn btn-accent" data-goto-cat="quiz">Bugünkü Tüm Soruları Çöz (${answeredCount}/${questions.length})</button></div>`
         : ""
@@ -2309,9 +2969,14 @@
           ${renderDueReviewsBlock(false)}
           ${enData && enData.words && enData.words.length ? `
             <div style="margin-bottom:24px;">
-              <div class="section-head">
-                <h3 class="section-title">Bugünün 5 Haber Kelimesi</h3>
-                <span class="section-sub">${escapeHtml(enData.article ? enData.article.source : "BBC / Guardian")}</span>
+              <div class="section-head" style="flex-wrap:wrap; gap:10px;">
+                <div>
+                  <h3 class="section-title">Bugünün Haber Kelimeleri (${enData.words.length})</h3>
+                  <div class="section-sub">Tarih: ${todayKey()} · ${escapeHtml(enData.article ? enData.article.source : "BBC / Guardian")} (Dünkü kelimeler tekrar etmez)</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-accent" style="min-height:34px; padding:5px 12px; font-size:0.76rem;" id="newEnSetBtn">Yeni Kelime Seti Getir</button>
+                </div>
               </div>
               <div class="feed-group">
                 ${enData.words.map((w, idx) => `
@@ -2320,11 +2985,12 @@
                       <div class="story-row-text">
                         <div class="eyebrow">
                           <span class="eyebrow-dot dot-english" aria-hidden="true"></span>
-                          <span class="eyebrow-cat">Kelime ${idx + 1}</span>
+                          <span class="eyebrow-cat">Kelime ${idx + 1}/${enData.words.length}${w.pos ? ` · ${escapeHtml(w.pos)}` : ""}</span>
+                          ${w.phonetic ? `<span>· ${escapeHtml(w.phonetic)}</span>` : ""}
                         </div>
-                        <h4 class="story-title" style="text-transform:capitalize;">${escapeHtml(w.word)} — <span style="color:var(--accent); font-family:var(--sans); font-size:0.95rem;">${escapeHtml(w.tr)}</span></h4>
+                        <h4 class="story-title" style="text-transform:capitalize;">${escapeHtml(w.word)} — <span style="color:var(--accent); font-family:var(--sans); font-size:0.95rem;">${escapeHtml(w.tr || "Anlam yükleniyor...")}</span></h4>
                       </div>
-                      <button class="micro-action-btn" data-speak-word="${escapeHtml(w.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
+                      <button class="micro-action-btn" data-speak-word="${escapeHtml(w.word)}" data-speak-audio="${escapeHtml(w.audioUrl || "")}" aria-label="Dinle">${SVG_SPEAKER}</button>
                     </div>
                   </div>`).join("")}
               </div>
@@ -2500,151 +3166,11 @@
   }
 
   function buildBottomMiniQuiz() {
-    const b = state.briefing;
-    if (!b) return [];
-    const qs = [];
-
-    // 1. Live Finance / News Question from today's on-screen briefing
-    const m = b.markets;
-    const usd = m && m.ok && (m.currencies || []).find((c) => c.code === "USD/TRY");
-    if (usd) {
-      const real = usd.price;
-      const fmt = (v) => `${v.toFixed(2)} ₺`;
-      const opts = [fmt(real - 6.4), fmt(real), fmt(real + 5.8), fmt(real + 11.2)];
-      qs.push({
-        id: `mq_fin_${todayKey()}`,
-        tag: "Finans & Piyasa",
-        q: "Bugünkü canlı piyasa verilerine göre 1 ABD Doları (USD/TRY) yaklaşık kaç TL'dir?",
-        options: opts,
-        answer: 1,
-        exp: `Bugünkü ECB/Frankfurter piyasa verisine göre 1 USD = ${real.toFixed(4)} ₺ olarak ölçüldü.`
-      });
-    } else {
-      const firstNews =
-        ((b.sections.tr_siyaset || [])[0] && (b.sections.tr_siyaset[0].items || [])[0]) ||
-        ((b.sections.bilim || [])[0] && (b.sections.bilim[0].items || [])[0]);
-      if (firstNews) {
-        const allCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans"];
-        qs.push({
-          id: `mq_news_${todayKey()}`,
-          tag: "Günün Haberleri",
-          q: `Bugün '${firstNews.source}' kaynağında yayımlanan "${firstNews.title}" başlıklı haber hangi kategoride yer aldı?`,
-          options: allCats,
-          answer: Math.max(0, allCats.indexOf(firstNews.category)),
-          exp: `Bu haber bugün ${firstNews.source} tarafından ${firstNews.category} kategorisinde yayımlandı.`
-        });
-      }
-    }
-
-    // 2. Live History Question from today's on-screen Wikipedia On This Day or Daily Dossier
-    const wq = (b.history && b.history.wikiQuiz && b.history.wikiQuiz[0]) || null;
-    if (wq) {
-      qs.push({
-        id: `mq_hist_${todayKey()}`,
-        tag: "Tarih",
-        q: `Bugünkü Tarihte Bugün (${wq.dayLabel || ""}) akışında yer alan "${wq.q}" olayı hangi yılda yaşanmıştır?`,
-        options: wq.options,
-        answer: Number(wq.answer),
-        exp: `Wikipedia Türkçe kayıtlarına göre bu olay ${wq.options[wq.answer]} yılında gerçekleşmiştir.`
-      });
-    } else if (STATIC.historyDossiers && STATIC.historyDossiers.length) {
-      const d = STATIC.historyDossiers[getDailyDossierIndex(STATIC.historyDossiers.length)];
-      const eras = ["11. Yüzyıl", "14. – 15. Yüzyıl", "18. Yüzyıl", "20. Yüzyıl"];
-      if (!eras.includes(d.era)) eras[1] = d.era;
-      qs.push({
-        id: `mq_hist_${todayKey()}`,
-        tag: "Günün Tarih Dosyası",
-        q: `Bugünün tarih dosyası "${d.title}" hangi döneme aittir?`,
-        options: eras,
-        answer: eras.indexOf(d.era),
-        exp: `Bu tarih dosyası ${d.era} (${d.period}) dönemini ve ${d.geography} coğrafyasını anlatır.`
-      });
-    }
-
-    // 3. Live English Word Question from today's BBC/Reuters extracted words
-    const enData = computeTodayEnglishData();
-    if (enData && enData.words && enData.words.length) {
-      const targetWord = enData.words[0];
-      const lexEntries = Object.values(STATIC.englishNewsLexicon || {});
-      const distractors = [];
-      for (const entry of lexEntries) {
-        if (entry.tr !== targetWord.tr && !distractors.includes(entry.tr)) {
-          distractors.push(entry.tr);
-          if (distractors.length >= 3) break;
-        }
-      }
-      const opts = [targetWord.tr, ...distractors];
-      // Deterministic rotation based on word length so answer isn't always A
-      const shift = targetWord.word.length % 4;
-      const rotated = opts.map((_, i) => opts[(i + shift) % 4]);
-      qs.push({
-        id: `mq_en_${todayKey()}`,
-        tag: "İngilizce Pratiği",
-        q: `Bugünkü BBC/Reuters haberinden çıkarılan "${targetWord.word}" kelimesinin Türkçe anlamı nedir?`,
-        options: rotated,
-        answer: rotated.indexOf(targetWord.tr),
-        exp: `"${targetWord.word}" kelimesi "${targetWord.tr}" anlamına gelir ve bugünkü haberde "${targetWord.newsSentence}" cümlesinde geçti.`
-      });
-    }
-
-    return qs.slice(0, 3);
+    return buildTodayQuizQuestions().slice(0, 3);
   }
 
   function renderBottomMiniQuiz() {
-    const questions = buildBottomMiniQuiz();
-    if (!questions.length) return "";
-    const tk = todayKey();
-    const answers = state.user.bottomMiniQuiz[tk] || {};
-    const correctCount = questions.filter((q) => answers[q.id] === q.answer).length;
-
-    return `
-      <section class="section-block mini-quiz-wrap">
-        <div class="section-head">
-          <h2 class="section-title">
-            Günün 3 Soruluk Mini Testi
-            <span class="tag tag-accent">${correctCount} / ${questions.length}</span>
-          </h2>
-          <span class="section-sub">Bugünkü içeriklerden</span>
-        </div>
-        <div class="cards-grid">
-          ${questions
-        .map((q, idx) => {
-          const picked = answers[q.id];
-          const isAnswered = picked !== undefined;
-          return `
-              <div class="card">
-                <div>
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-                    <span class="tag tag-accent">Mini Soru ${idx + 1}</span>
-                    <span class="tag tag-warn">${escapeHtml(q.tag)}</span>
-                  </div>
-                  <h3 class="card-title" style="margin-bottom:10px;">${escapeHtml(q.q)}</h3>
-                  <div class="quiz-options">
-                    ${(q.options || [])
-              .map((opt, oIdx) => {
-                let cls = "quiz-option";
-                if (isAnswered) {
-                  if (oIdx === q.answer) cls += " correct";
-                  else if (oIdx === picked) cls += " wrong";
-                }
-                return `<button class="${cls}" data-mq-qid="${escapeHtml(q.id)}" data-mq-opt="${oIdx}" ${isAnswered ? "disabled" : ""}>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}</button>`;
-              })
-              .join("")}
-                  </div>
-                  ${isAnswered
-              ? `<div class="sheet-section" style="margin-top:10px;">
-                           <strong>${picked === q.answer ? "Doğru." : `Doğru Cevap: ${String.fromCharCode(65 + q.answer)}) ${escapeHtml(q.options[q.answer])}`}</strong><br>
-                           ${escapeHtml(q.exp)}
-                         </div>`
-              : ""
-            }
-                </div>
-              </div>`;
-        })
-        .join("")}
-        </div>
-      </section>
-    `;
+    return "";
   }
 
   function renderCategoryBar() {
@@ -2802,8 +3328,8 @@
     const worldItem = items.find((i) => i.catKey === "dunya_siyaset");
     const finItem = items.find((i) => i.catKey === "finans");
     const trItem = items.find((i) => i.catKey === "tr_siyaset");
-    const dossiers = STATIC.historyDossiers || [];
-    const spotDossier = dossiers.length ? dossiers[getDailyDossierIndex(dossiers.length)] : null;
+    const liveHistList = getCombinedLiveHistoryItems();
+    const spotHist = liveHistList.length ? liveHistList[0] : null;
     const m = b.markets || {};
     const usdTry = (m.currencies || []).find((c) => c.code === "USD/TRY");
     const bist = m.bist;
@@ -2815,8 +3341,8 @@
     const marketNote = usdTry
       ? `Piyasa göstergeleri USD/TRY ${usdTry.price.toFixed(2)} ₺${bist ? ` ve BIST 100 ${bist.price.toLocaleString("tr-TR")}` : ""} seviyesinde.`
       : "";
-    const histNote = spotDossier
-      ? `Tarih penceresinde "${spotDossier.title}" dosyası, güç dengeleri ile ekonomik sonuçlar arasındaki uzun vadeli paralelliği hatırlatıyor.`
+    const histNote = spotHist
+      ? `Tarih penceresinde "${spotHist.title}" kaydı, uzun vadeli dönüşümlerin tarihsel perspektifini hatırlatıyor.`
       : "";
 
     return `
@@ -3006,7 +3532,7 @@
     };
   }
 
-  function makeEnglishWordReelSlide(w, idx, enArticle) {
+  function makeEnglishWordReelSlide(w, idx, enArticle, totalWords = 6) {
     const bgImg = (enArticle && enArticle.imageUrl) || "";
     return {
       slideType: "english",
@@ -3016,7 +3542,7 @@
       openAttr: "data-open-vocab",
       openVal: String(idx),
       label: "İngilizce Pratiği",
-      timeMeta: `Kelime ${idx + 1}/5`,
+      timeMeta: `Kelime ${idx + 1}/${totalWords}`,
       readMin: 1,
       title: w.word,
       trMeaning: w.tr,
@@ -3024,7 +3550,7 @@
       whyImportant: firstSentence(w.example || "", 135),
       imageUrl: bgImg,
       gradCls: "grad-english",
-      source: w.source || "BBC / Reuters",
+      source: w.source || "BBC / Guardian",
       url: w.articleUrl || (enArticle && enArticle.url) || "#"
     };
   }
@@ -3080,11 +3606,10 @@
 
   function buildSurprisePool(b) {
     const pool = [];
-    const miniQs = buildBottomMiniQuiz();
     const dailyQs = buildTodayQuizQuestions();
     const seenQIds = new Set();
     const quizzes = [];
-    [...miniQs, ...dailyQs].forEach((q) => {
+    dailyQs.forEach((q) => {
       if (q && q.id && !seenQIds.has(q.id)) {
         seenQIds.add(q.id);
         quizzes.push({
@@ -3104,26 +3629,11 @@
     });
 
     const facts = [];
-    const dossiers = STATIC.historyDossiers || [];
-    const dailyIdx = getDailyDossierIndex(dossiers.length);
-    for (let i = 0; i < Math.min(4, dossiers.length); i++) {
-      const d = dossiers[(dailyIdx + i) % dossiers.length];
-      if (d && d.fascinatingDetails && d.fascinatingDetails.length) {
-        const dImg = (b.dossierImages && b.dossierImages[d.id]) || null;
-        facts.push({
-          slideType: "fact",
-          dossier: d,
-          label: "Biliyor Muydun?",
-          title: d.title,
-          summary: formatReelsSummary(d.fascinatingDetails[0], 235),
-          whyImportant: firstSentence(d.howTableChanged || d.turningPoint, 130),
-          imageUrl: (dImg && (dImg.largeImageUrl || dImg.imageUrl)) || "",
-          gradCls: "grad-history",
-          source: d.sourcesCited || d.geography || "Tarih Dosyası",
-          url: (d.links && d.links[0] && d.links[0].url) || "#"
-        });
-      }
-    }
+    const liveHist = getCombinedLiveHistoryItems().filter((h) => hasValidImage(h.imageUrl) || h.summary);
+    const chosenFacts = seededShuffle(liveHist, `${todayKey()}#facts`).slice(0, 4);
+    chosenFacts.forEach((h) => {
+      facts.push(makeArticleReelSlide(h, { labelOverride: h.otdType === "births" ? "Biliyor Muydun? · Doğumlar" : "Tarihte Bugün · Kültür" }));
+    });
 
     const maxLen = Math.max(quizzes.length, facts.length);
     for (let i = 0; i < maxLen; i++) {
@@ -3182,21 +3692,26 @@
         const finNews = getSectionItemsPrioritized(b.sections.finans, b.clusters && b.clusters.finans, seenUrls).map((it) => makeArticleReelSlide(it));
         slides.push(...finNews);
       } else if (catFilter === "tarih_kultur") {
-        const dossiers = STATIC.historyDossiers || [];
-        const dailyIdx = getDailyDossierIndex(dossiers.length);
-        const hItems = (b.history && b.history.ok ? b.history.items || [] : [])
-          .filter((it) => !state.unreadOnly || !isCardReadToday(cardKey(it)))
-          .map((it) => makeArticleReelSlide(it, { labelOverride: "Tarihte Bugün" }));
-        if (dossiers[dailyIdx]) slides.push(makeDossierReelSlide(dossiers[dailyIdx]));
-        slides.push(...hItems);
-        dossiers.forEach((d, idx) => {
-          if (idx !== dailyIdx && slides.length < 18) slides.push(makeDossierReelSlide(d));
+        const allHist = getCombinedLiveHistoryItems()
+          .filter((it) => !state.unreadOnly || !isCardReadToday(cardKey(it)));
+        slides = allHist.map((it) => makeArticleReelSlide(it, { labelOverride: it.category || "Tarih & Kültür" }));
+        const withSurprise = injectSurpriseSlides(slides, surprisePool, 6);
+        withSurprise.push({
+          slideType: "load_more_history",
+          ck: "",
+          label: "Tarih & Kültür Keşfet",
+          gradCls: "grad-history",
+          imageUrl: "",
+          title: "Tarih & Kültür Akışını Genişlet",
+          count: allHist.length
         });
+        return withSurprise;
       } else if (catFilter === "ingilizce") {
         const enData = computeTodayEnglishData();
         if (enData) {
+          const totalW = (enData.words || []).length;
           (enData.words || []).forEach((w, idx) => {
-            slides.push(makeEnglishWordReelSlide(w, idx, enData.article));
+            slides.push(makeEnglishWordReelSlide(w, idx, enData.article, totalW));
           });
           slides.push(makeArticleReelSlide(enData.article, { labelOverride: "İngilizce Haber" }));
         }
@@ -3222,25 +3737,17 @@
     const bilimBucket = getSectionItemsPrioritized(b.sections.bilim, b.clusters && b.clusters.bilim, seenUrls).map((it) => makeArticleReelSlide(it));
 
     const tarihBucket = [];
-    const dossiers = STATIC.historyDossiers || [];
-    if (dossiers.length) {
-      const spotDossier = dossiers[getDailyDossierIndex(dossiers.length)];
-      if (!state.unreadOnly || !isCardReadToday(spotDossier.id)) {
-        tarihBucket.push(makeDossierReelSlide(spotDossier));
+    getCombinedLiveHistoryItems().forEach((it) => {
+      if (!state.unreadOnly || !isCardReadToday(cardKey(it))) {
+        tarihBucket.push(makeArticleReelSlide(it, { labelOverride: it.category || "Tarihte Bugün" }));
       }
-    }
-    if (b.history && b.history.ok && b.history.items) {
-      b.history.items.forEach((it) => {
-        if (!state.unreadOnly || !isCardReadToday(cardKey(it))) {
-          tarihBucket.push(makeArticleReelSlide(it, { labelOverride: "Tarihte Bugün" }));
-        }
-      });
-    }
+    });
 
     const enBucket = [];
     const enData = computeTodayEnglishData();
     if (enData && enData.words) {
-      enData.words.forEach((w, idx) => enBucket.push(makeEnglishWordReelSlide(w, idx, enData.article)));
+      const totalW = enData.words.length;
+      enData.words.forEach((w, idx) => enBucket.push(makeEnglishWordReelSlide(w, idx, enData.article, totalW)));
     }
 
     const finansBucket = [
@@ -3347,12 +3854,35 @@
       <div class="reel-scrim"></div>
     `;
 
+    if (slide.slideType === "load_more_history") {
+      return `
+        <article class="reel-card is-centered is-no-photo" data-reel-idx="${idx}">
+          ${bgHtml}
+          <div class="reel-body" style="text-align:center;">
+            <div class="reel-meta-row" style="justify-content:center;">
+              <span class="reel-pill">Tarih: ${todayKey()}</span>
+              <span class="reel-meta-txt">${slide.count} Kayıt Yüklü</span>
+            </div>
+            <div class="reel-glass-card">
+              <h2 class="reel-title" style="font-size:1.35rem;">Tarih &amp; Genel Kültür Keşfine Devam Et</h2>
+              <p class="reel-summary">Bugünün Tarihte Bugün olaylarının ve rastgele Wikipedia kültür özetlerinin devamını canlı çekebilirsin.</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+                <button class="reel-btn-glass" id="loadMoreHistoryBtn" ${state.historyLoadingMore ? "disabled" : ""}>${state.historyLoadingMore ? "Yükleniyor..." : "Daha Fazla Yükle (+5)"}</button>
+                <button class="reel-btn-glass" id="refreshOtdBtn">${SVG_REFRESH} Bugünü Yenile</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
     if (slide.slideType === "quiz") {
       const q = slide.quiz;
       const qKey = `rq_${idx}_${q.id}`;
       state.reelsQuizMap[qKey] = q;
       const tk = todayKey();
-      const picked = state.user.bottomMiniQuiz[tk] ? state.user.bottomMiniQuiz[tk][q.id] : undefined;
+      const roundKey = `${tk}#${state.quizSeedOffset || 0}`;
+      const picked = state.user.dailyQuiz[roundKey] ? state.user.dailyQuiz[roundKey][q.id] : undefined;
       const isAnswered = picked !== undefined;
       const cptMeta = buildQuizConceptMeta(q);
       const alreadyInCpt = (state.user.conceptNotebook || []).some((c) => c.title.toLowerCase() === cptMeta.title.toLowerCase());
@@ -3361,8 +3891,8 @@
           ${bgHtml}
           <div class="reel-body">
             <div class="reel-meta-row">
-              <span class="reel-pill reel-pill-teal">Mini Quiz · ${escapeHtml(q.tag)}</span>
-              <span class="reel-meta-txt">Sürpriz Soru</span>
+              <span class="reel-pill reel-pill-teal">Canlı Mini Quiz · ${escapeHtml(q.tag)}</span>
+              <span class="reel-meta-txt">${tk} · Set #${(state.quizSeedOffset || 0) + 1}</span>
             </div>
             <div class="reel-glass-card">
               <h2 class="reel-title" style="-webkit-line-clamp:4; font-size:1.25rem;">${escapeHtml(q.q)}</h2>
@@ -3379,12 +3909,16 @@
               <div class="reel-quiz-exp ${isAnswered ? "" : "hidden"}" data-rquiz-exp="${escapeHtml(qKey)}">
                 ${isAnswered ? `
                   <div><strong>${picked === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}</div>
-                  <div style="margin-top:8px;">
+                  <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-rquiz-save="${escapeHtml(qKey)}" ${alreadyInCpt ? "disabled" : ""}>${alreadyInCpt ? "Kavram Defterinde" : "+ Kavram Defterine Ekle"}</button>
+                    <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-new-quiz-set="1">Yeni Test Oluştur</button>
                   </div>` : ""}
               </div>
             </div>
-            <div class="reel-source-hint">Kaynak: ${escapeHtml(q.source)} · Yukarı kaydırmaya devam et</div>
+            <div class="reel-source-hint" style="justify-content:space-between;">
+              <span>Kaynak: ${escapeHtml(q.source)}</span>
+              <button class="en-vocab-chip" style="padding:3px 10px;" data-new-quiz-set="1">Yeni Test Oluştur</button>
+            </div>
           </div>
         </article>
       `;
@@ -3426,20 +3960,26 @@
           <div class="reel-body" style="padding-right:76px;">
             <div class="reel-meta-row">
               <span class="reel-pill">${escapeHtml(slide.label)}</span>
-              <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · 1 dk</span>
+              <span class="reel-meta-txt">${todayKey()} · ${escapeHtml(slide.timeMeta)}</span>
+              ${w.pos ? `<span class="reel-pill reel-pill-teal">${escapeHtml(w.pos)}</span>` : ""}
             </div>
             <div class="reel-glass-card">
               <div class="reel-word-head">
                 <div>
                   <div class="reel-word-big">${escapeHtml(w.word)}</div>
-                  <div class="reel-word-tr">${escapeHtml(w.tr)}</div>
+                  ${w.phonetic ? `<div style="font-size:0.82rem; opacity:0.82; margin-top:2px;">${escapeHtml(w.phonetic)}</div>` : ""}
+                  <div class="reel-word-tr">${escapeHtml(w.tr || "Anlam yükleniyor...")}</div>
                 </div>
-                <button class="reel-btn-glass" data-speak-word="${escapeHtml(w.word)}" aria-label="Telaffuzu dinle">${SVG_SPEAKER} Dinle</button>
+                <button class="reel-btn-glass" data-speak-word="${escapeHtml(w.word)}" data-speak-audio="${escapeHtml(w.audioUrl || "")}" aria-label="Telaffuzu dinle">${SVG_SPEAKER} Dinle</button>
               </div>
               <p class="reel-summary" style="margin-top:10px; -webkit-line-clamp:3;">"${highlightEnglishWordHtml(slide.newsSentence, w.word, w.surface)}"</p>
-              ${slide.whyImportant ? `<div class="reel-why" style="margin-top:10px;"><strong>Örnek Kullanım:</strong> ${highlightEnglishWordHtml(slide.whyImportant, w.word, w.surface)}</div>` : ""}
+              ${w.enDef ? `<div class="reel-why" style="margin-top:8px;"><strong>İngilizce Tanım:</strong> ${escapeHtml(w.enDef)}</div>` : ""}
+              ${slide.whyImportant && slide.whyImportant !== slide.newsSentence ? `<div class="reel-why" style="margin-top:8px;"><strong>Örnek:</strong> ${highlightEnglishWordHtml(slide.whyImportant, w.word, w.surface)}</div>` : ""}
             </div>
-            <div class="reel-source-hint">${escapeHtml(slide.source)} · Kelime defterine eklendi</div>
+            <div class="reel-source-hint" style="justify-content:space-between;">
+              <span>${escapeHtml(slide.source)} · Tekrara eklendi</span>
+              <button class="en-vocab-chip" style="padding:3px 10px;" id="newEnSetBtn">Yeni Kelime Seti Getir</button>
+            </div>
           </div>
           ${renderReelRailHtml({
             readKey: slide.ck,
@@ -3652,6 +4192,9 @@
               if (!Number.isNaN(idx) && idx !== state.currentReelIndex) {
                 updateReelsProgressUI(idx);
                 scheduleAutoRead(idx);
+                if (state.activeCat === "tarih_kultur" && idx >= deck.length - 3 && !state.historyLoadingMore) {
+                  loadMoreHistoryItems();
+                }
               }
             }
           });
@@ -3677,9 +4220,10 @@
         const q = state.reelsQuizMap[qKey];
         if (!q) return;
         const tk = todayKey();
-        if (!state.user.bottomMiniQuiz[tk]) state.user.bottomMiniQuiz[tk] = {};
-        if (state.user.bottomMiniQuiz[tk][q.id] !== undefined) return;
-        state.user.bottomMiniQuiz[tk][q.id] = optIdx;
+        const roundKey = `${tk}#${state.quizSeedOffset || 0}`;
+        if (!state.user.dailyQuiz[roundKey]) state.user.dailyQuiz[roundKey] = {};
+        if (state.user.dailyQuiz[roundKey][q.id] !== undefined) return;
+        state.user.dailyQuiz[roundKey][q.id] = optIdx;
         if (!state.user.streak.activeDays.includes(tk)) state.user.streak.activeDays.push(tk);
         saveUserProgress();
 
@@ -3698,8 +4242,9 @@
           expBox.classList.remove("hidden");
           expBox.innerHTML = `
             <div><strong>${optIdx === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}</div>
-            <div style="margin-top:8px;">
+            <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
               <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-rquiz-save="${escapeHtml(qKey)}" ${alreadyInCpt ? "disabled" : ""}>${alreadyInCpt ? "Kavram Defterinde" : "+ Kavram Defterine Ekle"}</button>
+              <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-new-quiz-set="1">Yeni Test Oluştur</button>
             </div>
           `;
           const saveCptBtn = expBox.querySelector("[data-rquiz-save]");
@@ -3713,6 +4258,16 @@
                 pulseButton(saveCptBtn);
                 updateBottomNav();
               }
+            });
+          }
+          const regenBtn = expBox.querySelector("[data-new-quiz-set]");
+          if (regenBtn) {
+            regenBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              state.quizSeedOffset = (state.quizSeedOffset || 0) + 1;
+              try { localStorage.setItem(LS_QUIZ_OFFSET_PREFIX + todayKey(), String(state.quizSeedOffset)); } catch { }
+              preserveScrollRender();
+              showToast(`Yeni canlı test seti (#${state.quizSeedOffset + 1}) oluşturuldu.`);
             });
           }
         }
@@ -3890,7 +4445,39 @@
     container.querySelectorAll("[data-speak-word]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        speakEnglish(btn.dataset.speakWord);
+        speakEnglish(btn.dataset.speakWord, btn.dataset.speakAudio || "");
+      });
+    });
+
+    const refreshOtdBtn = document.getElementById("refreshOtdBtn");
+    if (refreshOtdBtn) {
+      refreshOtdBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fetchLiveOnThisDay(true);
+      });
+    }
+
+    container.querySelectorAll("#loadMoreHistoryBtn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        loadMoreHistoryItems();
+      });
+    });
+
+    container.querySelectorAll("#newEnSetBtn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        initDailyEnglishSet(true);
+      });
+    });
+
+    container.querySelectorAll("[data-new-quiz-set]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.quizSeedOffset = (state.quizSeedOffset || 0) + 1;
+        try { localStorage.setItem(LS_QUIZ_OFFSET_PREFIX + todayKey(), String(state.quizSeedOffset)); } catch { }
+        preserveScrollRender();
+        showToast(`Yeni canlı test seti (#${state.quizSeedOffset + 1}) oluşturuldu.`);
       });
     });
 
@@ -4045,7 +4632,7 @@
     container.querySelectorAll("[data-fav-dossier]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.favDossier;
-        const d = (STATIC.historyDossiers || []).find((x) => x.id === id) || (state.user.savedDossiers || []).find((x) => x.id === id);
+        const d = (state.user.savedDossiers || []).find((x) => x.id === id);
         if (d) toggleSaveDossier(d);
       });
     });
@@ -4061,7 +4648,7 @@
     container.querySelectorAll("[data-save-dossier-note]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.saveDossierNote;
-        const d = (STATIC.historyDossiers || []).find((x) => x.id === id) || (state.user.savedDossiers || []).find((x) => x.id === id);
+        const d = (state.user.savedDossiers || []).find((x) => x.id === id);
         const inp = document.getElementById(`dossierNoteInput_${id}`);
         if (inp) {
           addPersonalNote(d ? d.title : "Tarih Notu", "Tarih", inp.value, id);
@@ -4085,14 +4672,15 @@
         const qid = btn.dataset.quizQid;
         const opt = Number(btn.dataset.quizOpt);
         const tk = todayKey();
-        if (!state.user.dailyQuiz[tk]) state.user.dailyQuiz[tk] = {};
-        if (state.user.dailyQuiz[tk][qid] === undefined) {
-          state.user.dailyQuiz[tk][qid] = opt;
+        const roundKey = `${tk}#${state.quizSeedOffset || 0}`;
+        if (!state.user.dailyQuiz[roundKey]) state.user.dailyQuiz[roundKey] = {};
+        if (state.user.dailyQuiz[roundKey][qid] === undefined) {
+          state.user.dailyQuiz[roundKey][qid] = opt;
           if (!state.user.streak.activeDays.includes(tk)) {
             state.user.streak.activeDays.push(tk);
           }
           saveUserProgress();
-          render();
+          preserveScrollRender();
         }
       });
     });

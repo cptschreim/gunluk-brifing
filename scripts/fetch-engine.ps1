@@ -623,47 +623,71 @@ function Fetch-WikipediaOnThisDayAndQuiz {
         $events = New-Object System.Collections.ArrayList
         $wikiQuiz = New-Object System.Collections.ArrayList
 
-        $sourceList = if ($raw.selected -and $raw.selected.Count -gt 0) { $raw.selected } else { $raw.events }
-        foreach ($el in ($sourceList | Select-Object -First 10)) {
-            $pageUrl = "https://tr.wikipedia.org/wiki/Tarihte_bug%C3%BCn"
-            $pageTitle = "Wikipedia"
-            $extract = ""
-            $thumbUrl = ""
-            $origUrl = ""
-            $caption = ""
-            if ($el.pages -and $el.pages.Count -gt 0) {
-                $p = $el.pages[0]
-                if ($p.normalizedtitle) { $pageTitle = $p.normalizedtitle }
-                if ($p.content_urls -and $p.content_urls.desktop) { $pageUrl = $p.content_urls.desktop.page }
-                if ($p.extract) { $extract = $p.extract }
-                foreach ($pg in $el.pages) {
-                    if (-not $thumbUrl -and $pg.thumbnail -and $pg.thumbnail.source) {
-                        $thumbUrl = $pg.thumbnail.source
-                        $origUrl = if ($pg.originalimage -and $pg.originalimage.source) { $pg.originalimage.source } else { $thumbUrl }
-                        $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
-                        break
+        $rawPool = New-Object System.Collections.ArrayList
+        $seenPages = @{}
+        $addList = {
+            param($arr, [string]$kindLabel)
+            if (-not $arr) { return }
+            foreach ($el in $arr) {
+                $pageUrl = "https://tr.wikipedia.org/wiki/Tarihte_bug%C3%BCn"
+                $pageTitle = "Wikipedia"
+                $extract = ""
+                $thumbUrl = ""
+                $origUrl = ""
+                $caption = ""
+                if ($el.pages -and $el.pages.Count -gt 0) {
+                    $p = $el.pages[0]
+                    if ($p.normalizedtitle) { $pageTitle = $p.normalizedtitle }
+                    if ($p.content_urls -and $p.content_urls.desktop) { $pageUrl = $p.content_urls.desktop.page }
+                    if ($p.extract) { $extract = $p.extract }
+                    foreach ($pg in $el.pages) {
+                        if (-not $thumbUrl -and $pg.thumbnail -and $pg.thumbnail.source) {
+                            $thumbUrl = $pg.thumbnail.source
+                            $origUrl = if ($pg.originalimage -and $pg.originalimage.source) { $pg.originalimage.source } else { $thumbUrl }
+                            $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
+                            break
+                        }
                     }
                 }
+                $dedupKey = "$($el.year)::$pageTitle"
+                if ($seenPages.ContainsKey($dedupKey)) { continue }
+                $seenPages[$dedupKey] = $true
+                $summary = if ($extract) { $extract } else { $Script:Strings.historyWikiSummary }
+                if ($summary.Length -gt 240) { $summary = $summary.Substring(0, 237) + "..." }
+                [void]$rawPool.Add([PSCustomObject]@{
+                        hasImg    = [bool]$thumbUrl
+                        itemObj   = @{
+                            category      = $Script:Strings.historyCategory
+                            historyKind   = $kindLabel
+                            title         = "$($el.year) - $($el.text)"
+                            summary       = $summary
+                            source        = "Wikipedia ($kindLabel)"
+                            pubDisplay    = "$dd.$mm.$($el.year)"
+                            url           = $pageUrl
+                            imageUrl      = $thumbUrl
+                            largeImageUrl = $origUrl
+                            imageCaption  = $caption
+                            year          = $el.year
+                            pageTitle     = $pageTitle
+                        }
+                        rawEl     = $el
+                        pageTitle = $pageTitle
+                        pageUrl   = $pageUrl
+                        summary   = $summary
+                    })
             }
-            $summary = if ($extract) { $extract } else { $Script:Strings.historyWikiSummary }
-            if ($summary.Length -gt 220) { $summary = $summary.Substring(0, 217) + "..." }
+        }
 
-            [void]$events.Add(@{
-                    category      = $Script:Strings.historyCategory
-                    title         = "$($el.year) - $($el.text)"
-                    summary       = $summary
-                    source        = "Wikipedia (On This Day)"
-                    pubDisplay    = "$dd.$mm.$($el.year)"
-                    url           = $pageUrl
-                    imageUrl      = $thumbUrl
-                    largeImageUrl = $origUrl
-                    imageCaption  = $caption
-                    year          = $el.year
-                })
+        & $addList $raw.selected "Tarihte Bugun"
+        & $addList $raw.events "Tarihte Bugun"
+        & $addList $raw.births "Dogumlar"
 
-            # Build verified live quiz question from this Wikipedia event if year does not appear in text
+        $prioritized = @($rawPool | Sort-Object -Property @{ Expression = { if ($_.hasImg) { 0 } else { 1 } } } | Select-Object -First 28)
+        foreach ($entry in $prioritized) {
+            [void]$events.Add($entry.itemObj)
+            $el = $entry.rawEl
             $yr = 0
-            if ($wikiQuiz.Count -lt 4 -and [int]::TryParse([string]$el.year, [ref]$yr) -and $yr -ge 1000 -and $yr -le 2023) {
+            if ($wikiQuiz.Count -lt 6 -and [int]::TryParse([string]$el.year, [ref]$yr) -and $yr -ge 1000 -and $yr -le 2023) {
                 if (-not ($el.text -like "*$yr*")) {
                     $offsets = @(-14, 9, 23, -7, 16, -21)
                     $opts = New-Object System.Collections.ArrayList
@@ -685,9 +709,9 @@ function Fetch-WikipediaOnThisDayAndQuiz {
                             dayLabel       = "$dd.$mm"
                             options        = $sortedOpts
                             answer         = $ansIdx
-                            exp            = $summary
-                            source         = "Wikipedia TR: $pageTitle"
-                            sourceUrl      = $pageUrl
+                            exp            = $entry.summary
+                            source         = "Wikipedia TR: $($entry.pageTitle)"
+                            sourceUrl      = $entry.pageUrl
                         })
                 }
             }
