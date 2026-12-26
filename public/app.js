@@ -14,6 +14,7 @@
     activeNav: "feed",
     activeCat: "all",
     lastFeedCat: "all",
+    gundemRegionFilter: "all",
     epistemicFilter: "all",
     unreadOnly: false,
     historySubTab: "dossiers",
@@ -32,6 +33,7 @@
     renderedItemsMap: {},
     renderedContextsMap: {},
     renderedSheetPayload: {},
+    renderedGundemMap: {},
     user: {
       streak: { count: 0, activeDays: [] },
       dailyChecklist: {},
@@ -542,7 +544,9 @@
   }
 
   function getArticleContext(item) {
-    const cat = item.category || "";
+    let cat = item.category || "";
+    if (cat === "Türkiye" || item.region === "turkiye") cat = "Türkiye Siyaseti & Gündem";
+    else if (cat === "Dünya" || item.region === "dunya") cat = "Dünya Siyaseti & Gündem";
     const targetCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans"];
     if (!targetCats.includes(cat)) return null;
 
@@ -559,6 +563,206 @@
       }
     }
     return (STATIC.defaultContextByCategory && STATIC.defaultContextByCategory[cat]) || null;
+  }
+
+  function formatRelativeTime(pubIso, fallbackDisplay = "") {
+    if (!pubIso) return fallbackDisplay || "Yeni";
+    const dt = new Date(pubIso);
+    if (Number.isNaN(dt.getTime())) return fallbackDisplay || "Yeni";
+    const diffMs = Date.now() - dt.getTime();
+    if (diffMs < 60000) return "Az önce";
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return `${mins} dk önce`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours} saat önce`;
+    return fallbackDisplay || `${Math.floor(hours / 24)} gün önce`;
+  }
+
+  function openGundemDetailSheet(gKey) {
+    const it = state.renderedGundemMap[gKey];
+    if (!it) return;
+    const ctx = getArticleContext(it);
+    const relTime = formatRelativeTime(it.pubIso, it.pubDisplay);
+    const comps = it.comparisons || [];
+
+    const badgesHtml = `
+      <span class="pill pill-politics">${escapeHtml(it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya"))}</span>
+      <span class="read-time">· ${escapeHtml(relTime)}</span>
+      ${it.epistemic ? renderEpistemicBadge(it.epistemic) : ""}
+    `;
+
+    const comparisonsHtml = comps.length > 1
+      ? `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Kaynak Karşılaştırması (${comps.length} Farklı Kaynak)</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+            ${comps.map((c) => `
+              <div style="padding:10px 12px; background:var(--surface); border:1px solid var(--border-soft); border-radius:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                  <strong style="font-size:0.84rem; color:var(--accent);">${escapeHtml(c.source)}</strong>
+                  <span style="font-size:0.74rem; color:var(--muted);">${escapeHtml(c.pubDisplay || "")}</span>
+                </div>
+                <div style="font-weight:700; font-size:0.92rem; margin-bottom:4px;">${escapeHtml(c.title)}</div>
+                <div style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(c.summary || "")}</div>
+                <a class="card-source-link" style="min-height:32px; font-size:0.78rem;" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">Habere Git ↗</a>
+              </div>`).join("")}
+          </div>
+        </div>`
+      : "";
+
+    const bodyHtml = `
+      ${renderSheetFigureHtml(it.imageUrl || "", it.primarySource || it.source || "")}
+      <div class="sheet-section">
+        <div class="sheet-section-lbl">Özet (${escapeHtml(it.source || "")})</div>
+        <div>${escapeHtml(it.summary || "")}</div>
+      </div>
+      ${ctx ? `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Neden Önemli?</div>
+          <div>${escapeHtml(ctx.whyImportant)}</div>
+        </div>
+        ${ctx.crossConnection ? `
+          <div class="sheet-section" style="background:var(--accent-soft);">
+            <div class="sheet-section-lbl">Konular Arası Bağlantı</div>
+            <div>${escapeHtml(ctx.crossConnection)}</div>
+          </div>` : ""}
+      ` : ""}
+      ${comparisonsHtml}
+    `;
+
+    const footerHtml = `
+      <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Kaynağa Git ↗</a>
+    `;
+
+    openBottomSheet({
+      badgesHtml,
+      title: it.title,
+      bodyHtml,
+      footerHtml
+    });
+  }
+
+  function renderGundemView() {
+    const b = state.briefing;
+    const g = b.gundem || null;
+    if (!g) {
+      return `
+        <section class="section-block">
+          <div class="gundem-topbar">
+            <h2 class="section-title">🗞️ Gündem</h2>
+            <button class="btn" id="gundemRefreshBtn">↻ Yenile</button>
+          </div>
+          <div class="error-state-box">Gündem akışı henüz oluşturulmadı. Lütfen yenileyin.</div>
+        </section>
+      `;
+    }
+
+    const trSources = g.turkiyeSources || [];
+    const worldSources = g.dunyaSources || [];
+    const activeSources = state.gundemRegionFilter === "turkiye"
+      ? trSources
+      : state.gundemRegionFilter === "dunya"
+        ? worldSources
+        : [...trSources, ...worldSources];
+    const failedSources = activeSources.filter((s) => !s.ok);
+
+    let items = (g.items || []).filter((it) => {
+      if (state.gundemRegionFilter === "turkiye") return it.region === "turkiye";
+      if (state.gundemRegionFilter === "dunya") return it.region === "dunya";
+      return true;
+    });
+
+    if (state.unreadOnly) {
+      items = items.filter((it) => !isCardReadToday(cardKey(it)));
+    } else {
+      items = [
+        ...items.filter((it) => !isCardReadToday(cardKey(it))),
+        ...items.filter((it) => isCardReadToday(cardKey(it)))
+      ];
+    }
+
+    const warningsHtml = failedSources.length
+      ? `<div class="gundem-warn-strip">
+          ${failedSources.map((fs) => `<div class="gundem-warn-item">⚠️ <strong>${escapeHtml(fs.name)}:</strong> ${escapeHtml(fs.message || "Bu kaynak şu an güncellenemedi")}</div>`).join("")}
+         </div>`
+      : "";
+
+    const cardsHtml = items.length
+      ? `<div class="stream-grid">
+          ${items.map((it, idx) => {
+            const gKey = `gundem_${idx}_${state.gundemRegionFilter}`;
+            state.renderedGundemMap[gKey] = it;
+            const key = registerCardItem(it);
+            const ck = cardKey(it);
+            const isRead = isCardReadToday(ck);
+            const saved = isItemSaved(it.url);
+            const relTime = formatRelativeTime(it.pubIso, it.pubDisplay);
+            const regionLabel = it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya");
+            const brief = formatBriefSummary(it.summary || "", 150);
+
+            return `
+              <article class="card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-gundem="${gKey}">
+                ${renderCardMediaCover({
+                  imageUrl: it.imageUrl,
+                  altText: it.title,
+                  category: "Gündem",
+                  badgeLeft: regionLabel,
+                  badgeRightHtml: `<span class="pill-glass">${escapeHtml(relTime)}</span>`
+                })}
+                <div class="card-content">
+                  <div>
+                    <div class="card-meta-top" style="margin-bottom:8px;">
+                      <div class="card-meta-left">
+                        <span class="pill pill-politics">${escapeHtml(regionLabel)}</span>
+                        ${it.isMerged ? `<span class="pill pill-ok">✓ ${it.comparisons.length} Kaynak</span>` : ""}
+                      </div>
+                      ${it.epistemic && it.epistemic.type === "iddia" ? renderEpistemicBadge(it.epistemic) : ""}
+                    </div>
+                    <h3 class="card-title">${escapeHtml(it.title)}</h3>
+                    ${brief ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(brief)}</p>` : ""}
+                  </div>
+
+                  <div class="card-footer-min">
+                    <a class="card-source-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">
+                      <span>${escapeHtml(it.source || "")}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <div class="card-footer-actions">
+                      <button class="action-icon-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
+                        ${saved ? "🔖 Kayıtlı" : "🔖"}
+                      </button>
+                      <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
+                        ${isRead ? "✓ Okundu" : "✓"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+         </div>`
+      : `<div class="empty-box">Son 24 saat için seçili filtrede yeni gündem kaydı bulunamadı.</div>`;
+
+    return `
+      <section class="section-block">
+        <div class="gundem-topbar">
+          <div>
+            <h2 class="section-title">🗞️ Gündem <span class="pill pill-ok">Son 24 Saat</span></h2>
+            <div class="brand-sub">Son Güncellenme: ${escapeHtml(g.updatedAt || b.updatedAt || "--")}</div>
+          </div>
+          <button class="btn" id="gundemRefreshBtn">↻ Yenile</button>
+        </div>
+
+        <div class="gundem-segment" role="tablist" aria-label="Gündem bölge filtresi">
+          <button class="gundem-seg-btn ${state.gundemRegionFilter === "all" ? "active" : ""}" data-gundem-reg="all">Tümü</button>
+          <button class="gundem-seg-btn ${state.gundemRegionFilter === "turkiye" ? "active" : ""}" data-gundem-reg="turkiye">🇹🇷 Türkiye</button>
+          <button class="gundem-seg-btn ${state.gundemRegionFilter === "dunya" ? "active" : ""}" data-gundem-reg="dunya">🌍 Dünya</button>
+        </div>
+
+        ${warningsHtml}
+        ${cardsHtml}
+      </section>
+    `;
   }
 
   function getCategoryPillClass(catName) {
@@ -2203,26 +2407,32 @@
   function renderCategoryBar() {
     const bar = document.getElementById("categoryBar");
     if (!bar) return;
-    if (state.activeNav !== "feed") {
+    if (state.activeNav !== "feed" && state.activeNav !== "gundem") {
       bar.classList.add("hidden");
       return;
     }
     bar.classList.remove("hidden");
 
-    const feedIds = ["all", "bilim", "tr_siyaset", "dunya_siyaset", "finans", "tarih_kultur", "futbol", "ingilizce"];
+    const feedIds = ["all", "gundem", "bilim", "tr_siyaset", "dunya_siyaset", "finans", "tarih_kultur", "futbol", "ingilizce"];
     const feedCats = (STATIC.categories || []).filter((c) => feedIds.includes(c.id));
 
     bar.innerHTML = feedCats
       .map((c) => {
         const label = c.id === "all" ? "✨ Tümü" : c.label;
-        return `<button class="cat-tab ${state.activeCat === c.id ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
+        const isAct = (state.activeNav === "gundem" && c.id === "gundem") || (state.activeNav === "feed" && state.activeCat === c.id);
+        return `<button class="cat-tab ${isAct ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
       })
       .join("");
     bar.querySelectorAll("[data-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeNav = "feed";
-        state.activeCat = btn.dataset.cat;
-        state.lastFeedCat = btn.dataset.cat;
+        if (btn.dataset.cat === "gundem") {
+          state.activeNav = "gundem";
+          state.activeCat = "gundem";
+        } else {
+          state.activeNav = "feed";
+          state.activeCat = btn.dataset.cat;
+          state.lastFeedCat = btn.dataset.cat;
+        }
         render();
       });
     });
@@ -2398,6 +2608,7 @@
     state.renderedItemsMap = {};
     state.renderedContextsMap = {};
     state.renderedSheetPayload = {};
+    state.renderedGundemMap = {};
     renderCategoryBar();
     updateProgressHeader();
     updateBottomNav();
@@ -2410,7 +2621,9 @@
     const maxItems = isAll ? 5 : 10;
     let html = "";
 
-    if (state.activeNav === "saved" || state.activeCat === "saved") {
+    if (state.activeNav === "gundem" || state.activeCat === "gundem") {
+      html = renderGundemView();
+    } else if (state.activeNav === "saved" || state.activeCat === "saved") {
       html = renderSavedView();
     } else if (state.activeNav === "vocab" || state.activeCat === "vocab") {
       html = renderEnglishSection() + renderVocabNotebookView();
@@ -2462,6 +2675,25 @@
     }
 
     container.innerHTML = html;
+
+    container.querySelectorAll("[data-open-gundem]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        openGundemDetailSheet(card.dataset.openGundem);
+      });
+    });
+
+    container.querySelectorAll("[data-gundem-reg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.gundemRegionFilter = btn.dataset.gundemReg;
+        render();
+      });
+    });
+
+    const gRefresh = document.getElementById("gundemRefreshBtn");
+    if (gRefresh) {
+      gRefresh.addEventListener("click", () => loadBriefing(true));
+    }
 
     container.querySelectorAll(".card-media img").forEach((img) => {
       if (img.complete) {
@@ -2816,7 +3048,9 @@
           const target = btn.dataset.bnav;
           state.activeNav = target;
           if (target === "feed") {
-            state.activeCat = state.lastFeedCat || "all";
+            state.activeCat = state.lastFeedCat && state.lastFeedCat !== "gundem" ? state.lastFeedCat : "all";
+          } else if (target === "gundem") {
+            state.activeCat = "gundem";
           } else if (target === "vocab") {
             state.activeCat = "vocab";
           } else if (target === "saved") {
@@ -2829,6 +3063,38 @@
         });
       });
     }
+
+    // Mobile pull-to-refresh gesture
+    let ptrStartY = 0;
+    let ptrPulling = false;
+    const ptrInd = document.getElementById("ptrIndicator");
+    document.addEventListener("touchstart", (e) => {
+      if (window.scrollY <= 2 && e.touches.length === 1 && !state.isRefreshing) {
+        ptrStartY = e.touches[0].clientY;
+        ptrPulling = true;
+      } else {
+        ptrPulling = false;
+      }
+    }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (!ptrPulling || !ptrInd) return;
+      const dy = e.touches[0].clientY - ptrStartY;
+      if (dy > 45 && window.scrollY <= 2) {
+        ptrInd.classList.remove("hidden");
+        ptrInd.textContent = dy > 80 ? "↻ Yenilemek için bırakın..." : "↓ Yenilemek için aşağı çekin...";
+      } else {
+        ptrInd.classList.add("hidden");
+      }
+    }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      if (!ptrPulling) return;
+      ptrPulling = false;
+      if (ptrInd) ptrInd.classList.add("hidden");
+      const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : ptrStartY;
+      if ((endY - ptrStartY) > 80 && window.scrollY <= 2 && !state.isRefreshing) {
+        loadBriefing(true);
+      }
+    }, { passive: true });
 
     const sheetBd = document.getElementById("bottomSheetBackdrop");
     const sheetClose = document.getElementById("sheetCloseBtn");

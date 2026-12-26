@@ -2,6 +2,7 @@
 window.BRIEFING_STATIC = {
   categories: [
     { id: "all", label: "📋 Tüm Brifing", minutes: 30, isModule: false },
+    { id: "gundem", label: "🗞️ Gündem", minutes: 5, isModule: true },
     { id: "bilim", label: "🧬 Bilim", minutes: 5, isModule: true },
     { id: "tr_siyaset", label: "🇹🇷 Türkiye Siyaseti", minutes: 5, isModule: true },
     { id: "dunya_siyaset", label: "🌍 Dünya Siyaseti", minutes: 5, isModule: true },

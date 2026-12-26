@@ -13,7 +13,10 @@
     "historyCategory": "Tarih & Genel Kültür",
     "historyWikiSummary": "Wikipedia Türkçe 'Tarihte Bugün' kaydı.",
     "onThisDayQuizCat": "Tarihte Bugün",
-    "englishCategory": "İngilizce Pratiği"
+    "englishCategory": "İngilizce Pratiği",
+    "noDataGundem": "Bu kaynak şu an güncellenemedi",
+    "gundemTurkiyeLabel": "Türkiye",
+    "gundemDunyaLabel": "Dünya"
   },
   "categoryLabels": {
     "bilim": "Bilim",
@@ -109,10 +112,30 @@
       }
     ],
     "finans": [
-      { "id": "bloomberg_ht", "name": "Bloomberg HT", "url": "https://www.bloomberght.com/rss/tum-haberler.xml", "siteUrl": "https://www.bloomberght.com" },
-      { "id": "trt_ekonomi", "name": "TRT Haber Ekonomi", "url": "https://www.trthaber.com/ekonomi_articles.rss", "siteUrl": "https://www.trthaber.com" },
-      { "id": "borsa_hareket", "name": "Borsa İstanbul & Piyasa Hareketleri", "url": "https://news.google.com/rss/search?q=(%22Borsa+%C4%B0stanbul%22+OR+%22BIST+100%22+OR+%22alt%C4%B1n+fiyatlar%C4%B1%22+OR+%22dolar+kuru%22+OR+hisse+OR+bilan%C3%A7o)+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" },
-      { "id": "ekonomi_basin", "name": "Türkiye Ekonomi Basını", "url": "https://news.google.com/rss/search?q=(BIST+OR+TCMB+OR+enflasyon+OR+dolar+OR+faiz+OR+altın+OR+borsa)+when:1d&hl=tr&gl=TR&ceid=TR:tr", "siteUrl": "https://news.google.com" }
+      {
+        "id": "bloomberg_ht",
+        "name": "Bloomberg HT",
+        "url": "https://www.bloomberght.com/rss/tum-haberler.xml",
+        "siteUrl": "https://www.bloomberght.com"
+      },
+      {
+        "id": "trt_ekonomi",
+        "name": "TRT Haber Ekonomi",
+        "url": "https://www.trthaber.com/ekonomi_articles.rss",
+        "siteUrl": "https://www.trthaber.com"
+      },
+      {
+        "id": "borsa_hareket",
+        "name": "Borsa İstanbul & Piyasa Hareketleri",
+        "url": "https://news.google.com/rss/search?q=(%22Borsa+%C4%B0stanbul%22+OR+%22BIST+100%22+OR+%22alt%C4%B1n+fiyatlar%C4%B1%22+OR+%22dolar+kuru%22+OR+hisse+OR+bilan%C3%A7o)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
+        "siteUrl": "https://news.google.com"
+      },
+      {
+        "id": "ekonomi_basin",
+        "name": "Türkiye Ekonomi Basını",
+        "url": "https://news.google.com/rss/search?q=(BIST+OR+TCMB+OR+enflasyon+OR+dolar+OR+faiz+OR+altın+OR+borsa)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
+        "siteUrl": "https://news.google.com"
+      }
     ],
     "futbol": [
       {
@@ -154,5 +177,47 @@
       "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
       "siteUrl": "https://www.reuters.com"
     }
-  ]
+  ],
+  "gundemSources": {
+    "turkiye": [
+      {
+        "id": "gundem_aa",
+        "name": "Anadolu Ajansı",
+        "url": "https://news.google.com/rss/search?q=site:aa.com.tr+(g%C3%BCndem+OR+siyaset+OR+ekonomi+OR+diplomasi)+when:1d&hl=tr&gl=TR&ceid=TR:tr",
+        "siteUrl": "https://www.aa.com.tr"
+      },
+      {
+        "id": "gundem_trt",
+        "name": "TRT Haber",
+        "url": "https://www.trthaber.com/gundem_articles.rss",
+        "siteUrl": "https://www.trthaber.com"
+      },
+      {
+        "id": "gundem_dw",
+        "name": "DW Türkçe",
+        "url": "https://rss.dw.com/xml/rss-tur-all",
+        "siteUrl": "https://www.dw.com/tr"
+      }
+    ],
+    "dunya": [
+      {
+        "id": "gundem_bbc",
+        "name": "BBC News",
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "siteUrl": "https://www.bbc.com/news/world"
+      },
+      {
+        "id": "gundem_reuters",
+        "name": "Reuters",
+        "url": "https://news.google.com/rss/search?q=site:reuters.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
+        "siteUrl": "https://www.reuters.com"
+      },
+      {
+        "id": "gundem_ap",
+        "name": "Associated Press",
+        "url": "https://news.google.com/rss/search?q=site:apnews.com+world+when:1d&hl=en-US&gl=US&ceid=US:en",
+        "siteUrl": "https://apnews.com"
+      }
+    ]
+  }
 }

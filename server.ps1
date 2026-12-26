@@ -62,7 +62,7 @@ function Get-OrRefreshBriefing([bool]$ForceRefresh) {
         try {
             $raw = [System.IO.File]::ReadAllText($CachePath, $Utf8NoBom)
             $obj = $raw | ConvertFrom-Json
-            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources -and $null -ne $obj.weeklyBigPicture -and $null -ne $obj.dossierImages) {
+            if ($obj.dateKey -eq $todayKey -and $obj.sections -and $null -ne $obj.clusters -and $null -ne $obj.englishSources -and $null -ne $obj.weeklyBigPicture -and $null -ne $obj.dossierImages -and $null -ne $obj.gundem) {
                 $obj | Add-Member -NotePropertyName "servedFromCache" -NotePropertyValue $true -Force
                 return ($obj | ConvertTo-Json -Depth 10 -Compress)
             }

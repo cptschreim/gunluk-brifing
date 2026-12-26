@@ -54,6 +54,7 @@
     <nav class="category-bar" id="categoryBar" aria-label="Kategoriler"></nav>
   </header>
 
+  <div id="ptrIndicator" class="ptr-indicator hidden">↻ Yenilemek için bırakın...</div>
   <main class="container" id="mainContainer">
     <div class="empty-box">Günlük brifing hazırlanıyor...</div>
   </main>
@@ -63,19 +64,23 @@
       <span class="bnav-ico" aria-hidden="true">📰</span>
       <span class="bnav-lbl">Akış</span>
     </button>
+    <button class="bnav-btn" data-bnav="gundem">
+      <span class="bnav-ico" aria-hidden="true">🗞️</span>
+      <span class="bnav-lbl">Gündem</span>
+    </button>
     <button class="bnav-btn" data-bnav="vocab">
       <span class="bnav-ico" aria-hidden="true">🔁</span>
-      <span class="bnav-lbl">Tekrar / İng.</span>
+      <span class="bnav-lbl">Tekrar</span>
       <span class="bnav-badge hidden" id="bnavDueBadge">0</span>
     </button>
     <button class="bnav-btn" data-bnav="saved">
       <span class="bnav-ico" aria-hidden="true">🔖</span>
-      <span class="bnav-lbl">Kaydedilen</span>
+      <span class="bnav-lbl">Kayıtlı</span>
       <span class="bnav-badge hidden" id="bnavSavedBadge">0</span>
     </button>
     <button class="bnav-btn" data-bnav="summary">
       <span class="bnav-ico" aria-hidden="true">🎯</span>
-      <span class="bnav-lbl">Özet / Quiz</span>
+      <span class="bnav-lbl">Özet</span>
     </button>
   </nav>
 

@@ -312,10 +312,12 @@ function Fetch-OgImage([string]$ArticleUrl) {
                     if (Test-ValidImageUrl $u) { return $u }
                 }
             }
-        } finally {
+        }
+        finally {
             $resp.Close()
         }
-    } catch {}
+    }
+    catch {}
     return ""
 }
 
@@ -752,20 +754,20 @@ function Update-WeeklyArchive($Snapshot) {
                     $a2 = $c.angles[1]
                     if (-not $a1.title -or $a1.title.Trim().Length -lt 18) { continue }
                     [void]$todayCandidates.Add([PSCustomObject]@{
-                        dateKey = $Snapshot.dateKey
-                        catKey = $catKey
-                        category = $a1.category
-                        title = $a1.title
-                        summary = $a1.summary
-                        source = "$($a1.source) + $($a2.source)"
-                        url = $a1.url
-                        secondUrl = $a2.url
-                        imageUrl = if ($a1.imageUrl) { $a1.imageUrl } elseif ($a2.imageUrl) { $a2.imageUrl } else { "" }
-                        pubDisplay = $a1.pubDisplay
-                        isMultiSource = $true
-                        epistemicType = "fact"
-                        score = (100 + $catWeight)
-                    })
+                            dateKey       = $Snapshot.dateKey
+                            catKey        = $catKey
+                            category      = $a1.category
+                            title         = $a1.title
+                            summary       = $a1.summary
+                            source        = "$($a1.source) + $($a2.source)"
+                            url           = $a1.url
+                            secondUrl     = $a2.url
+                            imageUrl      = if ($a1.imageUrl) { $a1.imageUrl } elseif ($a2.imageUrl) { $a2.imageUrl } else { "" }
+                            pubDisplay    = $a1.pubDisplay
+                            isMultiSource = $true
+                            epistemicType = "fact"
+                            score         = (100 + $catWeight)
+                        })
                 }
             }
         }
@@ -785,20 +787,20 @@ function Update-WeeklyArchive($Snapshot) {
             foreach ($it in ($catItems | Select-Object -First 6)) {
                 $factBonus = if ($it.epistemicType -eq "fact") { 15 } else { 0 }
                 [void]$todayCandidates.Add([PSCustomObject]@{
-                    dateKey = $Snapshot.dateKey
-                    catKey = $catKey
-                    category = $it.category
-                    title = $it.title
-                    summary = $it.summary
-                    source = $it.source
-                    url = $it.url
-                    secondUrl = ""
-                    imageUrl = if ($it.imageUrl) { $it.imageUrl } else { "" }
-                    pubDisplay = $it.pubDisplay
-                    isMultiSource = $false
-                    epistemicType = $it.epistemicType
-                    score = (50 + $catWeight + $factBonus)
-                })
+                        dateKey       = $Snapshot.dateKey
+                        catKey        = $catKey
+                        category      = $it.category
+                        title         = $it.title
+                        summary       = $it.summary
+                        source        = $it.source
+                        url           = $it.url
+                        secondUrl     = ""
+                        imageUrl      = if ($it.imageUrl) { $it.imageUrl } else { "" }
+                        pubDisplay    = $it.pubDisplay
+                        isMultiSource = $false
+                        epistemicType = $it.epistemicType
+                        score         = (50 + $catWeight + $factBonus)
+                    })
             }
         }
     }
@@ -839,20 +841,20 @@ function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
             if (-not $it.title -or -not $it.url) { continue }
             $baseScore = if ($null -ne $it.score) { [int]$it.score } else { 50 }
             [void]$allPool.Add([PSCustomObject]@{
-                dateKey = if ($it.dateKey) { $it.dateKey } else { $dayObj.dateKey }
-                catKey = $it.catKey
-                category = $it.category
-                title = $it.title
-                summary = $it.summary
-                source = $it.source
-                url = $it.url
-                secondUrl = $it.secondUrl
-                imageUrl = if ($it.imageUrl) { $it.imageUrl } else { "" }
-                pubDisplay = $it.pubDisplay
-                isMultiSource = [bool]$it.isMultiSource
-                epistemicType = $it.epistemicType
-                rankScore = ($baseScore + $recencyBonus)
-            })
+                    dateKey       = if ($it.dateKey) { $it.dateKey } else { $dayObj.dateKey }
+                    catKey        = $it.catKey
+                    category      = $it.category
+                    title         = $it.title
+                    summary       = $it.summary
+                    source        = $it.source
+                    url           = $it.url
+                    secondUrl     = $it.secondUrl
+                    imageUrl      = if ($it.imageUrl) { $it.imageUrl } else { "" }
+                    pubDisplay    = $it.pubDisplay
+                    isMultiSource = [bool]$it.isMultiSource
+                    epistemicType = $it.epistemicType
+                    rankScore     = ($baseScore + $recencyBonus)
+                })
         }
     }
 
@@ -895,18 +897,18 @@ function Build-WeeklyBigPicture($ArchiveDays, $Snapshot) {
     $finalItems = New-Object System.Collections.ArrayList
     foreach ($s in ($selected | Select-Object -First 5)) {
         [void]$finalItems.Add(@{
-            dateKey = $s.dateKey
-            catKey = $s.catKey
-            category = $s.category
-            title = $s.title
-            summary = $s.summary
-            source = $s.source
-            url = $s.url
-            secondUrl = $s.secondUrl
-            imageUrl = if ($s.imageUrl) { $s.imageUrl } else { "" }
-            pubDisplay = $s.pubDisplay
-            isMultiSource = $s.isMultiSource
-        })
+                dateKey       = $s.dateKey
+                catKey        = $s.catKey
+                category      = $s.category
+                title         = $s.title
+                summary       = $s.summary
+                source        = $s.source
+                url           = $s.url
+                secondUrl     = $s.secondUrl
+                imageUrl      = if ($s.imageUrl) { $s.imageUrl } else { "" }
+                pubDisplay    = $s.pubDisplay
+                isMultiSource = $s.isMultiSource
+            })
     }
 
     $firstDate = if ($daysArr.Count -gt 0 -and $daysArr[0].dateKey) { $daysArr[0].dateKey } else { $latestDate }
@@ -955,9 +957,145 @@ function Fetch-DossierWikiImages {
                     }
                 }
             }
-        } catch {}
+        }
+        catch {}
     }
     return $result
+}
+
+function Build-GundemSection {
+    $trBlocks = New-Object System.Collections.ArrayList
+    $worldBlocks = New-Object System.Collections.ArrayList
+    $allRaw = New-Object System.Collections.ArrayList
+
+    if ($Script:Config.gundemSources -and $Script:Config.gundemSources.turkiye) {
+        foreach ($srcDef in $Script:Config.gundemSources.turkiye) {
+            $blk = Fetch-SourceBlock $srcDef $Script:Strings.gundemTurkiyeLabel 24 8
+            if (-not $blk.ok) { $blk.message = $Script:Strings.noDataGundem }
+            [void]$trBlocks.Add($blk)
+            if ($blk.ok -and $blk.items) {
+                foreach ($it in $blk.items) {
+                    [void]$allRaw.Add([PSCustomObject]@{
+                        region      = "turkiye"
+                        regionLabel = $Script:Strings.gundemTurkiyeLabel
+                        category    = $Script:Strings.gundemTurkiyeLabel
+                        title       = $it.title
+                        summary     = $it.summary
+                        source      = $it.source
+                        url         = $it.url
+                        imageUrl    = $it.imageUrl
+                        pubIso      = $it.pubIso
+                        pubDisplay  = $it.pubDisplay
+                        epistemic   = $it.epistemic
+                        tokens      = $it.tokens
+                    })
+                }
+            }
+        }
+    }
+
+    if ($Script:Config.gundemSources -and $Script:Config.gundemSources.dunya) {
+        foreach ($srcDef in $Script:Config.gundemSources.dunya) {
+            $blk = Fetch-SourceBlock $srcDef $Script:Strings.gundemDunyaLabel 24 8
+            if (-not $blk.ok) { $blk.message = $Script:Strings.noDataGundem }
+            [void]$worldBlocks.Add($blk)
+            if ($blk.ok -and $blk.items) {
+                foreach ($it in $blk.items) {
+                    [void]$allRaw.Add([PSCustomObject]@{
+                        region      = "dunya"
+                        regionLabel = $Script:Strings.gundemDunyaLabel
+                        category    = $Script:Strings.gundemDunyaLabel
+                        title       = $it.title
+                        summary     = $it.summary
+                        source      = $it.source
+                        url         = $it.url
+                        imageUrl    = $it.imageUrl
+                        pubIso      = $it.pubIso
+                        pubDisplay  = $it.pubDisplay
+                        epistemic   = $it.epistemic
+                        tokens      = $it.tokens
+                    })
+                }
+            }
+        }
+    }
+
+    $sortedRaw = @($allRaw | Sort-Object -Property pubIso -Descending)
+    $groups = New-Object System.Collections.ArrayList
+
+    foreach ($cand in $sortedRaw) {
+        $matchedGroup = $null
+        foreach ($grp in $groups) {
+            if ($grp.region -eq $cand.region -and (Test-ItemsSimilar $grp.lead $cand)) {
+                $matchedGroup = $grp
+                break
+            }
+        }
+        if ($null -ne $matchedGroup) {
+            $dupSrc = $false
+            foreach ($c in $matchedGroup.comparisons) {
+                if ($c.source -eq $cand.source) { $dupSrc = $true; break }
+            }
+            if (-not $dupSrc) {
+                [void]$matchedGroup.comparisons.Add(@{
+                    source     = $cand.source
+                    title      = $cand.title
+                    summary    = $cand.summary
+                    url        = $cand.url
+                    imageUrl   = $cand.imageUrl
+                    pubDisplay = $cand.pubDisplay
+                })
+                if (-not $matchedGroup.bestImage -and $cand.imageUrl) {
+                    $matchedGroup.bestImage = $cand.imageUrl
+                }
+            }
+        } else {
+            $compList = New-Object System.Collections.ArrayList
+            [void]$compList.Add(@{
+                source     = $cand.source
+                title      = $cand.title
+                summary    = $cand.summary
+                url        = $cand.url
+                imageUrl   = $cand.imageUrl
+                pubDisplay = $cand.pubDisplay
+            })
+            [void]$groups.Add([PSCustomObject]@{
+                region      = $cand.region
+                lead        = $cand
+                bestImage   = $cand.imageUrl
+                comparisons = $compList
+            })
+        }
+    }
+
+    $finalItems = New-Object System.Collections.ArrayList
+    foreach ($grp in ($groups | Select-Object -First 32)) {
+        $lead = $grp.lead
+        $srcNames = @($grp.comparisons | ForEach-Object { $_.source })
+        [void]$finalItems.Add(@{
+            region       = $grp.region
+            regionLabel  = $lead.regionLabel
+            category     = $lead.regionLabel
+            title        = $lead.title
+            summary      = $lead.summary
+            source       = ($srcNames -join " + ")
+            primarySource = $lead.source
+            url          = $lead.url
+            imageUrl     = $grp.bestImage
+            pubIso       = $lead.pubIso
+            pubDisplay   = $lead.pubDisplay
+            epistemic    = $lead.epistemic
+            isMerged     = ($grp.comparisons.Count -gt 1)
+            comparisons  = @($grp.comparisons)
+        })
+    }
+
+    return @{
+        updatedAt      = (Get-Date).ToString("dd.MM.yyyy HH:mm")
+        turkiyeSources = @($trBlocks)
+        dunyaSources   = @($worldBlocks)
+        items          = @($finalItems)
+    }
 }
 
 function Build-DailyBriefingSnapshot {
@@ -989,6 +1127,7 @@ function Build-DailyBriefingSnapshot {
     $markets = Fetch-MarketSummary
     $history = Fetch-WikipediaOnThisDayAndQuiz
     $dossierImages = Fetch-DossierWikiImages
+    $gundem = Build-GundemSection
 
     $snapshot = @{
         dateKey        = $now.ToString("yyyy-MM-dd")
@@ -1000,6 +1139,7 @@ function Build-DailyBriefingSnapshot {
         markets        = $markets
         history        = $history
         dossierImages  = $dossierImages
+        gundem         = $gundem
     }
 
     $archiveDays = Update-WeeklyArchive $snapshot

@@ -962,10 +962,10 @@ html[data-theme="dark"] .btn-accent { color: #0F172A; }
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-soft);
-  padding: 6px max(10px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+  padding: 6px max(6px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
 }
 
 .bnav-btn {
@@ -974,8 +974,9 @@ html[data-theme="dark"] .btn-accent { color: #0F172A; }
   border: none;
   background: transparent;
   color: var(--muted);
-  min-height: 50px;
-  padding: 6px 4px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 5px 2px;
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
@@ -989,10 +990,89 @@ html[data-theme="dark"] .btn-accent { color: #0F172A; }
   color: var(--accent);
   background: var(--accent-soft);
 }
-.bnav-ico { font-size: 1.15rem; line-height: 1.1; }
-.bnav-lbl { font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+.bnav-ico { font-size: 1.1rem; line-height: 1.1; }
+.bnav-lbl { font-size: 0.66rem; font-weight: 700; white-space: nowrap; }
 .bnav-badge {
   position: absolute;
+  top: 3px;
+  right: calc(50% - 18px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Gündem Tab Header & Segmented Switch */
+.gundem-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gundem-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  padding: 5px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.gundem-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  min-height: 40px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.gundem-seg-btn.active {
+  background: var(--cat-politics-bg);
+  color: var(--cat-politics-fg);
+}
+
+.gundem-warn-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.gundem-warn-item {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ptr-indicator {
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 8px 0 12px;
+}
   top: 4px;
   right: calc(50% - 22px);
   min-width: 18px;
