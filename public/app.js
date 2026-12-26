@@ -189,12 +189,56 @@
     }
   }
 
+  const HISTORY_CAT_POOL = [
+    "Kategori:Bilim_tarihi",
+    "Kategori:Türk_tarihi",
+    "Kategori:Antik_çağ",
+    "Kategori:Osmanlı_İmparatorluğu_tarihi",
+    "Kategori:Orta_Çağ",
+    "Kategori:Sanayi_Devrimi",
+    "Kategori:Keşifler_tarihi",
+    "Kategori:Tarih"
+  ];
+
+  function isIrrelevantHistoryText(text, year, isSelected) {
+    const s = String(text || "").trim();
+    if (!s || s.length < 18) return true;
+    if (/\b(futbol|basketbol|voleybol|tenis|şampiyona|turnuva|kupası|maçı|eurovision|albüm|şarkı|şarkıcı|dizi|sinema|bölüm|sezonu|transfer|madalya|twitter|tiktok|instagram|youtube|popüler kültür)\b/i.test(s)) {
+      return true;
+    }
+    const yNum = Number(year);
+    if (!isSelected && Number.isFinite(yNum) && yNum > 2016) return true;
+    return false;
+  }
+
+  function pickHighResWikiImage(pg) {
+    if (!pg) return { imageUrl: "", largeImageUrl: "", caption: "" };
+    const orig = pg.originalimage || pg.original || null;
+    const th = pg.thumbnail || null;
+    const cap = pg.description ? `${pg.normalizedtitle || pg.title || ""} — ${pg.description}` : (pg.normalizedtitle || pg.title || "");
+
+    if (th && th.source && hasValidImage(th.source) && (th.width || 0) >= 540 && (th.height || 0) >= 320) {
+      const large = (orig && orig.source && hasValidImage(orig.source) && (orig.width || 0) <= 3800) ? orig.source : th.source;
+      return { imageUrl: th.source, largeImageUrl: large, caption: cap };
+    }
+    if (orig && orig.source && hasValidImage(orig.source)) {
+      const ow = orig.width || 0;
+      const oh = orig.height || 0;
+      if (ow >= 560 && ow <= 3600 && oh >= 340) {
+        return { imageUrl: orig.source, largeImageUrl: orig.source, caption: cap };
+      }
+    }
+    return { imageUrl: "", largeImageUrl: "", caption: "" };
+  }
+
   function mapWikiOtdItems(rawJson, langLabel, kindPairs, mm, dd) {
     const out = [];
     const seen = new Set();
     for (const pair of kindPairs) {
       const arr = (rawJson && rawJson[pair.key]) || [];
+      const isSel = pair.key === "selected";
       for (const el of arr) {
+        if (isIrrelevantHistoryText(el.text, el.year, isSel)) continue;
         const pages = el.pages || [];
         const p0 = pages[0] || {};
         const pageTitle = p0.normalizedtitle || p0.title || "Wikipedia";
@@ -206,19 +250,23 @@
         let largeImageUrl = "";
         let imageCaption = "";
         for (const pg of pages) {
-          if (pg.thumbnail && pg.thumbnail.source) {
-            imageUrl = pg.thumbnail.source;
-            largeImageUrl = (pg.originalimage && pg.originalimage.source) || imageUrl;
-            imageCaption = pg.description ? `${pg.normalizedtitle || ""} — ${pg.description}` : (pg.normalizedtitle || "");
+          const picked = pickHighResWikiImage(pg);
+          if (picked.imageUrl) {
+            imageUrl = picked.imageUrl;
+            largeImageUrl = picked.largeImageUrl;
+            imageCaption = picked.caption;
             break;
           }
         }
         const pageUrl = (p0.content_urls && p0.content_urls.desktop && p0.content_urls.desktop.page) || `https://${langLabel === "EN" ? "en" : "tr"}.wikipedia.org/wiki/Tarihte_bug%C3%BCn`;
         let summary = (p0.extract || el.text || "").replace(/\s+/g, " ").trim();
+        if (summary.length < 45) continue;
         if (summary.length > 260) summary = summary.slice(0, 257).replace(/\s+\S*$/, "") + "...";
         out.push({
           category: "Tarih & Genel Kültür",
           historyKind: pair.label,
+          otdType: pair.key,
+          isSelected: isSel,
           lang: langLabel,
           title: el.year ? `${el.year} — ${el.text}` : el.text,
           eventText: el.text || "",
@@ -264,29 +312,26 @@
       if (resTr.ok) {
         const jTr = await resTr.json();
         const trItems = mapWikiOtdItems(jTr, "TR", [
-          { key: "selected", label: "Öne Çıkanlar" },
-          { key: "events", label: "Tarihte Bugün" },
-          { key: "births", label: "Doğumlar" }
+          { key: "selected", label: "Öne Çıkan Tarih" },
+          { key: "events", label: "Tarihte Bugün" }
         ], mm, dd);
         combined.push(...trItems);
       }
     } catch { }
 
-    const imgCountTr = combined.filter((x) => hasValidImage(x.imageUrl)).length;
-    if (combined.length < 15 || imgCountTr < 10) {
+    if (combined.length < 8) {
       try {
         const resEn = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`);
         if (resEn.ok) {
           const jEn = await resEn.json();
           const enItems = mapWikiOtdItems(jEn, "EN", [
             { key: "selected", label: "Dünya Tarihi" },
-            { key: "events", label: "Olaylar" },
-            { key: "births", label: "Kişiler" }
+            { key: "events", label: "Tarihi Olay" }
           ], mm, dd);
           const existingTitles = new Set(combined.map((x) => `${x.year}::${(x.pageTitle || "").toLowerCase()}`));
           enItems.forEach((ei) => {
             const k = `${ei.year}::${(ei.pageTitle || "").toLowerCase()}`;
-            if (!existingTitles.has(k) && hasValidImage(ei.imageUrl)) {
+            if (!existingTitles.has(k)) {
               existingTitles.add(k);
               combined.push(ei);
             }
@@ -299,9 +344,12 @@
       combined = state.briefing.history.items;
     }
 
-    const withImg = combined.filter((x) => hasValidImage(x.imageUrl));
-    const withoutImg = combined.filter((x) => !hasValidImage(x.imageUrl));
-    const prioritized = [...withImg.slice(0, 22), ...withoutImg.slice(0, 8)].slice(0, 30);
+    combined.sort((a, b) => {
+      const aScore = (hasValidImage(a.imageUrl) ? 2 : 0) + (a.isSelected ? 1 : 0);
+      const bScore = (hasValidImage(b.imageUrl) ? 2 : 0) + (b.isSelected ? 1 : 0);
+      return bScore - aScore;
+    });
+    const prioritized = combined.slice(0, 30);
 
     state.liveHistory = prioritized;
     if (force) state.liveHistoryExtras = [];
@@ -318,44 +366,53 @@
   async function loadMoreHistoryItems() {
     if (state.historyLoadingMore) return;
     state.historyLoadingMore = true;
-    state.historyVisibleCount = Math.min(35, (state.historyVisibleCount || 14) + 8);
-    showToast("Yeni tarih ve kültür özetleri getiriliyor...");
+    state.historyVisibleCount = Math.min(40, (state.historyVisibleCount || 14) + 8);
+    showToast("Seçilmiş Wikipedia tarih maddeleri yükleniyor...");
 
     const fetchedExtras = [];
-    const requests = [0, 1, 2].map(async () => {
-      try {
-        const res = await fetch(`https://tr.wikipedia.org/api/rest_v1/page/random/summary?t=${Date.now()}_${Math.random()}`);
-        if (!res.ok) return null;
-        const j = await res.json();
-        if (!j || j.type !== "standard" || !j.extract || j.extract.length < 75) return null;
-        const sum = j.extract.length > 260 ? j.extract.slice(0, 257).replace(/\s+\S*$/, "") + "..." : j.extract;
-        return {
-          category: "Tarih & Genel Kültür",
-          historyKind: "Rastgele Kültür Keşfi",
-          title: j.title || "Wikipedia Kültür",
-          summary: sum,
-          source: "Wikipedia Keşif",
-          pubDisplay: todayKey(),
-          url: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || "https://tr.wikipedia.org",
-          imageUrl: (j.thumbnail && j.thumbnail.source) || "",
-          largeImageUrl: (j.originalimage && j.originalimage.source) || (j.thumbnail && j.thumbnail.source) || "",
-          imageCaption: j.description ? `${j.title} — ${j.description}` : (j.title || ""),
-          pageTitle: j.title || ""
-        };
-      } catch { return null; }
-    });
+    const dayNum = Math.floor(Date.now() / 86400000);
+    const catIdx = (dayNum + (state.historyCatOffset || 0)) % HISTORY_CAT_POOL.length;
+    state.historyCatOffset = (state.historyCatOffset || 0) + 1;
+    const targetCat = HISTORY_CAT_POOL[catIdx];
 
-    const results = await Promise.all(requests);
-    const seenUrls = new Set([
-      ...(state.liveHistory || []).map((x) => x.url),
-      ...(state.liveHistoryExtras || []).map((x) => x.url)
-    ]);
-    results.forEach((item) => {
-      if (item && item.url && !seenUrls.has(item.url)) {
-        seenUrls.add(item.url);
-        fetchedExtras.push(item);
+    try {
+      const apiUrl = `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent(targetCat)}&gcmlimit=20&gcmnamespace=0&prop=extracts|pageimages|info&exintro=1&explaintext=1&exchars=260&piprop=thumbnail|original&pithumbsize=960&inprop=url&format=json&origin=*`;
+      const res = await fetch(apiUrl);
+      if (res.ok) {
+        const j = await res.json();
+        const pages = Object.values((j && j.query && j.query.pages) || {});
+        const cleanCatLabel = targetCat.replace(/^Kategori:/, "").replace(/_/g, " ");
+        const seenUrls = new Set([
+          ...(state.liveHistory || []).map((x) => x.url),
+          ...(state.liveHistoryExtras || []).map((x) => x.url)
+        ]);
+        const shuffled = seededShuffle(pages, `${todayKey()}#${state.historyCatOffset}`);
+        for (const pg of shuffled) {
+          if (fetchedExtras.length >= 6) break;
+          const ext = (pg.extract || "").replace(/\s+/g, " ").trim();
+          const pageUrl = pg.fullurl || `https://tr.wikipedia.org/?curid=${pg.pageid}`;
+          if (!ext || ext.length < 85 || seenUrls.has(pageUrl)) continue;
+          if (/^(Kategori|Liste|Şablon|Dosya|Wikipedia)/i.test(pg.title || "")) continue;
+          const img = pickHighResWikiImage(pg);
+          if (!img.imageUrl) continue;
+          seenUrls.add(pageUrl);
+          const sum = ext.length > 250 ? ext.slice(0, 247).replace(/\s+\S*$/, "") + "..." : ext;
+          fetchedExtras.push({
+            category: "Tarih & Genel Kültür",
+            historyKind: cleanCatLabel,
+            title: pg.title,
+            summary: sum,
+            source: `Wikipedia (${cleanCatLabel})`,
+            pubDisplay: todayKey(),
+            url: pageUrl,
+            imageUrl: img.imageUrl,
+            largeImageUrl: img.largeImageUrl,
+            imageCaption: img.caption,
+            pageTitle: pg.title
+          });
+        }
       }
-    });
+    } catch { }
 
     if (fetchedExtras.length) {
       state.liveHistoryExtras = [...(state.liveHistoryExtras || []), ...fetchedExtras];
@@ -368,6 +425,8 @@
           randomExtras: state.liveHistoryExtras
         }));
       } catch { }
+    } else {
+      showToast("Bu tarih kategorisinde yeni görselli madde bulunamadı.");
     }
     state.historyLoadingMore = false;
     preserveScrollRender();
@@ -1378,7 +1437,21 @@
   }
 
   function hasValidImage(url) {
-    return !!(url && typeof url === "string" && /^https?:\/\//i.test(url.trim()));
+    if (!url || typeof url !== "string") return false;
+    const u = url.trim();
+    if (!/^https?:\/\//i.test(u)) return false;
+    const low = u.toLowerCase();
+    if (/(1x1|pixel|spacer|blank\.gif|favicon|\.svg(\?|$)|flag_of_|coat_of_arms|emblem_of|seal_of|commons-logo|locator_map|map_of|blank_|placeholder|no-image|no_image|default-thumb|avatar|sprite)/i.test(low)) {
+      return false;
+    }
+    if (/\/ace\/ws\/(?:1\d\d|2\d\d|3\d\d|4\d\d)\/|\/width\/(?:1\d\d|2\d\d|3\d\d|4\d\d)\/|\/(?:[1-9]\d|[1-4]\d\d)px-/i.test(low)) {
+      return false;
+    }
+    const dimM = low.match(/-(\d{2,4})x(\d{2,4})\.(?:jpe?g|png|webp)(?:\?|$)/);
+    if (dimM && (Number(dimM[1]) < 500 || Number(dimM[2]) < 280)) {
+      return false;
+    }
+    return true;
   }
 
   function renderHeroMediaHtml(imageUrl, altText) {
@@ -1386,7 +1459,7 @@
     return `
       <div class="hero-media">
         <div class="media-shimmer"></div>
-        <img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){this.parentElement.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="this.parentElement.remove();" />
+        <img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<500||this.naturalHeight<260||(this.naturalWidth/Math.max(1,this.naturalHeight))>3.2){this.parentElement.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="this.parentElement.remove();" />
       </div>
     `;
   }
@@ -3240,6 +3313,12 @@
         render();
       });
     });
+    requestAnimationFrame(() => {
+      const activeTab = bar.querySelector(".cat-tab.active");
+      if (activeTab && typeof activeTab.scrollIntoView === "function") {
+        activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    });
   }
 
   function buildFallbackWeeklyFromSnapshot(b) {
@@ -3581,6 +3660,8 @@
     const tips = STATIC.stockTips || [];
     const dayIdx = new Date().getDate() + new Date().getMonth() * 31;
     const tip = tips.length ? tips[dayIdx % tips.length] : null;
+    const cleanTipTitle = tip ? String(tip.title || "").replace(/^\d+\.\s*/, "").trim() : "Borsa Temel İlkesi";
+    const cleanTipBody = tip ? formatReelsSummary(tip.summary, 150) : "Piyasa göstergeleri ve günlük borsa prensipleri.";
     const signals = STATIC.marketSignals || [];
     const sig = signals.length ? signals[dayIdx % signals.length] : null;
     const liveInsight = buildDynamicMarketInsight(m);
@@ -3592,10 +3673,11 @@
       openAttr: "data-open-fin-guide",
       openVal: "tips",
       label: "Piyasa Özeti",
-      timeMeta: "Canlı Veriler",
+      timeMeta: "Canlı Göstergeler",
       readMin: 1,
-      title: tip ? tip.title : "Borsada Temel Yatırım İlkeleri",
-      summary: tip ? formatReelsSummary(tip.summary, 180) : "Piyasa göstergeleri ve günlük borsa prensipleri.",
+      title: "Piyasa Özeti & Günün Borsa Notu",
+      tipTitle: cleanTipTitle,
+      summary: cleanTipBody,
       whyImportant: liveInsight || fallbackWhy,
       imageUrl: "",
       gradCls: "grad-finance",
@@ -3604,12 +3686,13 @@
     };
   }
 
-  function buildSurprisePool(b) {
+  function buildSurprisePool(b, onlyHistory = false) {
     const pool = [];
     const dailyQs = buildTodayQuizQuestions();
     const seenQIds = new Set();
     const quizzes = [];
     dailyQs.forEach((q) => {
+      if (onlyHistory && !/tarih/i.test(`${q.tag || ""} ${q.category || ""}`)) return;
       if (q && q.id && !seenQIds.has(q.id)) {
         seenQIds.add(q.id);
         quizzes.push({
@@ -3629,12 +3712,13 @@
     });
 
     const facts = [];
-    const liveHist = getCombinedLiveHistoryItems().filter((h) => hasValidImage(h.imageUrl) || h.summary);
+    const liveHist = getCombinedLiveHistoryItems().filter((h) => h.isSelected || hasValidImage(h.imageUrl));
     const chosenFacts = seededShuffle(liveHist, `${todayKey()}#facts`).slice(0, 4);
     chosenFacts.forEach((h) => {
-      facts.push(makeArticleReelSlide(h, { labelOverride: h.otdType === "births" ? "Biliyor Muydun? · Doğumlar" : "Tarihte Bugün · Kültür" }));
+      facts.push(makeArticleReelSlide(h, { labelOverride: h.historyKind || "Tarihte Bugün · Kültür" }));
     });
 
+    if (onlyHistory) return quizzes;
     const maxLen = Math.max(quizzes.length, facts.length);
     for (let i = 0; i < maxLen; i++) {
       if (quizzes[i]) pool.push(quizzes[i]);
@@ -3694,15 +3778,16 @@
       } else if (catFilter === "tarih_kultur") {
         const allHist = getCombinedLiveHistoryItems()
           .filter((it) => !state.unreadOnly || !isCardReadToday(cardKey(it)));
-        slides = allHist.map((it) => makeArticleReelSlide(it, { labelOverride: it.category || "Tarih & Kültür" }));
-        const withSurprise = injectSurpriseSlides(slides, surprisePool, 6);
+        slides = allHist.map((it) => makeArticleReelSlide(it, { labelOverride: it.historyKind || "Tarih & Kültür" }));
+        const historyQuizzes = buildSurprisePool(b, true);
+        const withSurprise = injectSurpriseSlides(slides, historyQuizzes, 6);
         withSurprise.push({
           slideType: "load_more_history",
           ck: "",
           label: "Tarih & Kültür Keşfet",
           gradCls: "grad-history",
           imageUrl: "",
-          title: "Tarih & Kültür Akışını Genişlet",
+          title: "Tarih & Kültür Keşfine Devam Et",
           count: allHist.length
         });
         return withSurprise;
@@ -3850,7 +3935,7 @@
     const hasImg = hasValidImage(slide.imageUrl);
     const bgHtml = `
       <div class="reel-fallback-bg ${slide.gradCls || "grad-quiz"}"></div>
-      ${hasImg ? `<img class="reel-bg-img" src="${escapeHtml(slide.imageUrl.trim())}" alt="${escapeHtml(slide.title || slide.label || "")}" loading="${idx < 2 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){this.remove();return;}this.classList.add('loaded');" onerror="this.remove();" />` : ""}
+      ${hasImg ? `<img class="reel-bg-img" src="${escapeHtml(slide.imageUrl.trim())}" alt="${escapeHtml(slide.title || slide.label || "")}" loading="${idx < 2 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth<520||this.naturalHeight<300||(this.naturalWidth/Math.max(1,this.naturalHeight))>3.2||(this.naturalWidth/Math.max(1,this.naturalHeight))<0.4){const rc=this.closest('.reel-card');this.remove();if(rc)rc.classList.add('is-no-photo');return;}this.classList.add('loaded');" onerror="const rc=this.closest('.reel-card');this.remove();if(rc)rc.classList.add('is-no-photo');" />` : ""}
       <div class="reel-scrim"></div>
     `;
 
@@ -3865,9 +3950,9 @@
             </div>
             <div class="reel-glass-card">
               <h2 class="reel-title" style="font-size:1.35rem;">Tarih &amp; Genel Kültür Keşfine Devam Et</h2>
-              <p class="reel-summary">Bugünün Tarihte Bugün olaylarının ve rastgele Wikipedia kültür özetlerinin devamını canlı çekebilirsin.</p>
+              <p class="reel-summary">Bugünün Tarihte Bugün olayları ile seçilmiş Wikipedia tarih ve bilim tarihi maddelerini canlı yükleyebilirsin.</p>
               <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
-                <button class="reel-btn-glass" id="loadMoreHistoryBtn" ${state.historyLoadingMore ? "disabled" : ""}>${state.historyLoadingMore ? "Yükleniyor..." : "Daha Fazla Yükle (+5)"}</button>
+                <button class="reel-btn-glass" id="loadMoreHistoryBtn" ${state.historyLoadingMore ? "disabled" : ""}>${state.historyLoadingMore ? "Yükleniyor..." : "Daha Fazla Tarih Yükle (+6)"}</button>
                 <button class="reel-btn-glass" id="refreshOtdBtn">${SVG_REFRESH} Bugünü Yenile</button>
               </div>
             </div>
@@ -3996,13 +4081,15 @@
       const m = slide.markets || {};
       const boxes = [];
       (m.currencies || []).forEach((c) => {
-        boxes.push({ lbl: c.code, val: `${c.price.toFixed(2)} ₺`, sub: c.source, url: c.url });
+        boxes.push({ lbl: c.code, val: `${c.price.toFixed(2)} ₺`, sub: c.source, cls: "", url: c.url });
       });
       if (m.gold) {
-        boxes.push({ lbl: "GRAM ALTIN", val: `${m.gold.gramTry.toLocaleString("tr-TR")} ₺`, sub: `${m.gold.change >= 0 ? "+" : ""}${m.gold.change}%`, url: m.gold.url });
+        const gc = Number(m.gold.change || 0);
+        boxes.push({ lbl: "GRAM ALTIN", val: `${m.gold.gramTry.toLocaleString("tr-TR")} ₺`, sub: `${gc >= 0 ? "▲ +" : "▼ "}${gc}%`, cls: gc >= 0 ? "is-up" : "is-down", url: m.gold.url });
       }
       if (m.bist) {
-        boxes.push({ lbl: "BIST 100", val: `${m.bist.price.toLocaleString("tr-TR")}`, sub: `${m.bist.change >= 0 ? "+" : ""}${m.bist.change}%`, url: m.bist.url });
+        const bc = Number(m.bist.change || 0);
+        boxes.push({ lbl: "BIST 100", val: `${m.bist.price.toLocaleString("tr-TR")}`, sub: `${bc >= 0 ? "▲ +" : "▼ "}${bc}%`, cls: bc >= 0 ? "is-up" : "is-down", url: m.bist.url });
       }
       return `
         <article class="reel-card is-centered is-no-photo" data-reel-idx="${idx}" data-open-fin-guide="tips">
@@ -4010,20 +4097,20 @@
           <div class="reel-body" style="padding-right:76px;">
             <div class="reel-meta-row">
               <span class="reel-pill reel-pill-teal">${escapeHtml(slide.label)}</span>
-              <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · 1 dk</span>
+              <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)}</span>
             </div>
-            <h2 class="reel-title">${escapeHtml(slide.title)}</h2>
+            <h2 class="reel-title" style="font-size:1.32rem;">${escapeHtml(slide.title)}</h2>
             ${boxes.length ? `
               <div class="reel-market-grid">
                 ${boxes.slice(0, 4).map((bx) => `
                   <a class="reel-market-box" href="${escapeHtml(bx.url)}" target="_blank" rel="noopener noreferrer">
                     <div class="reel-market-lbl">${escapeHtml(bx.lbl)}</div>
                     <div class="reel-market-val">${escapeHtml(bx.val)}</div>
-                    <div class="reel-market-sub">${escapeHtml(bx.sub)}</div>
+                    <div class="reel-market-sub ${bx.cls}">${escapeHtml(bx.sub)}</div>
                   </a>`).join("")}
               </div>` : `<div class="reel-why">Piyasa verileri şu an güncellenemedi.</div>`}
-            <p class="reel-summary" style="-webkit-line-clamp:3;">${escapeHtml(slide.summary)}</p>
-            ${slide.whyImportant ? `<div class="reel-why"><strong>Neden Önemli?</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+            ${slide.tipTitle ? `<div class="reel-why" style="border-left-color:#818CF8;"><strong style="color:#A5B4FC;">${escapeHtml(slide.tipTitle)}:</strong> ${escapeHtml(slide.summary)}</div>` : ""}
+            ${slide.whyImportant ? `<div class="reel-why"><strong>Piyasa Notu:</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
           </div>
           ${renderReelRailHtml({
             readKey: slide.ck,

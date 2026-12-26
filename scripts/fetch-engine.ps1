@@ -219,6 +219,15 @@ function Test-ValidImageUrl([string]$Url) {
     $low = $u.ToLowerInvariant()
     if ($low -match '(1x1|pixel|spacer|blank\.gif|feedburner|doubleclick|favicon|\.svg(\?|$)|googleusercontent\.com/proxy)') { return $false }
     if ($low -match 'news\.google\.com') { return $false }
+    if ($low -match '(flag_of_|coat_of_arms|emblem_of|seal_of|commons-logo|locator_map|map_of|blank_|placeholder|no-image|no_image|default-thumb|avatar|sprite)') { return $false }
+    if ($low -match '/ace/ws/(?:1\d\d|2\d\d|3\d\d|4\d\d)/' -or $low -match '/width/(?:1\d\d|2\d\d|3\d\d|4\d\d)/') { return $false }
+    if ($low -match '/(?:[1-9]\d|[1-4]\d\d)px-') { return $false }
+    $dimMatch = [System.Text.RegularExpressions.Regex]::Match($low, '-(?<w>\d{2,4})x(?<h>\d{2,4})\.(?:jpe?g|png|webp)(?:\?|$)')
+    if ($dimMatch.Success) {
+        $mw = [int]$dimMatch.Groups["w"].Value
+        $mh = [int]$dimMatch.Groups["h"].Value
+        if ($mw -lt 500 -or $mh -lt 280) { return $false }
+    }
     return $true
 }
 
@@ -226,25 +235,32 @@ function Extract-RssImage($ItemNode, [string]$RawHtml) {
     # 1. media:content (prefer largest width or image medium)
     $mediaNodes = $ItemNode.SelectNodes("*[local-name()='content' and @url]")
     if ($mediaNodes) {
+        $bestUrl = ""
+        $bestW = -1
         foreach ($mn in $mediaNodes) {
             $u = $mn.Attributes["url"].Value
             $med = if ($mn.Attributes["medium"]) { $mn.Attributes["medium"].Value } else { "" }
             $tp = if ($mn.Attributes["type"]) { $mn.Attributes["type"].Value } else { "" }
+            $mw = 0
+            if ($mn.Attributes["width"]) { [void][int]::TryParse($mn.Attributes["width"].Value, [ref]$mw) }
+            if ($mw -gt 0 -and $mw -lt 500) { continue }
             if (($med -eq "image" -or $tp -like "image/*" -or $u -match '\.(jpe?g|png|webp)(\?|$)') -and (Test-ValidImageUrl $u)) {
-                return $u.Trim()
+                if ($mw -gt $bestW) {
+                    $bestW = $mw
+                    $bestUrl = $u.Trim()
+                }
             }
         }
-        foreach ($mn in $mediaNodes) {
-            $u = $mn.Attributes["url"].Value
-            if (Test-ValidImageUrl $u) { return $u.Trim() }
-        }
+        if ($bestUrl) { return $bestUrl }
     }
 
-    # 2. media:thumbnail
+    # 2. media:thumbnail (only if width >= 500 or valid HD url)
     $thumbNode = $ItemNode.SelectSingleNode("*[local-name()='thumbnail' and @url]")
     if ($thumbNode) {
+        $tw = 0
+        if ($thumbNode.Attributes["width"]) { [void][int]::TryParse($thumbNode.Attributes["width"].Value, [ref]$tw) }
         $u = $thumbNode.Attributes["url"].Value
-        if (Test-ValidImageUrl $u) { return $u.Trim() }
+        if (($tw -eq 0 -or $tw -ge 500) -and (Test-ValidImageUrl $u)) { return $u.Trim() }
     }
 
     # 3. RSS enclosure
@@ -361,7 +377,6 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
 
         $title = Clean-ClickbaitTitle $rawTitle
         if ([string]::IsNullOrWhiteSpace($title)) { continue }
-        if ($title -match '^(Latest news|Breaking news|Top stories|World news|Home\s*[-|]?)$') { continue }
 
         $linkNode = $item.SelectSingleNode("link | *[local-name()='link']")
         $link = ""
@@ -393,7 +408,7 @@ function Parse-BriefingRss([string]$XmlText, [string]$SourceName, [string]$Categ
         $descNode = $item.SelectSingleNode("description | *[local-name()='summary'] | *[local-name()='content']")
         $rawDesc = if ($descNode) { $descNode.InnerText } else { "" }
         $imageUrl = Extract-RssImage $item $rawDesc
-        if (-not $imageUrl -and $Script:OgFetchCount -lt 22) {
+        if (-not $imageUrl -and $Script:OgFetchCount -lt 48) {
             if ($link -notlike "*news.google.com*") {
                 $Script:OgFetchCount++
                 $imageUrl = Fetch-OgImage $link
@@ -626,9 +641,16 @@ function Fetch-WikipediaOnThisDayAndQuiz {
         $rawPool = New-Object System.Collections.ArrayList
         $seenPages = @{}
         $addList = {
-            param($arr, [string]$kindLabel)
+            param($arr, [string]$kindLabel, [bool]$isSelectedList)
             if (-not $arr) { return }
             foreach ($el in $arr) {
+                $evText = [string]$el.text
+                if ([string]::IsNullOrWhiteSpace($evText)) { continue }
+                $folded = Fold-Turkish $evText
+                if ($folded -match '\b(futbol|basketbol|voleybol|tenis|sampiyona|turnuva|kupasi|maci|eurovision|album|sarki|sarkici|dizi|sinema|bolum|sezonu|transfer|madalya|twitter|tiktok|instagram|youtube)\b') { continue }
+                $yrCheck = 0
+                if (-not $isSelectedList -and [int]::TryParse([string]$el.year, [ref]$yrCheck) -and $yrCheck -gt 2016) { continue }
+
                 $pageUrl = "https://tr.wikipedia.org/wiki/Tarihte_bug%C3%BCn"
                 $pageTitle = "Wikipedia"
                 $extract = ""
@@ -641,11 +663,29 @@ function Fetch-WikipediaOnThisDayAndQuiz {
                     if ($p.content_urls -and $p.content_urls.desktop) { $pageUrl = $p.content_urls.desktop.page }
                     if ($p.extract) { $extract = $p.extract }
                     foreach ($pg in $el.pages) {
+                        if ($pg.originalimage -and $pg.originalimage.source) {
+                            $candUrl = [string]$pg.originalimage.source
+                            $cw = 0; $ch = 0
+                            if ($pg.originalimage.width) { $cw = [int]$pg.originalimage.width }
+                            if ($pg.originalimage.height) { $ch = [int]$pg.originalimage.height }
+                            if ((Test-ValidImageUrl $candUrl) -and $cw -ge 560 -and $cw -le 3600 -and $ch -ge 340) {
+                                $thumbUrl = $candUrl
+                                $origUrl = $candUrl
+                                $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
+                                break
+                            }
+                        }
                         if (-not $thumbUrl -and $pg.thumbnail -and $pg.thumbnail.source) {
-                            $thumbUrl = $pg.thumbnail.source
-                            $origUrl = if ($pg.originalimage -and $pg.originalimage.source) { $pg.originalimage.source } else { $thumbUrl }
-                            $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
-                            break
+                            $tUrl = [string]$pg.thumbnail.source
+                            $tw = 0; $th = 0
+                            if ($pg.thumbnail.width) { $tw = [int]$pg.thumbnail.width }
+                            if ($pg.thumbnail.height) { $th = [int]$pg.thumbnail.height }
+                            if ((Test-ValidImageUrl $tUrl) -and $tw -ge 540 -and $th -ge 320) {
+                                $thumbUrl = $tUrl
+                                $origUrl = $tUrl
+                                $caption = if ($pg.description) { "$($pg.normalizedtitle) - $($pg.description)" } elseif ($pg.normalizedtitle) { $pg.normalizedtitle } else { "" }
+                                break
+                            }
                         }
                     }
                 }
@@ -653,10 +693,12 @@ function Fetch-WikipediaOnThisDayAndQuiz {
                 if ($seenPages.ContainsKey($dedupKey)) { continue }
                 $seenPages[$dedupKey] = $true
                 $summary = if ($extract) { $extract } else { $Script:Strings.historyWikiSummary }
+                if ($summary.Length -lt 45) { continue }
                 if ($summary.Length -gt 240) { $summary = $summary.Substring(0, 237) + "..." }
                 [void]$rawPool.Add([PSCustomObject]@{
-                        hasImg    = [bool]$thumbUrl
-                        itemObj   = @{
+                        isSelected = $isSelectedList
+                        hasImg     = [bool]$thumbUrl
+                        itemObj    = @{
                             category      = $Script:Strings.historyCategory
                             historyKind   = $kindLabel
                             title         = "$($el.year) - $($el.text)"
@@ -678,11 +720,10 @@ function Fetch-WikipediaOnThisDayAndQuiz {
             }
         }
 
-        & $addList $raw.selected "Tarihte Bugun"
-        & $addList $raw.events "Tarihte Bugun"
-        & $addList $raw.births "Dogumlar"
+        & $addList $raw.selected "Tarihte Bugun" $true
+        & $addList $raw.events "Tarihte Bugun" $false
 
-        $prioritized = @($rawPool | Sort-Object -Property @{ Expression = { if ($_.hasImg) { 0 } else { 1 } } } | Select-Object -First 28)
+        $prioritized = @($rawPool | Sort-Object -Property @{ Expression = { if ($_.hasImg -and $_.isSelected) { 0 } elseif ($_.hasImg) { 1 } elseif ($_.isSelected) { 2 } else { 3 } } } | Select-Object -First 28)
         foreach ($entry in $prioritized) {
             [void]$events.Add($entry.itemObj)
             $el = $entry.rawEl
@@ -990,7 +1031,7 @@ function Fetch-DossierWikiImages {
 
 function Test-IsTurkeyTopic([string]$Title, [string]$Summary) {
     $folded = Fold-Turkish "$Title $Summary"
-    $trPattern = '\b(turkiye|turk|ankara|istanbul|izmir|bursa|antalya|adana|konya|diyarbakir|trabzon|gaziantep|tbmm|erdogan|imamoglu|chp|ak parti|mhp|dem parti|iyi parti|tcmb|merkez bankasi|bist|lira|aym|yargitay|cezaevi|kahraman|deprem|resmi gazete|afad|rtuk|tubitak|aselsan|tsk|msb|mgk|valilik)\b'
+    $trPattern = '\b(turkiye|turk|ankara|istanbul|izmir|bursa|antalya|adana|konya|diyarbakir|trabzon|tbmm|meclis|erdogan|imamoglu|ozel|chp|ak parti|mhp|dem parti|iyi parti|tcmb|merkez bankasi|bist|lira|enflasyon|anayasa|yargi|yargitay|aym|cezaevi|kahraman|deprem|resmi gazete|bakanlik|milli egitim|icisleri|disisleri|savunma|tsk|msb|mgk|belediye|valilik)\b'
     return [System.Text.RegularExpressions.Regex]::IsMatch($folded, $trPattern)
 }
 
@@ -1010,19 +1051,19 @@ function Build-GundemSection {
                     $resolvedRegion = if (Test-IsTurkeyTopic $it.title $it.summary) { "turkiye" } else { "dunya" }
                     $resolvedLabel = if ($resolvedRegion -eq "turkiye") { $Script:Strings.gundemTurkiyeLabel } else { $Script:Strings.gundemDunyaLabel }
                     [void]$allRaw.Add([PSCustomObject]@{
-                        region      = $resolvedRegion
-                        regionLabel = $resolvedLabel
-                        category    = $resolvedLabel
-                        title       = $it.title
-                        summary     = $it.summary
-                        source      = $it.source
-                        url         = $it.url
-                        imageUrl    = $it.imageUrl
-                        pubIso      = $it.pubIso
-                        pubDisplay  = $it.pubDisplay
-                        epistemic   = $it.epistemic
-                        tokens      = $it.tokens
-                    })
+                            region      = $resolvedRegion
+                            regionLabel = $resolvedLabel
+                            category    = $resolvedLabel
+                            title       = $it.title
+                            summary     = $it.summary
+                            source      = $it.source
+                            url         = $it.url
+                            imageUrl    = $it.imageUrl
+                            pubIso      = $it.pubIso
+                            pubDisplay  = $it.pubDisplay
+                            epistemic   = $it.epistemic
+                            tokens      = $it.tokens
+                        })
                 }
             }
         }
