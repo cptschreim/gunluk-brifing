@@ -605,20 +605,38 @@
     let cat = item.category || "";
     if (cat === "Türkiye" || item.region === "turkiye") cat = "Türkiye Siyaseti & Gündem";
     else if (cat === "Dünya" || item.region === "dunya") cat = "Dünya Siyaseti & Gündem";
-    const targetCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans"];
+    const targetCats = ["Bilim", "Türkiye Siyaseti & Gündem", "Dünya Siyaseti & Gündem", "Finans", "Futbol"];
     if (!targetCats.includes(cat)) return null;
 
-    const text = `${item.title || ""} ${item.summary || ""}`.toLowerCase();
+    const text = `${item.title || ""} ${item.summary || ""}`.toLocaleLowerCase("tr-TR");
+    const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const rules = STATIC.contextRules || [];
+    let bestRule = null;
+    let bestScore = 0;
+
     for (const r of rules) {
-      if (r.keywords.some((kw) => text.includes(kw))) {
-        return {
-          conceptTitle: r.conceptTitle,
-          whyImportant: r.whyImportant,
-          background: r.background,
-          crossConnection: r.crossConnection || ""
-        };
+      let score = 0;
+      for (const kw of r.keywords) {
+        const cleanKw = kw.trim().toLocaleLowerCase("tr-TR");
+        if (!cleanKw) continue;
+        const pat = new RegExp(`(?:^|[^a-z0-9çğıöşü])${escRe(cleanKw)}(?:[^a-z0-9çğıöşü]|$)`);
+        if (pat.test(text)) {
+          score += cleanKw.includes(" ") ? 2 : 1;
+        }
       }
+      if (score > bestScore) {
+        bestScore = score;
+        bestRule = r;
+      }
+    }
+
+    if (bestRule) {
+      return {
+        conceptTitle: bestRule.conceptTitle,
+        whyImportant: bestRule.whyImportant,
+        background: bestRule.background,
+        crossConnection: bestRule.crossConnection || ""
+      };
     }
     return (STATIC.defaultContextByCategory && STATIC.defaultContextByCategory[cat]) || null;
   }
@@ -1670,11 +1688,15 @@
 
     const tryLookup = (tok) => {
       if (lex[tok]) return tok;
+      if (tok.endsWith("ies") && lex[tok.slice(0, -3) + "y"]) return tok.slice(0, -3) + "y";
+      if (tok.endsWith("ied") && lex[tok.slice(0, -3) + "y"]) return tok.slice(0, -3) + "y";
       if (tok.endsWith("s") && lex[tok.slice(0, -1)]) return tok.slice(0, -1);
       if (tok.endsWith("es") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
       if (tok.endsWith("ed") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
       if (tok.endsWith("ed") && lex[tok.slice(0, -1)]) return tok.slice(0, -1);
       if (tok.endsWith("ing") && lex[tok.slice(0, -3)]) return tok.slice(0, -3);
+      if (tok.endsWith("ing") && lex[tok.slice(0, -3) + "e"]) return tok.slice(0, -3) + "e";
+      if (tok.endsWith("ly") && lex[tok.slice(0, -2)]) return tok.slice(0, -2);
       return null;
     };
 
@@ -2844,6 +2866,27 @@
     };
   }
 
+  function buildDynamicMarketInsight(m) {
+    if (!m || !m.ok) return "";
+    const parts = [];
+    if (m.bist) {
+      const ch = Number(m.bist.change || 0);
+      if (ch >= 1.0) parts.push(`BIST 100 bugün +%${ch} artışla alıcılı seyrediyor.`);
+      else if (ch <= -1.0) parts.push(`BIST 100 bugün %${ch} gerileyerek temkinli fiyatlanıyor.`);
+      else parts.push(`BIST 100 endeksi %${ch >= 0 ? "+" : ""}${ch} ile yatay bantta dengeleniyor.`);
+    }
+    if (m.gold) {
+      const gch = Number(m.gold.change || 0);
+      if (gch >= 0.8) parts.push("Küresel ons altındaki yükseliş güvenli liman talebini yansıtıyor.");
+      else if (gch <= -0.8) parts.push("Ons altındaki geri çekilme kâr realizasyonu veya risk iştahı artışına işaret ediyor.");
+    }
+    const usd = (m.currencies || []).find((c) => c.code === "USD/TRY");
+    if (usd && m.gold) {
+      parts.push(`USD/TRY ${usd.price.toFixed(2)} ₺ ve gram altın ${m.gold.gramTry.toLocaleString("tr-TR")} ₺ seviyesinde.`);
+    }
+    return parts.join(" ");
+  }
+
   function makeMarketsReelSlide(b) {
     const m = b.markets || { ok: false };
     const tips = STATIC.stockTips || [];
@@ -2851,6 +2894,8 @@
     const tip = tips.length ? tips[dayIdx % tips.length] : null;
     const signals = STATIC.marketSignals || [];
     const sig = signals.length ? signals[dayIdx % signals.length] : null;
+    const liveInsight = buildDynamicMarketInsight(m);
+    const fallbackWhy = sig ? `${sig.label}: ${firstSentence(sig.effect, 110)}` : "";
     return {
       slideType: "markets",
       markets: m,
@@ -2862,7 +2907,7 @@
       readMin: 1,
       title: tip ? tip.title : "Borsada Temel Yatırım İlkeleri",
       summary: tip ? formatReelsSummary(tip.summary, 180) : "Piyasa göstergeleri ve günlük borsa prensipleri.",
-      whyImportant: sig ? `${sig.label}: ${firstSentence(sig.effect, 110)}` : "",
+      whyImportant: liveInsight || fallbackWhy,
       imageUrl: "",
       gradCls: "grad-finance",
       source: "ECB / Yahoo Finance",
