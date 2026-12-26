@@ -1662,3 +1662,32 @@ body.is-reels-mode .bnav-badge { background: #4FD1C5; color: #091316; }
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.en-word-mark {
+  background: rgba(79, 209, 197, 0.24);
+  color: #99F6E4;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border-bottom: 1.5px solid #4FD1C5;
+}
+
+.en-vocab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.en-vocab-chip {
+  appearance: none;
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  background: rgba(15, 23, 42, 0.56);
+  color: #E2E8F0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.en-vocab-chip strong { color: #5EEAD4; text-transform: capitalize; }

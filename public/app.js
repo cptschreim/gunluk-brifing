@@ -574,19 +574,19 @@
     render();
   }
 
-  function saveToConceptNotebook(title, summary, category = "Genel") {
+  function saveToConceptNotebook(title, summary, category = "Genel", skipRender = false) {
     const cleanTitle = (title || "").trim();
     const cleanSum = (summary || "").trim();
     if (!cleanTitle || !cleanSum) {
       showToast("Lütfen kavram başlığı ve açıklaması girin.");
-      return;
+      return false;
     }
     const exists = (state.user.conceptNotebook || []).some(
       (c) => c.title.toLowerCase() === cleanTitle.toLowerCase()
     );
     if (exists) {
       showToast("Bu kavram zaten Kavram Defterinizde mevcut.");
-      return;
+      return false;
     }
     const tk = todayKey();
     state.user.conceptNotebook.unshift({
@@ -600,7 +600,8 @@
     });
     saveUserProgress();
     showToast("Kavram Defterine eklendi (aralıklı tekrar aktif)!");
-    render();
+    if (!skipRender) render();
+    return true;
   }
 
   function getArticleContext(item) {
@@ -3300,6 +3301,44 @@
     `;
   }
 
+  function highlightEnglishWordHtml(sentence, word, surface) {
+    const raw = String(sentence || "");
+    if (!raw) return "";
+    const terms = [surface, word].filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if (!terms.length) return escapeHtml(raw);
+    const re = new RegExp(`(\\b(?:${terms.join("|")})[a-z]*\\b)`, "gi");
+    const parts = raw.split(re);
+    let highlightedOnce = false;
+    return parts.map((p, idx) => {
+      if (idx % 2 === 1 && !highlightedOnce) {
+        highlightedOnce = true;
+        return `<mark class="en-word-mark">${escapeHtml(p)}</mark>`;
+      }
+      return escapeHtml(p);
+    }).join("");
+  }
+
+  function detectEnglishSlideMeta(slide) {
+    if (!slide || !slide.item) return { isEn: false, words: [] };
+    const src = (slide.source || "").toLowerCase();
+    const isEnOutlet = /\b(bbc news|bbc world|reuters|associated press|guardian)\b/.test(src);
+    const titleStr = slide.title || "";
+    const hasTrChars = /[çğıöşüÇĞİÖŞÜ]/.test(titleStr);
+    if (!isEnOutlet && hasTrChars) return { isEn: false, words: [] };
+    if (!isEnOutlet && titleStr.length < 15) return { isEn: false, words: [] };
+    const words = extractEnglishWordsFromArticle(slide.item).slice(0, 3);
+    return { isEn: true, words };
+  }
+
+  function buildQuizConceptMeta(q) {
+    const ansText = (q.options && q.options[q.answer]) || "";
+    const title = ansText && ansText.length <= 42
+      ? `${q.tag || "Kültür"}: ${ansText}`
+      : (q.tag || "Genel Kültür Kavramı");
+    const summary = `${ansText ? `Doğru Bilgi: ${ansText}. ` : ""}${q.exp || ""}`.trim();
+    return { title, summary, category: q.tag || "Genel Kültür" };
+  }
+
   function renderReelCardHtml(slide, idx) {
     const hasImg = hasValidImage(slide.imageUrl);
     const bgHtml = `
@@ -3315,6 +3354,8 @@
       const tk = todayKey();
       const picked = state.user.bottomMiniQuiz[tk] ? state.user.bottomMiniQuiz[tk][q.id] : undefined;
       const isAnswered = picked !== undefined;
+      const cptMeta = buildQuizConceptMeta(q);
+      const alreadyInCpt = (state.user.conceptNotebook || []).some((c) => c.title.toLowerCase() === cptMeta.title.toLowerCase());
       return `
         <article class="reel-card is-has-quiz is-centered" data-reel-idx="${idx}">
           ${bgHtml}
@@ -3324,7 +3365,7 @@
               <span class="reel-meta-txt">Sürpriz Soru</span>
             </div>
             <div class="reel-glass-card">
-              <h2 class="reel-title" style="-webkit-line-clamp:4; font-size:1.28rem;">${escapeHtml(q.q)}</h2>
+              <h2 class="reel-title" style="-webkit-line-clamp:4; font-size:1.25rem;">${escapeHtml(q.q)}</h2>
               <div class="reel-quiz-opts">
                 ${q.options.map((opt, oIdx) => {
                   let cls = "reel-quiz-opt";
@@ -3336,7 +3377,11 @@
                 }).join("")}
               </div>
               <div class="reel-quiz-exp ${isAnswered ? "" : "hidden"}" data-rquiz-exp="${escapeHtml(qKey)}">
-                ${isAnswered ? `<strong>${picked === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}` : ""}
+                ${isAnswered ? `
+                  <div><strong>${picked === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}</div>
+                  <div style="margin-top:8px;">
+                    <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-rquiz-save="${escapeHtml(qKey)}" ${alreadyInCpt ? "disabled" : ""}>${alreadyInCpt ? "Kavram Defterinde" : "+ Kavram Defterine Ekle"}</button>
+                  </div>` : ""}
               </div>
             </div>
             <div class="reel-source-hint">Kaynak: ${escapeHtml(q.source)} · Yukarı kaydırmaya devam et</div>
@@ -3391,8 +3436,8 @@
                 </div>
                 <button class="reel-btn-glass" data-speak-word="${escapeHtml(w.word)}" aria-label="Telaffuzu dinle">${SVG_SPEAKER} Dinle</button>
               </div>
-              <p class="reel-summary" style="margin-top:10px; -webkit-line-clamp:3;">"${escapeHtml(slide.newsSentence)}"</p>
-              ${slide.whyImportant ? `<div class="reel-why" style="margin-top:10px;"><strong>Örnek Kullanım:</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
+              <p class="reel-summary" style="margin-top:10px; -webkit-line-clamp:3;">"${highlightEnglishWordHtml(slide.newsSentence, w.word, w.surface)}"</p>
+              ${slide.whyImportant ? `<div class="reel-why" style="margin-top:10px;"><strong>Örnek Kullanım:</strong> ${highlightEnglishWordHtml(slide.whyImportant, w.word, w.surface)}</div>` : ""}
             </div>
             <div class="reel-source-hint">${escapeHtml(slide.source)} · Kelime defterine eklendi</div>
           </div>
@@ -3455,6 +3500,7 @@
     const saved = slide.item ? isItemSaved(slide.item.url) : isDossierSaved(slide.ck);
     const isRead = isCardReadToday(slide.ck);
     const isClaim = slide.epistemic && slide.epistemic.type === "iddia";
+    const enMeta = detectEnglishSlideMeta(slide);
 
     return `
       <article class="reel-card ${hasImg ? "" : "is-no-photo"} ${isRead ? "is-read" : ""}" data-reel-idx="${idx}" ${slide.openAttr}="${escapeHtml(slide.openVal)}">
@@ -3463,14 +3509,20 @@
           <div class="reel-meta-row">
             <span class="reel-pill">${escapeHtml(slide.label)}</span>
             <span class="reel-meta-txt">${escapeHtml(slide.timeMeta)} · ${slide.readMin} dk</span>
+            ${enMeta.isEn ? `<span class="reel-pill reel-pill-teal">EN · İngilizce</span>` : ""}
             ${slide.mergedCount > 1 ? `<span class="reel-pill reel-pill-teal">${slide.mergedCount} Kaynak</span>` : ""}
             ${isClaim ? `<span class="reel-pill reel-pill-danger">İddia</span>` : ""}
           </div>
           <h2 class="reel-title">${escapeHtml(slide.title)}</h2>
           ${slide.summary ? `<p class="reel-summary">${escapeHtml(slide.summary)}</p>` : ""}
+          ${enMeta.isEn && enMeta.words.length ? `
+            <div class="en-vocab-chips">
+              ${enMeta.words.map((ew) => `<button class="en-vocab-chip" data-speak-word="${escapeHtml(ew.word)}" title="Telaffuzu dinle"><strong>${escapeHtml(ew.word)}</strong>: ${escapeHtml(ew.tr)}</button>`).join("")}
+            </div>` : ""}
           ${slide.whyImportant ? `<div class="reel-why"><strong>Neden Önemli?</strong> ${escapeHtml(slide.whyImportant)}</div>` : ""}
           <div class="reel-source-hint">
             <span>${escapeHtml(slide.source)}</span>
+            ${enMeta.isEn ? `<button class="en-vocab-chip" style="padding:2px 8px; display:inline-flex; align-items:center; gap:4px;" data-speak-word="${escapeHtml(slide.title)}">${SVG_SPEAKER} Dinle</button>` : ""}
             ${idx === 0 ? `<span class="reel-swipe-hint">· ${SVG_CHEVRON_UP} Yukarı kaydır</span>` : ""}
           </div>
         </div>
@@ -3641,8 +3693,44 @@
         pulseButton(btn);
         const expBox = container.querySelector(`[data-rquiz-exp="${qKey}"]`);
         if (expBox) {
+          const cptMeta = buildQuizConceptMeta(q);
+          const alreadyInCpt = (state.user.conceptNotebook || []).some((c) => c.title.toLowerCase() === cptMeta.title.toLowerCase());
           expBox.classList.remove("hidden");
-          expBox.innerHTML = `<strong>${optIdx === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}`;
+          expBox.innerHTML = `
+            <div><strong>${optIdx === q.answer ? "Doğru." : `Doğru cevap: ${String.fromCharCode(65 + q.answer)})`}</strong> ${escapeHtml(q.exp)}</div>
+            <div style="margin-top:8px;">
+              <button class="reel-btn-glass" style="min-height:34px; padding:5px 12px; font-size:0.75rem;" data-rquiz-save="${escapeHtml(qKey)}" ${alreadyInCpt ? "disabled" : ""}>${alreadyInCpt ? "Kavram Defterinde" : "+ Kavram Defterine Ekle"}</button>
+            </div>
+          `;
+          const saveCptBtn = expBox.querySelector("[data-rquiz-save]");
+          if (saveCptBtn) {
+            saveCptBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const added = saveToConceptNotebook(cptMeta.title, cptMeta.summary, cptMeta.category, true);
+              if (added) {
+                saveCptBtn.textContent = "Kavram Defterinde";
+                saveCptBtn.disabled = true;
+                pulseButton(saveCptBtn);
+                updateBottomNav();
+              }
+            });
+          }
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-rquiz-save]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const q = state.reelsQuizMap[btn.dataset.rquizSave];
+        if (!q) return;
+        const cptMeta = buildQuizConceptMeta(q);
+        const added = saveToConceptNotebook(cptMeta.title, cptMeta.summary, cptMeta.category, true);
+        if (added) {
+          btn.textContent = "Kavram Defterinde";
+          btn.disabled = true;
+          pulseButton(btn);
+          updateBottomNav();
         }
       });
     });
