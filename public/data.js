@@ -1,19 +1,19 @@
 // Günlük Brifing Dashboard - Kavram Kartları ve İngilizce Haber Kelime Sözlüğü
 window.BRIEFING_STATIC = {
   categories: [
-    { id: "all", label: "📋 Tüm Brifing", minutes: 30, isModule: false },
-    { id: "gundem", label: "🗞️ Gündem", minutes: 5, isModule: true },
-    { id: "bilim", label: "🧬 Bilim", minutes: 5, isModule: true },
-    { id: "tr_siyaset", label: "🇹🇷 Türkiye Siyaseti", minutes: 5, isModule: true },
-    { id: "dunya_siyaset", label: "🌍 Dünya Siyaseti", minutes: 5, isModule: true },
-    { id: "finans", label: "📈 Finans", minutes: 4, isModule: true },
-    { id: "tarih_kultur", label: "🏛️ Tarih & Kültür", minutes: 4, isModule: true },
-    { id: "quiz", label: "🎯 Günlük Test", minutes: 3, isModule: true },
-    { id: "futbol", label: "⚽ Futbol", minutes: 3, isModule: true },
-    { id: "ingilizce", label: "🇬🇧 İngilizce Pratiği", minutes: 4, isModule: true },
-    { id: "saved", label: "🔖 Kayıtlar & Notlar", minutes: 0, isModule: false },
-    { id: "vocab", label: "📒 Kelime & Kavram Defteri", minutes: 0, isModule: false },
-    { id: "sistem", label: "⚙️ Sistem Durumu", minutes: 0, isModule: false }
+    { id: "all", label: "Tümü", minutes: 30, isModule: false },
+    { id: "gundem", label: "Gündem", minutes: 5, isModule: true },
+    { id: "bilim", label: "Bilim", minutes: 5, isModule: true },
+    { id: "tr_siyaset", label: "Türkiye", minutes: 5, isModule: true },
+    { id: "dunya_siyaset", label: "Dünya", minutes: 5, isModule: true },
+    { id: "finans", label: "Finans", minutes: 4, isModule: true },
+    { id: "tarih_kultur", label: "Tarih & Kültür", minutes: 4, isModule: true },
+    { id: "quiz", label: "Günlük Test", minutes: 3, isModule: true },
+    { id: "futbol", label: "Futbol", minutes: 3, isModule: true },
+    { id: "ingilizce", label: "İngilizce", minutes: 4, isModule: true },
+    { id: "saved", label: "Kayıtlar & Notlar", minutes: 0, isModule: false },
+    { id: "vocab", label: "Defter & Tekrar", minutes: 0, isModule: false },
+    { id: "sistem", label: "Sistem Durumu", minutes: 0, isModule: false }
   ],
 
   contextRules: [
@@ -22,42 +22,42 @@ window.BRIEFING_STATIC = {
       conceptTitle: "Enerji Fiyatları ve Günlük Hayat",
       whyImportant: "Petrol ve doğal gaz pahalandığında kamyonların yakıtı, fabrikaların elektriği ve marketteki her ürünün taşıma masrafı artar; bu da zamanla mutfak ve fatura fiyatlarına yansır.",
       background: "Dünyadaki petrolün büyük kısmı dar deniz geçitlerinden taşınır. Oralarda yaşanan gerginlik, daha ortada gerçek bir kesinti olmadan bile fiyatları yukarı çekebilir.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: 1973 ve 1979 yıllarında Orta Doğu'daki petrol krizleri tüm dünyada hayatı hızla pahalandırmış ve ekonomileri yavaşlatmıştı. Bu yüzden bugün enerji haberi geldiğinde merkez bankaları ve borsalar hemen tepki verir."
+      crossConnection: "Finans & Tarih Bağlantısı: 1973 ve 1979 yıllarında Orta Doğu'daki petrol krizleri tüm dünyada hayatı hızla pahalandırmış ve ekonomileri yavaşlatmıştı. Bu yüzden bugün enerji haberi geldiğinde merkez bankaları ve borsalar hemen tepki verir."
     },
     {
       keywords: ["bist", "borsa", "hisse", "endeks", "bilanço", "temettü", "rekor", "geriledi", "yükseldi", "düştü", "satış", "alım", "kâr"],
       conceptTitle: "Borsada Yükseliş ve Düşüş Nasıl Okunur?",
       whyImportant: "Borsa endeksi (BIST 100), büyük şirketlerin toplam değerinin yükselip yükselmediğini gösterir. Şirketler iyi kâr açıkladığında veya faizler indiğinde hisseler genelde değer kazanır.",
       background: "Faiz çok yüksekken insanlar parasını garantili banka faizine koyabildiği için borsaya giren para azalabilir. Faiz düştüğünde ya da şirket satışları arttığında ise yatırımcılar yeniden hisse senetlerine yönelir.",
-      crossConnection: "🔗 Siyaset & Ekonomi Bağlantısı: Belirsizlik, savaş haberi veya ani kural değişikliği olduğunda yatırımcı güvenli gördüğü altına ve nakde geçer; istikrar ve öngörülebilirlik olduğunda borsada alımlar güçlenir."
+      crossConnection: "Siyaset & Ekonomi Bağlantısı: Belirsizlik, savaş haberi veya ani kural değişikliği olduğunda yatırımcı güvenli gördüğü altına ve nakde geçer; istikrar ve öngörülebilirlik olduğunda borsada alımlar güçlenir."
     },
     {
       keywords: ["enflasyon", "tüfe", "faiz", "tcmb", "merkez bankası", "fed", "ecb", "dolar", "euro", "kur", "altın", "bütçe", "cari açık", "kredi", "inflation", "rate"],
       conceptTitle: "Faiz, Enflasyon ve Döviz İlişkisi",
       whyImportant: "Faiz kararları hem kredi taksitlerini hem de banka mevduatının kazancını değiştirir; dolar ve altın fiyatları ise telefonlardan gıdaya kadar birçok ürünün etiketini etkiler.",
       background: "Fiyatlar hızla artarken (enflasyon yükselirken) merkez bankaları piyasayı yavaşlatmak ve paranın değerini korumak için faizi yükseltir. Alınan faiz fiyat artışından düşük kalırsa paranın alım gücü erir.",
-      crossConnection: "🔗 Dünya Siyaseti & Tarih Bağlantısı: ABD Merkez Bankası (Fed) faizi yüksek tuttuğunda dolar dünyada güçlenir ve Türkiye gibi ülkelere giren yabancı para azalır. Bu düzen 1944'ten beri doların dünya ticaretindeki merkezî rolünden kaynaklanır."
+      crossConnection: "Dünya Siyaseti & Tarih Bağlantısı: ABD Merkez Bankası (Fed) faizi yüksek tuttuğunda dolar dünyada güçlenir ve Türkiye gibi ülkelere giren yabancı para azalır. Bu düzen 1944'ten beri doların dünya ticaretindeki merkezî rolünden kaynaklanır."
     },
     {
       keywords: ["tbmm", "meclis", "kanun", "yasa", "anayasa", "kabine", "bakan", "cumhurbaşkanı", "chp", "ak parti", "mhp", "dem", "iyi parti", "seçim", "belediye", "muhalefet", "parti"],
       conceptTitle: "Meclis Kararları ve Günlük Etki",
       whyImportant: "Meclisten çıkan yeni vergi, maaş, emeklilik veya düzenleme kararları doğrudan vatandaşın cebini ve iş dünyasının kurallarını belirler.",
       background: "Bir yasa teklifi önce ilgili meclis komisyonunda tartışılır, ardından TBMM Genel Kurulu'nda oylanır ve Resmî Gazete'de yayımlanarak yürürlüğe girer.",
-      crossConnection: "🔗 Tarih & Ekonomi Bağlantısı: Türkiye'de meclis ve anayasa geleneği 1876'dan ve 1920'de Ankara'da açılan ilk TBMM'den gelir. Kuralların açık ve öngörülebilir olması, yatırımcıların ülkeye güven duymasını sağlar."
+      crossConnection: "Tarih & Ekonomi Bağlantısı: Türkiye'de meclis ve anayasa geleneği 1876'dan ve 1920'de Ankara'da açılan ilk TBMM'den gelir. Kuralların açık ve öngörülebilir olması, yatırımcıların ülkeye güven duymasını sağlar."
     },
     {
       keywords: ["nato", "bm", "birleşmiş milletler", "avrupa birliği", "ab ", "ukrayna", "rusya", "gazze", "israil", "suriye", "iran", "çin", "tayvan", "abd", "trump", "putin", "diplomasi", "ateşkes", "yaptırım", "zirve"],
       conceptTitle: "Ülkeler Arası Denge ve Diplomasi",
       whyImportant: "Büyük ülkelerin anlaşmaları veya yaptırımları; akaryakıt fiyatlarını, gemi taşımacılığını, ihracatı ve Türkiye'nin sınır güvenliğini doğrudan etkiler.",
       background: "Devletler çıkarlarını korumak için hem NATO gibi askerî ittifaklar kurar hem de ticaret kısıtlamaları (yaptırım) ve görüşmeler yoluyla baskı oluşturur.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Deniz yollarında veya sınır bölgelerinde gerginlik çıkınca sigorta ve nakliye masrafı artar, altın yükselir. Geçmişte İpek Yolu ve Soğuk Savaş'ta da ticaret yollarını kontrol eden ülkeler avantaj kazanmıştı."
+      crossConnection: "Finans & Tarih Bağlantısı: Deniz yollarında veya sınır bölgelerinde gerginlik çıkınca sigorta ve nakliye masrafı artar, altın yükselir. Geçmişte İpek Yolu ve Soğuk Savaş'ta da ticaret yollarını kontrol eden ülkeler avantaj kazanmıştı."
     },
     {
       keywords: ["yapay zeka", "yapay zekâ", "kuantum", "uzay", "nasa", "teleskop", "mars", "ay ", "arkeoloji", "fosil", "evrim", "genetik", "dna", "hücre", "fizik", "iklim", "tıp", "kanser", "nöron", "bilim"],
       conceptTitle: "Bilimdeki Gelişmeler Ne Değiştirir?",
       whyImportant: "Bugün laboratuvarda bulunan bir yöntem veya yeni bir teknoloji, birkaç yıl içinde yeni ilaçlara, daha hızlı cihazlara ve yeni mesleklere dönüşür.",
       background: "Bilimsel haberleri okurken tek bir iddiaya değil, deneyin kaç kişi/örnek üzerinde yapıldığına ve başka bilim insanlarınca doğrulanıp doğrulanmadığına bakmak gerekir.",
-      crossConnection: "🔗 Ekonomi & Tarih Bağlantısı: Geçmişte matbaa ve buhar makinesi dünyayı nasıl değiştirdiyse, bugün de yapay zekâ ve çip teknolojileri ülkelerin zenginliğini ve borsadaki en büyük şirketleri belirliyor."
+      crossConnection: "Ekonomi & Tarih Bağlantısı: Geçmişte matbaa ve buhar makinesi dünyayı nasıl değiştirdiyse, bugün de yapay zekâ ve çip teknolojileri ülkelerin zenginliğini ve borsadaki en büyük şirketleri belirliyor."
     }
   ],
 
@@ -66,25 +66,25 @@ window.BRIEFING_STATIC = {
       conceptTitle: "Bilimi Günlük Dille Okumak",
       whyImportant: "Bilimsel keşifler zamanla sağlığımızı, kullandığımız enerjiyi ve günlük hayatımızı kolaylaştıran ürünlere dönüşür.",
       background: "Tek bir çarpıcı başlık yerine çalışmanın gerçek kanıtlarına ve resmî üniversite veya dergi kaynağına bakmak en doğru yaklaşımı verir.",
-      crossConnection: "🔗 Ekonomi & Tarih Bağlantısı: Tarih boyunca pusula, elektrik ve bilgisayar gibi buluşları geliştiren toplumlar hem ticarette hem sanayide öne geçmiştir."
+      crossConnection: "Ekonomi & Tarih Bağlantısı: Tarih boyunca pusula, elektrik ve bilgisayar gibi buluşları geliştiren toplumlar hem ticarette hem sanayide öne geçmiştir."
     },
     "Türkiye Siyaseti & Gündem": {
       conceptTitle: "İç Siyaset ve Günlük Hayat",
       whyImportant: "Siyasi kararlar ve açıklamalar; yasaları, kamu harcamalarını, vergileri ve halkın günlük gündemini doğrudan şekillendirir.",
       background: "Siyaset haberlerini okurken resmî kurumların açıkladığı kesin bilgiler ile parti yorumlarını veya henüz doğrulanmamış iddiaları birbirinden ayırmak gerekir.",
-      crossConnection: "🔗 Ekonomi & Dış Politika Bağlantısı: İçerideki siyasi istikrar ve ekonomik kararlar, döviz kurundan yabancı yatırıma ve dış ilişkilerdeki pazarlık gücüne kadar her alanı etkiler."
+      crossConnection: "Ekonomi & Dış Politika Bağlantısı: İçerideki siyasi istikrar ve ekonomik kararlar, döviz kurundan yabancı yatırıma ve dış ilişkilerdeki pazarlık gücüne kadar her alanı etkiler."
     },
     "Dünya Siyaseti & Gündem": {
       conceptTitle: "Dünyadaki Olayların Bize Etkisi",
       whyImportant: "Uzak bir bölgedeki kriz veya ticaret anlaşması; enerji fiyatlarını, gıda tedarikini ve Türkiye'nin ihracatını etkileyerek bize kadar ulaşır.",
       background: "Ülkeler dış politikada genellikle kendi güvenliklerini, ticaret yollarını ve enerji ihtiyaçlarını korumaya göre hareket eder.",
-      crossConnection: "🔗 Finans & Tarih Bağlantısı: Büyük devletler arasındaki rekabet hem tarihte (I. Dünya Savaşı öncesi ve Soğuk Savaş) hem bugün altın fiyatlarını, gümrük vergilerini ve piyasaları yönlendirir."
+      crossConnection: "Finans & Tarih Bağlantısı: Büyük devletler arasındaki rekabet hem tarihte (I. Dünya Savaşı öncesi ve Soğuk Savaş) hem bugün altın fiyatlarını, gümrük vergilerini ve piyasaları yönlendirir."
     },
     "Finans": {
       conceptTitle: "Piyasaları Basitçe Anlamak",
       whyImportant: "Ekonomi haberleri birikimlerimizin enflasyon karşısında eriyip erimediğini ve borsadaki şirketlerin gidişatını anlamamızı sağlar.",
       background: "Borsa, altın ve döviz yalnızca bugünkü habere göre değil, insanların önümüzdeki aylarda faiz ve enflasyonun ne olacağına dair beklentisine göre de hareket eder.",
-      crossConnection: "🔗 Siyaset & Tarih Bağlantısı: Piyasalardaki ani yükseliş ve düşüşlerin arkasında çoğu zaman merkez bankası kararları ve dünyadaki siyasi gerilimler bulunur."
+      crossConnection: "Siyaset & Tarih Bağlantısı: Piyasalardaki ani yükseliş ve düşüşlerin arkasında çoğu zaman merkez bankası kararları ve dünyadaki siyasi gerilimler bulunur."
     }
   },
 

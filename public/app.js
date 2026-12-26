@@ -10,6 +10,17 @@
   const LS_FONT_KEY = "briefing_font_scale";
   const SRS_INTERVALS = [1, 3, 7, 14, 30];
 
+  const SVG_MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const SVG_SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+  const SVG_BOOKMARK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+  const SVG_BOOKMARK_FILLED = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+  const SVG_CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const SVG_STAR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  const SVG_STAR_FILLED = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  const SVG_ARROW_NE = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>`;
+  const SVG_SPEAKER = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const SVG_REFRESH = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>`;
+
   const state = {
     activeNav: "feed",
     activeCat: "all",
@@ -281,7 +292,7 @@
 
     if (textEl) textEl.textContent = `${stats.read} / ${stats.total} okundu (%${pct})`;
     if (fillEl) fillEl.style.width = `${pct}%`;
-    if (streakEl) streakEl.textContent = `🔥 ${state.user.streak.count || 0} gün seri`;
+    if (streakEl) streakEl.textContent = `${state.user.streak.count || 0} gün seri`;
   }
 
   function updateBottomNav() {
@@ -413,7 +424,7 @@
     const rows = getSourceStatusRows();
     const okCount = rows.filter((r) => r.ok).length;
     const errCount = rows.length - okCount;
-    btn.textContent = errCount === 0 ? `⚙️ Sistem (${okCount}/${rows.length} Kaynak)` : `⚠️ Sistem (${okCount}/${rows.length})`;
+    btn.textContent = errCount === 0 ? `Sistem (${okCount}/${rows.length} Kaynak)` : `Sistem (${okCount}/${rows.length})`;
   }
 
   async function loadBriefing(forceRefresh = false) {
@@ -466,7 +477,7 @@
       if (forceRefresh) showToast(state.isStaticHost ? "Güncel yayın kontrol edildi." : "Tüm kaynaklar güncellendi.");
     } catch (e) {
       document.getElementById("mainContainer").innerHTML =
-        `<div class="error-state-box">⚠️ Sunucuya bağlanılamadı: ${escapeHtml(e.message)}</div>`;
+        `<div class="error-state-box">Sunucuya bağlanılamadı: ${escapeHtml(e.message)}</div>`;
     } finally {
       state.isRefreshing = false;
       if (btn) {
@@ -586,8 +597,8 @@
     const comps = it.comparisons || [];
 
     const badgesHtml = `
-      <span class="pill pill-politics">${escapeHtml(it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya"))}</span>
-      <span class="read-time">· ${escapeHtml(relTime)}</span>
+      <span class="pill">${escapeHtml(it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya"))}</span>
+      <span class="section-sub">${escapeHtml(relTime)}</span>
       ${it.epistemic ? renderEpistemicBadge(it.epistemic) : ""}
     `;
 
@@ -604,7 +615,7 @@
                 </div>
                 <div style="font-weight:700; font-size:0.92rem; margin-bottom:4px;">${escapeHtml(c.title)}</div>
                 <div style="font-size:0.86rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(c.summary || "")}</div>
-                <a class="card-source-link" style="min-height:32px; font-size:0.78rem;" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">Habere Git ↗</a>
+                <a class="source-link-inline" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer"><span>Habere Git</span> ${SVG_ARROW_NE}</a>
               </div>`).join("")}
           </div>
         </div>`
@@ -631,7 +642,7 @@
     `;
 
     const footerHtml = `
-      <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Kaynağa Git ↗</a>
+      <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Kaynağa Git ${SVG_ARROW_NE}</a>
     `;
 
     openBottomSheet({
@@ -649,8 +660,8 @@
       return `
         <section class="section-block">
           <div class="gundem-topbar">
-            <h2 class="section-title">🗞️ Gündem</h2>
-            <button class="btn" id="gundemRefreshBtn">↻ Yenile</button>
+            <h2 class="section-title">Gündem</h2>
+            <button class="btn" id="gundemRefreshBtn">${SVG_REFRESH} Yenile</button>
           </div>
           <div class="error-state-box">Gündem akışı henüz oluşturulmadı. Lütfen yenileyin.</div>
         </section>
@@ -683,62 +694,29 @@
 
     const warningsHtml = failedSources.length
       ? `<div class="gundem-warn-strip">
-          ${failedSources.map((fs) => `<div class="gundem-warn-item">⚠️ <strong>${escapeHtml(fs.name)}:</strong> ${escapeHtml(fs.message || "Bu kaynak şu an güncellenemedi")}</div>`).join("")}
+          ${failedSources.map((fs) => `<div class="gundem-warn-item"><strong>${escapeHtml(fs.name)}:</strong> ${escapeHtml(fs.message || "Bu kaynak şu an güncellenemedi")}</div>`).join("")}
          </div>`
       : "";
 
+    let leadHeroAssigned = false;
     const cardsHtml = items.length
-      ? `<div class="stream-grid">
+      ? `<div class="feed-group">
           ${items.map((it, idx) => {
             const gKey = `gundem_${idx}_${state.gundemRegionFilter}`;
             state.renderedGundemMap[gKey] = it;
-            const key = registerCardItem(it);
-            const ck = cardKey(it);
-            const isRead = isCardReadToday(ck);
-            const saved = isItemSaved(it.url);
             const relTime = formatRelativeTime(it.pubIso, it.pubDisplay);
             const regionLabel = it.regionLabel || (it.region === "turkiye" ? "Türkiye" : "Dünya");
-            const brief = formatBriefSummary(it.summary || "", 150);
-
-            return `
-              <article class="card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-gundem="${gKey}">
-                ${renderCardMediaCover({
-                  imageUrl: it.imageUrl,
-                  altText: it.title,
-                  category: "Gündem",
-                  badgeLeft: regionLabel,
-                  badgeRightHtml: `<span class="pill-glass">${escapeHtml(relTime)}</span>`
-                })}
-                <div class="card-content">
-                  <div>
-                    <div class="card-meta-top" style="margin-bottom:8px;">
-                      <div class="card-meta-left">
-                        <span class="pill pill-politics">${escapeHtml(regionLabel)}</span>
-                        ${it.isMerged ? `<span class="pill pill-ok">✓ ${it.comparisons.length} Kaynak</span>` : ""}
-                      </div>
-                      ${it.epistemic && it.epistemic.type === "iddia" ? renderEpistemicBadge(it.epistemic) : ""}
-                    </div>
-                    <h3 class="card-title">${escapeHtml(it.title)}</h3>
-                    ${brief ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(brief)}</p>` : ""}
-                  </div>
-
-                  <div class="card-footer-min">
-                    <a class="card-source-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">
-                      <span>${escapeHtml(it.source || "")}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                    <div class="card-footer-actions">
-                      <button class="action-icon-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
-                        ${saved ? "🔖 Kayıtlı" : "🔖"}
-                      </button>
-                      <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
-                        ${isRead ? "✓ Okundu" : "✓"}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            `;
+            const canHero = !leadHeroAssigned && hasValidImage(it.imageUrl);
+            if (canHero) leadHeroAssigned = true;
+            return renderEditorialStory(it, {
+              showEpistemic: true,
+              isHero: canHero,
+              openAttr: "data-open-gundem",
+              openVal: gKey,
+              badgeLabel: regionLabel,
+              timeMeta: relTime,
+              mergedCount: it.isMerged && it.comparisons ? it.comparisons.length : 0
+            });
           }).join("")}
          </div>`
       : `<div class="empty-box">Son 24 saat için seçili filtrede yeni gündem kaydı bulunamadı.</div>`;
@@ -747,16 +725,16 @@
       <section class="section-block">
         <div class="gundem-topbar">
           <div>
-            <h2 class="section-title">🗞️ Gündem <span class="pill pill-ok">Son 24 Saat</span></h2>
+            <h2 class="section-title">Gündem <span class="tag tag-accent">Son 24 Saat</span></h2>
             <div class="brand-sub">Son Güncellenme: ${escapeHtml(g.updatedAt || b.updatedAt || "--")}</div>
           </div>
-          <button class="btn" id="gundemRefreshBtn">↻ Yenile</button>
+          <button class="btn" id="gundemRefreshBtn">${SVG_REFRESH} Yenile</button>
         </div>
 
         <div class="gundem-segment" role="tablist" aria-label="Gündem bölge filtresi">
           <button class="gundem-seg-btn ${state.gundemRegionFilter === "all" ? "active" : ""}" data-gundem-reg="all">Tümü</button>
-          <button class="gundem-seg-btn ${state.gundemRegionFilter === "turkiye" ? "active" : ""}" data-gundem-reg="turkiye">🇹🇷 Türkiye</button>
-          <button class="gundem-seg-btn ${state.gundemRegionFilter === "dunya" ? "active" : ""}" data-gundem-reg="dunya">🌍 Dünya</button>
+          <button class="gundem-seg-btn ${state.gundemRegionFilter === "turkiye" ? "active" : ""}" data-gundem-reg="turkiye">Türkiye</button>
+          <button class="gundem-seg-btn ${state.gundemRegionFilter === "dunya" ? "active" : ""}" data-gundem-reg="dunya">Dünya</button>
         </div>
 
         ${warningsHtml}
@@ -765,14 +743,7 @@
     `;
   }
 
-  function getCategoryPillClass(catName) {
-    const c = (catName || "").toLowerCase();
-    if (c.includes("bilim")) return "pill-science";
-    if (c.includes("finans")) return "pill-finance";
-    if (c.includes("tarih") || c.includes("kültür")) return "pill-history";
-    if (c.includes("siyaset") || c.includes("gündem")) return "pill-politics";
-    if (c.includes("futbol")) return "pill-football";
-    if (c.includes("ingilizce")) return "pill-english";
+  function getCategoryPillClass() {
     return "";
   }
 
@@ -795,32 +766,120 @@
     return snippet;
   }
 
-  function getCategoryFallbackMeta(catName) {
+  function getCategoryDotClass(catName) {
     const c = (catName || "").toLowerCase();
-    if (c.includes("bilim")) return { cls: "fallback-science", icon: "🧬" };
-    if (c.includes("finans")) return { cls: "fallback-finance", icon: "📈" };
-    if (c.includes("tarih") || c.includes("kültür") || c.includes("wikipedia")) return { cls: "fallback-history", icon: "🏛️" };
-    if (c.includes("siyaset") || c.includes("gündem")) return { cls: "fallback-politics", icon: "🌍" };
-    if (c.includes("futbol")) return { cls: "fallback-football", icon: "⚽" };
-    if (c.includes("ingilizce")) return { cls: "fallback-english", icon: "🇬🇧" };
-    return { cls: "fallback-default", icon: "📰" };
+    if (c.includes("bilim")) return "dot-science";
+    if (c.includes("finans")) return "dot-finance";
+    if (c.includes("tarih") || c.includes("kültür") || c.includes("wikipedia")) return "dot-history";
+    if (c.includes("siyaset") || c.includes("gündem") || c.includes("türkiye") || c.includes("dünya")) return "dot-politics";
+    if (c.includes("futbol")) return "dot-football";
+    if (c.includes("ingilizce")) return "dot-english";
+    return "";
   }
 
-  function renderCardMediaCover({ imageUrl, altText, category, badgeLeft, badgeRightHtml = "" }) {
-    const fb = getCategoryFallbackMeta(category);
-    const hasImg = !!(imageUrl && typeof imageUrl === "string" && /^https?:\/\//i.test(imageUrl.trim()));
+  function hasValidImage(url) {
+    return !!(url && typeof url === "string" && /^https?:\/\//i.test(url.trim()));
+  }
+
+  function renderHeroMediaHtml(imageUrl, altText) {
+    if (!hasValidImage(imageUrl)) return "";
     return `
-      <div class="card-media">
-        <div class="media-fallback ${fb.cls}" aria-hidden="true">${fb.icon}</div>
-        ${hasImg
-        ? `<div class="media-shimmer"></div><img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || category || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){if(this.previousElementSibling)this.previousElementSibling.remove();this.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="if(this.previousElementSibling)this.previousElementSibling.remove();this.remove();" />`
-        : ""
-      }
-        <div class="media-overlay-top">
-          <span class="pill-glass">${escapeHtml(badgeLeft || category || "")}</span>
-          ${badgeRightHtml || ""}
+      <div class="hero-media">
+        <div class="media-shimmer"></div>
+        <img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){this.parentElement.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="this.parentElement.remove();" />
+      </div>
+    `;
+  }
+
+  function renderThumbMediaHtml(imageUrl, altText) {
+    if (!hasValidImage(imageUrl)) return "";
+    return `
+      <div class="story-thumb">
+        <div class="media-shimmer"></div>
+        <img src="${escapeHtml(imageUrl.trim())}" alt="${escapeHtml(altText || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="if(this.naturalWidth===0){this.parentElement.remove();return;}this.classList.add('loaded');if(this.previousElementSibling)this.previousElementSibling.remove();" onerror="this.parentElement.remove();" />
+      </div>
+    `;
+  }
+
+  function renderEditorialStory(item, opts = {}) {
+    const showEpistemic = opts.showEpistemic !== false;
+    const isHero = !!opts.isHero && hasValidImage(item.imageUrl);
+    const ep = item.epistemic;
+    const isClaim = ep && ep.type === "iddia";
+    const isOpinion = ep && ep.type === "yorum";
+    const saved = isItemSaved(item.url);
+    const ck = cardKey(item);
+    const isRead = isCardReadToday(ck);
+    const key = registerCardItem(item);
+
+    const openAttr = opts.openAttr || "data-open-sheet";
+    let openVal = opts.openVal || key;
+    if (!opts.openVal) {
+      const ctx = getArticleContext(item);
+      const ctxKey = ctx ? "ctx_" + key : "";
+      if (ctx) state.renderedContextsMap[ctxKey] = { title: ctx.conceptTitle, summary: ctx.background, category: item.category };
+      state.renderedSheetPayload[key] = { item, ctx, ctxKey };
+      openVal = key;
+    }
+
+    const badgeLabel = opts.badgeLabel || item.category || "Genel";
+    const dotCls = getCategoryDotClass(badgeLabel);
+    const timeMeta = opts.timeMeta || `${estimateReadMinutes(item)} dk`;
+    const mergedCount = opts.mergedCount || 0;
+    const brief = formatBriefSummary(item.summary, isHero ? 140 : 115);
+
+    const eyebrowHtml = `
+      <div class="eyebrow">
+        <span class="eyebrow-dot ${dotCls}" aria-hidden="true"></span>
+        <span class="eyebrow-cat">${escapeHtml(badgeLabel)}</span>
+        <span>· ${escapeHtml(timeMeta)}</span>
+        ${mergedCount > 1 ? `<span>· ${mergedCount} kaynak</span>` : ""}
+        ${showEpistemic && isClaim ? `<span class="eyebrow-claim">· Teyitsiz İddia</span>` : ""}
+        ${showEpistemic && isOpinion ? `<span>· Yorum</span>` : ""}
+      </div>
+    `;
+
+    const actionsHtml = `
+      <div class="story-actions">
+        <a class="source-link-inline" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+          <span>${escapeHtml(item.source || "")}</span>
+          ${SVG_ARROW_NE}
+        </a>
+        <div class="row-icon-group">
+          <button class="micro-action-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
+            ${saved ? SVG_BOOKMARK_FILLED : SVG_BOOKMARK}
+          </button>
+          <button class="micro-action-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
+            ${SVG_CHECK}
+          </button>
         </div>
       </div>
+    `;
+
+    if (isHero) {
+      return `
+        <article class="story-hero ${isRead ? "is-read" : ""}" ${openAttr}="${escapeHtml(openVal)}">
+          ${renderHeroMediaHtml(item.imageUrl, item.title)}
+          ${eyebrowHtml}
+          <h3 class="story-title">${escapeHtml(item.title)}</h3>
+          ${brief ? `<p class="story-excerpt">${escapeHtml(brief)}</p>` : ""}
+          ${actionsHtml}
+        </article>
+      `;
+    }
+
+    return `
+      <article class="story-row ${isRead ? "is-read" : ""}" ${openAttr}="${escapeHtml(openVal)}">
+        <div class="story-row-main">
+          <div class="story-row-text">
+            ${eyebrowHtml}
+            <h3 class="story-title">${escapeHtml(item.title)}</h3>
+            ${brief ? `<p class="story-excerpt">${escapeHtml(brief)}</p>` : ""}
+          </div>
+          ${renderThumbMediaHtml(item.imageUrl, item.title)}
+        </div>
+        ${actionsHtml}
+      </article>
     `;
   }
 
@@ -844,7 +903,7 @@
     const heroCaption = (dImg && dImg.imageCaption) || d.geography || "";
 
     const badgesHtml = `
-      <span class="pill pill-history">${escapeHtml(d.category)}</span>
+      <span class="pill">${escapeHtml(d.category)}</span>
       <span class="pill">${escapeHtml(d.era)} (${escapeHtml(d.period)})</span>
     `;
 
@@ -857,14 +916,14 @@
       </div>
       ${(d.fascinatingDetails && d.fascinatingDetails.length) ? `
         <div class="sheet-section" style="background:var(--accent-soft);">
-          <div class="sheet-section-lbl">✨ Bilim, Mühendislik ve Günlük Hayat Detayları</div>
+          <div class="sheet-section-lbl">Bilim, Mühendislik ve Günlük Hayat Detayları</div>
           <ul style="margin:4px 0 0; padding-left:18px;">
             ${d.fascinatingDetails.map((fd) => `<li style="margin-bottom:6px;">${escapeHtml(fd)}</li>`).join("")}
           </ul>
         </div>` : ""}
       ${d.factCheckNote ? `
         <div class="sheet-section" style="background:var(--warn-bg); color:var(--warn-fg);">
-          <div class="sheet-section-lbl" style="color:var(--warn-fg);">📌 Tarihsel Doğrulama Notu</div>
+          <div class="sheet-section-lbl" style="color:var(--warn-fg);">Tarihsel Doğrulama Notu</div>
           <div>${escapeHtml(d.factCheckNote)}</div>
         </div>` : ""}
       <div class="sheet-section">
@@ -879,17 +938,17 @@
         ${d.crossConnection ? `<p style="margin:8px 0 0; padding-top:8px; border-top:1px dashed var(--border);">${escapeHtml(d.crossConnection)}</p>` : ""}
       </div>
       <div class="sheet-section">
-        <div class="sheet-section-lbl">📚 Kaynakça ve İleri Okuma (${(d.links || []).length} Kaynak)</div>
+        <div class="sheet-section-lbl">Kaynakça ve İleri Okuma (${(d.links || []).length} Kaynak)</div>
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">${escapeHtml(d.sourcesCited)}</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          ${(d.links || []).map((lk) => `<a class="btn" style="min-height:36px; padding:6px 11px; font-size:0.78rem;" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ↗</a>`).join("")}
+          ${(d.links || []).map((lk) => `<a class="btn" style="min-height:36px; padding:6px 11px; font-size:0.78rem;" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} ${SVG_ARROW_NE}</a>`).join("")}
         </div>
       </div>
       <div class="sheet-section">
         <div class="sheet-section-lbl">Kişisel Not Ekle</div>
         <textarea class="note-textarea" id="sheetDossierNoteInput" placeholder="Bu konu hakkında notunu yaz..."></textarea>
         <div style="margin-top:8px;">
-          <button class="btn-soft" id="sheetSaveDossierNoteBtn">💾 Notu Kaydet</button>
+          <button class="btn-soft" id="sheetSaveDossierNoteBtn">Notu Kaydet</button>
         </div>
         ${attachedNotes.length ? `
           <div style="margin-top:10px; border-top:1px dashed var(--border); padding-top:8px;">
@@ -899,8 +958,8 @@
     `;
 
     const footerHtml = `
-      <button class="btn-soft" id="sheetFavDossierBtn">${isFav ? "⭐ Beğenilenlerde" : "☆ Beğen & Kaydet"}</button>
-      ${(d.links || []).slice(0, 1).map((lk) => `<a class="btn btn-accent" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Ana Kaynağa Git ↗</a>`).join("")}
+      <button class="btn-soft" id="sheetFavDossierBtn">${isFav ? "Beğenilenlerde" : "Beğen & Kaydet"}</button>
+      ${(d.links || []).slice(0, 1).map((lk) => `<a class="btn btn-accent" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Ana Kaynağa Git ${SVG_ARROW_NE}</a>`).join("")}
     `;
 
     openBottomSheet({
@@ -913,7 +972,7 @@
         if (favBtn) {
           favBtn.addEventListener("click", () => {
             toggleSaveDossier(d);
-            favBtn.textContent = isDossierSaved(d.id) ? "⭐ Beğenilenlerde" : "☆ Beğen & Kaydet";
+            favBtn.textContent = isDossierSaved(d.id) ? "Beğenilenlerde" : "Beğen & Kaydet";
           });
         }
         const saveNoteBtn = sh.querySelector("#sheetSaveDossierNoteBtn");
@@ -934,7 +993,7 @@
     if (kind === "tips") {
       const tips = STATIC.stockTips || [];
       openBottomSheet({
-        badgesHtml: `<span class="pill pill-finance">💡 Borsa İlkeleri</span><span class="read-time">Eğitici Rehber</span>`,
+        badgesHtml: `<span class="pill pill-info">Borsa İlkeleri</span><span class="section-sub">Eğitici Rehber</span>`,
         title: "Borsada Temel Yatırım İlkeleri",
         bodyHtml: `
           ${tips.map((t) => `<div class="sheet-section"><div class="sheet-section-lbl">${escapeHtml(t.title)}</div><div>${escapeHtml(t.summary)}</div></div>`).join("")}
@@ -946,7 +1005,7 @@
     } else {
       const signals = STATIC.marketSignals || [];
       openBottomSheet({
-        badgesHtml: `<span class="pill pill-warn">📈📉 Piyasa Yorumlama</span>`,
+        badgesHtml: `<span class="pill pill-warn">Piyasa Yorumlama</span>`,
         title: "Yükseliş ve Düşüşü Basitçe Yorumlama",
         bodyHtml: signals.map((s) => `<div class="sheet-section"><div class="sheet-section-lbl">${escapeHtml(s.label)}</div><div>${escapeHtml(s.effect)}</div></div>`).join(""),
         footerHtml: `<button class="btn btn-accent" id="sheetCloseOk">Tamam</button>`,
@@ -960,7 +1019,7 @@
     const w = enData && enData.words && enData.words[Number(idx)];
     if (!w) return;
     openBottomSheet({
-      badgesHtml: `<span class="pill pill-english">🇬🇧 Günün Kelimesi</span>`,
+      badgesHtml: `<span class="pill pill-info">Günün Kelimesi</span>`,
       title: `${w.word.charAt(0).toUpperCase() + w.word.slice(1)} — ${w.tr}`,
       bodyHtml: `
         <div class="sheet-section">
@@ -973,8 +1032,8 @@
         </div>
       `,
       footerHtml: `
-        <button class="btn-soft" id="sheetSpeakWordBtn">🔊 Telaffuzu Dinle</button>
-        ${w.articleUrl ? `<a class="btn btn-accent" href="${escapeHtml(w.articleUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Habere Git ↗</a>` : ""}
+        <button class="btn-soft" id="sheetSpeakWordBtn">${SVG_SPEAKER} Telaffuzu Dinle</button>
+        ${w.articleUrl ? `<a class="btn btn-accent" href="${escapeHtml(w.articleUrl)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Habere Git ${SVG_ARROW_NE}</a>` : ""}
       `,
       onBind: (sh) => sh.querySelector("#sheetSpeakWordBtn").addEventListener("click", () => speakEnglish(w.word))
     });
@@ -990,7 +1049,7 @@
     const ctx = getArticleContext(it);
     const figUrl = it.largeImageUrl || it.imageUrl || "";
     openBottomSheet({
-      badgesHtml: `<span class="pill ${getCategoryPillClass(it.category)}">${escapeHtml(it.category || "")}</span><span class="read-time">${escapeHtml(it.dateKey || "")}</span>`,
+      badgesHtml: `<span class="pill">${escapeHtml(it.category || "")}</span><span class="section-sub">${escapeHtml(it.dateKey || "")}</span>`,
       title: it.title,
       bodyHtml: `
         ${renderSheetFigureHtml(figUrl, it.imageCaption || it.source || "")}
@@ -1005,17 +1064,17 @@
           </div>` : ""}
       `,
       footerHtml: `
-        <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Kaynağa Git ↗</a>
-        ${it.secondUrl ? `<a class="btn" href="${escapeHtml(it.secondUrl)}" target="_blank" rel="noopener noreferrer">2. Kaynak ↗</a>` : ""}
+        <a class="btn btn-accent" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">Kaynağa Git ${SVG_ARROW_NE}</a>
+        ${it.secondUrl ? `<a class="btn" href="${escapeHtml(it.secondUrl)}" target="_blank" rel="noopener noreferrer">2. Kaynak ${SVG_ARROW_NE}</a>` : ""}
       `
     });
   }
 
   function renderEpistemicBadge(ep) {
     if (!ep) return "";
-    if (ep.type === "iddia") return `<span class="pill pill-danger">⚠️ İddia</span>`;
+    if (ep.type === "iddia") return `<span class="pill pill-danger">Teyitsiz İddia</span>`;
     if (ep.type === "yorum") return `<span class="pill pill-info">Yorum</span>`;
-    return `<span class="pill pill-ok">✓ Olgu</span>`;
+    return `<span class="pill pill-ok">Olgu</span>`;
   }
 
   function closeBottomSheet() {
@@ -1056,7 +1115,7 @@
 
     const badgesHtml = `
       <span class="pill ${pillCls}">${escapeHtml(item.category)}</span>
-      <span class="read-time">· ${readMin} dk okuma</span>
+      <span class="section-sub">${readMin} dk okuma</span>
       ${item.epistemic ? renderEpistemicBadge(item.epistemic) : ""}
     `;
 
@@ -1084,8 +1143,8 @@
     `;
 
     const footerHtml = `
-      ${ctx ? `<button class="btn-soft" id="sheetAddConceptBtn">📌 Kavram Defterine Ekle</button>` : ""}
-      <a class="btn btn-accent" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Kaynağa Git ↗</a>
+      ${ctx ? `<button class="btn-soft" id="sheetAddConceptBtn">Kavram Defterine Ekle</button>` : ""}
+      <a class="btn btn-accent" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;">Kaynağa Git ${SVG_ARROW_NE}</a>
     `;
 
     openBottomSheet({
@@ -1139,8 +1198,8 @@
         </div>
       `,
       footerHtml: `
-        <button class="btn" id="sheetGoSystemBtn">⚙️ Sistem Durumu</button>
-        <button class="btn btn-accent" id="sheetGoMobileBtn">📱 Telefonda Aç</button>
+        <button class="btn" id="sheetGoSystemBtn">Sistem Durumu</button>
+        <button class="btn btn-accent" id="sheetGoMobileBtn">Telefonda Aç</button>
       `,
       onBind: (sh) => {
         sh.querySelector("#sheetUnreadToggle").addEventListener("change", (e) => {
@@ -1171,57 +1230,8 @@
     });
   }
 
-  function renderArticleCard(item, showEpistemic = true) {
-    const ep = item.epistemic;
-    const isClaim = ep && ep.type === "iddia";
-    const saved = isItemSaved(item.url);
-    const ck = cardKey(item);
-    const isRead = isCardReadToday(ck);
-    const key = registerCardItem(item);
-    const ctx = getArticleContext(item);
-    const ctxKey = ctx ? "ctx_" + key : "";
-    if (ctx) state.renderedContextsMap[ctxKey] = { title: ctx.conceptTitle, summary: ctx.background, category: item.category };
-    state.renderedSheetPayload[key] = { item, ctx, ctxKey };
-
-    const pillCls = getCategoryPillClass(item.category);
-    const readMin = estimateReadMinutes(item);
-    const brief = formatBriefSummary(item.summary);
-    const overlayRight = `<span class="pill-glass">${readMin} dk</span>`;
-
-    return `
-      <article class="card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-sheet="${key}">
-        ${renderCardMediaCover({
-          imageUrl: item.imageUrl,
-          altText: item.title,
-          category: item.category,
-          badgeLeft: item.category,
-          badgeRightHtml: overlayRight
-        })}
-        <div class="card-content">
-          <div>
-            ${showEpistemic && ep ? `<div style="margin-bottom:8px;">${renderEpistemicBadge(ep)}</div>` : ""}
-            <h3 class="card-title">${escapeHtml(item.title)}</h3>
-            ${brief ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(brief)}</p>` : ""}
-            ${isClaim ? `<div class="claim-note" style="margin-top:10px;">⚠️ Resmî kaynaklardan teyit edilmemiş iddia</div>` : ""}
-          </div>
-
-          <div class="card-footer-min">
-            <a class="card-source-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-              <span>${escapeHtml(item.source)}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <div class="card-footer-actions">
-              <button class="action-icon-btn ${saved ? "active" : ""}" data-save-key="${key}" title="Kaydet / Yer İmi" aria-label="Kaydet">
-                ${saved ? "🔖 Kayıtlı" : "🔖"}
-              </button>
-              <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(ck)}" title="Okundu işaretle" aria-label="Okundu">
-                ${isRead ? "✓ Okundu" : "✓"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
+  function renderArticleCard(item, showEpistemic = true, isHero = false) {
+    return renderEditorialStory(item, { showEpistemic, isHero });
   }
 
   function renderClusterCard(cluster) {
@@ -1232,16 +1242,13 @@
     }
     const allRead = angles.length > 0 && angles.every((a) => isCardReadToday(cardKey(a)));
     return `
-      <div class="cluster-card ${allRead ? "is-read" : ""}">
-        <div class="card-meta-top">
-          <div class="card-meta-left">
-            <span class="pill pill-politics">Çoklu Kaynak</span>
-            <span class="read-time">${escapeHtml(angles.map((a) => a.source).join(" · "))}</span>
-          </div>
-          <span class="read-time">${escapeHtml(cluster.pubDisplay || "")}</span>
+      <div class="cluster-banner ${allRead ? "is-read" : ""}">
+        <div class="cluster-banner-head">
+          <span>Çoklu Kaynak Karşılaştırması · ${escapeHtml(angles.map((a) => a.source).join(" / "))}</span>
+          <span>${escapeHtml(cluster.pubDisplay || "")}</span>
         </div>
-        <div class="cluster-angles">
-          ${angles.map((ang) => renderArticleCard(ang, true)).join("")}
+        <div>
+          ${angles.map((ang) => renderEditorialStory(ang, { showEpistemic: true, isHero: false })).join("")}
         </div>
       </div>
     `;
@@ -1262,8 +1269,9 @@
     }
     items = items.slice(0, maxItems);
 
+    let leadDone = false;
     return `
-      <div class="source-group">
+      <div class="feed-group">
         <div class="source-group-head">
           <span class="source-name">${escapeHtml(srcBlock.name)}</span>
           <span class="${srcBlock.ok ? "status-ok" : "status-err"}">
@@ -1271,10 +1279,14 @@
           </span>
         </div>
         ${srcBlock.ok && items.length
-        ? `<div class="stream-grid">${items.map((it) => renderArticleCard(it, true)).join("")}</div>`
+        ? items.map((it) => {
+            const canHero = !leadDone && hasValidImage(it.imageUrl);
+            if (canHero) leadDone = true;
+            return renderEditorialStory(it, { showEpistemic: true, isHero: canHero });
+          }).join("")
         : srcBlock.ok
-          ? `<div class="empty-box">${state.unreadOnly ? "Bu kaynaktaki tüm kartları okudunuz." : "Uygun kayıt bulunamadı."}</div>`
-          : `<div class="error-state-box">${escapeHtml(srcBlock.message || "Veri şu an bu kaynaktan alınamadı")}</div>`
+          ? `<div class="empty-box" style="border:none; border-radius:0;">${state.unreadOnly ? "Bu kaynaktaki tüm kartları okudunuz." : "Uygun kayıt bulunamadı."}</div>`
+          : `<div class="error-state-box" style="margin:12px;">${escapeHtml(srcBlock.message || "Veri şu an bu kaynaktan alınamadı")}</div>`
       }
       </div>
     `;
@@ -1285,7 +1297,7 @@
       <div class="section-head">
         <h2 class="section-title">
           ${title}
-          ${badge24h ? `<span class="pill pill-ok">Son 24 Saat</span>` : ""}
+          ${badge24h ? `<span class="tag tag-accent">Son 24 Saat</span>` : ""}
         </h2>
         <span class="section-sub">~${minutes} dk</span>
       </div>
@@ -1299,9 +1311,9 @@
       ? `
         <div class="filter-pills">
           <button class="filter-pill ${state.epistemicFilter === "all" ? "active" : ""}" data-epf="all">Tümü</button>
-          <button class="filter-pill ${state.epistemicFilter === "olgu" ? "active" : ""}" data-epf="olgu">✓ Olgu</button>
+          <button class="filter-pill ${state.epistemicFilter === "olgu" ? "active" : ""}" data-epf="olgu">Olgu</button>
           <button class="filter-pill ${state.epistemicFilter === "yorum" ? "active" : ""}" data-epf="yorum">Yorum</button>
-          <button class="filter-pill ${state.epistemicFilter === "iddia" ? "active" : ""}" data-epf="iddia">⚠️ İddia</button>
+          <button class="filter-pill ${state.epistemicFilter === "iddia" ? "active" : ""}" data-epf="iddia">İddia</button>
         </div>`
       : "";
 
@@ -1376,32 +1388,24 @@
     const tipToday = tips.length ? tips[dayIdx % tips.length] : null;
 
     const financeGuideHtml = `
-      <div class="stream-grid" style="margin-bottom:24px;">
-        <article class="card card-clickable" data-open-fin-guide="tips">
-          <div>
-            <div class="card-meta-top" style="margin-bottom:10px;">
-              <span class="pill pill-finance">💡 Borsa İlkeleri</span>
-              <span class="read-time">6 Temel Kural</span>
-            </div>
-            <h3 class="card-title">${tipToday ? escapeHtml(tipToday.title) : "Borsada Temel Yatırım İlkeleri"}</h3>
-            ${tipToday ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(formatBriefSummary(tipToday.summary, 110))}</p>` : ""}
+      <div class="feed-group">
+        <article class="story-row" data-open-fin-guide="tips">
+          <div class="eyebrow">
+            <span class="eyebrow-dot dot-finance" aria-hidden="true"></span>
+            <span class="eyebrow-cat">Borsa İlkeleri</span>
+            <span>· 6 Temel Kural</span>
           </div>
-          <div class="card-footer-min">
-            <span class="read-time">Tüm ilkeleri görmek için karta dokun</span>
-          </div>
+          <h3 class="story-title">${tipToday ? escapeHtml(tipToday.title) : "Borsada Temel Yatırım İlkeleri"}</h3>
+          ${tipToday ? `<p class="story-excerpt">${escapeHtml(formatBriefSummary(tipToday.summary, 115))}</p>` : ""}
         </article>
-        <article class="card card-clickable" data-open-fin-guide="signals">
-          <div>
-            <div class="card-meta-top" style="margin-bottom:10px;">
-              <span class="pill pill-warn">📈📉 Yükseliş &amp; Düşüş Rehberi</span>
-              <span class="read-time">4 Ana Etken</span>
-            </div>
-            <h3 class="card-title">Faiz, Dolar, Altın ve Borsa Hareketlerini Yorumlama</h3>
-            <p class="card-summary" style="margin-top:8px;">Piyasaların neden yükselip düştüğünü tek dokunuşla basitçe okuyun.</p>
+        <article class="story-row" data-open-fin-guide="signals">
+          <div class="eyebrow">
+            <span class="eyebrow-dot dot-finance" aria-hidden="true"></span>
+            <span class="eyebrow-cat">Yükseliş &amp; Düşüş Rehberi</span>
+            <span>· 4 Ana Etken</span>
           </div>
-          <div class="card-footer-min">
-            <span class="read-time">Detayları görmek için karta dokun</span>
-          </div>
+          <h3 class="story-title">Faiz, Dolar, Altın ve Borsa Hareketlerini Yorumlama</h3>
+          <p class="story-excerpt">Piyasaların neden yükselip düştüğünü tek dokunuşla basitçe okuyun.</p>
         </article>
       </div>
     `;
@@ -1410,7 +1414,7 @@
       <section class="section-block">
         ${sectionHeader("finans", "Finans", 4, true)}
         ${marketCardsHtml}
-        ${showConcept ? `<div style="margin-bottom:16px;">${renderArticleCard(conceptItem, false)}</div>` : ""}
+        ${showConcept ? `<div class="feed-group">${renderEditorialStory(conceptItem, { showEpistemic: false })}</div>` : ""}
         ${financeGuideHtml}
         ${(b.sections.finans || []).map((s) => renderSourceColumn(s, maxPerSource)).join("")}
       </section>
@@ -1464,40 +1468,36 @@
     const isFav = isDossierSaved(d.id);
     const isRead = isCardReadToday(d.id);
     const attachedNotes = (state.user.notes || []).filter((n) => n.dossierId === d.id);
-    const intro = formatBriefSummary(d.howItStarted, 120);
+    const intro = formatBriefSummary(d.howItStarted, 130);
     const dImg = (state.briefing && state.briefing.dossierImages && state.briefing.dossierImages[d.id]) || null;
-    const badgeLeft = isDailySpotlight ? "📅 Günün Tarih Dosyası" : d.category;
-    const badgeRight = `<span class="pill-glass">${escapeHtml(d.era)}</span>`;
+    const imgUrl = dImg ? dImg.imageUrl : "";
+    const hasImg = hasValidImage(imgUrl);
 
     return `
-      <article class="dossier-card card-media-layout card-clickable ${isRead ? "is-read" : ""}" data-open-dossier="${escapeHtml(d.id)}" style="margin-bottom:20px;">
-        ${renderCardMediaCover({
-          imageUrl: dImg ? dImg.imageUrl : "",
-          altText: d.title,
-          category: "Tarih",
-          badgeLeft,
-          badgeRightHtml: badgeRight
-        })}
-        <div class="card-content">
-          <div>
-            ${attachedNotes.length ? `<div style="margin-bottom:8px;"><span class="pill pill-history">${attachedNotes.length} Not</span></div>` : ""}
-            <h3 class="card-title">${escapeHtml(d.title)}</h3>
-            <p class="card-summary" style="margin-top:8px;">${escapeHtml(intro)}</p>
+      <div class="feed-group">
+        <article class="${hasImg ? "story-hero" : "story-row"} ${isRead ? "is-read" : ""}" data-open-dossier="${escapeHtml(d.id)}">
+          ${hasImg ? renderHeroMediaHtml(imgUrl, d.title) : ""}
+          <div class="eyebrow">
+            <span class="eyebrow-dot dot-history" aria-hidden="true"></span>
+            <span class="eyebrow-cat">${escapeHtml(isDailySpotlight ? "Günün Tarih Dosyası" : d.category)}</span>
+            <span>· ${escapeHtml(d.era)}</span>
+            ${attachedNotes.length ? `<span>· ${attachedNotes.length} Not</span>` : ""}
           </div>
-
-          <div class="card-footer-min">
-            <span class="read-time">${escapeHtml(d.geography)}</span>
-            <div class="card-footer-actions">
-              <button class="action-icon-btn ${isFav ? "active" : ""}" data-fav-dossier="${escapeHtml(d.id)}" title="Beğen ve Kaydet" aria-label="Beğen">
-                ${isFav ? "⭐" : "☆"}
+          <h3 class="story-title">${escapeHtml(d.title)}</h3>
+          <p class="story-excerpt">${escapeHtml(intro)}</p>
+          <div class="story-actions">
+            <span class="source-link-inline">${escapeHtml(d.geography)}</span>
+            <div class="row-icon-group">
+              <button class="micro-action-btn ${isFav ? "active" : ""}" data-fav-dossier="${escapeHtml(d.id)}" title="Beğen ve Kaydet" aria-label="Beğen">
+                ${isFav ? SVG_STAR_FILLED : SVG_STAR}
               </button>
-              <button class="action-icon-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(d.id)}" title="Okundu işaretle" aria-label="Okundu">
-                ${isRead ? "✓ Okundu" : "✓"}
+              <button class="micro-action-btn ${isRead ? "active" : ""}" data-read-key="${escapeHtml(d.id)}" title="Okundu işaretle" aria-label="Okundu">
+                ${SVG_CHECK}
               </button>
             </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     `;
   }
 
@@ -1521,9 +1521,9 @@
     const historyBody =
       h.ok && (h.items || []).length
         ? histItems.length
-          ? `<div class="cards-grid">${histItems.map((it) => renderArticleCard(it, false)).join("")}</div>`
-          : `<div class="empty-box">Tarihte Bugün kartlarının tamamını okudunuz.</div>`
-        : `<div class="error-state-box">Veri şu an bu kaynaktan alınamadı (Wikipedia On This Day)</div>`;
+          ? `<div class="feed-group">${histItems.map((it) => renderEditorialStory(it, { showEpistemic: false, isHero: false })).join("")}</div>`
+          : `<div class="empty-box" style="margin-bottom:14px;">Tarihte Bugün kartlarının tamamını okudunuz.</div>`
+        : `<div class="error-state-box" style="margin-bottom:14px;">Veri şu an bu kaynaktan alınamadı (Wikipedia On This Day)</div>`;
 
     const dossiers = STATIC.historyDossiers || [];
     const dailyIdx = getDailyDossierIndex(dossiers.length);
@@ -1538,22 +1538,20 @@
     ];
 
     const dossiersBlock = `
-      <div style="margin-top:22px;">
-        <div class="filter-pills" style="justify-content:space-between; align-items:center;">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${cats.map((c) => `<button class="filter-pill ${state.historyCatFilter === c ? "active" : ""}" data-hcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="search" id="wikiHistoryInput" class="search-input" placeholder="Wikipedia'da tarih konusu ara (ör. Timur, Fatih)..." value="${escapeHtml(state.wikiQuery)}" />
-            <button class="btn btn-accent" id="wikiHistoryBtn">Ara</button>
-          </div>
+      <div style="margin-top:20px;">
+        <div class="filter-pills">
+          ${cats.map((c) => `<button class="filter-pill ${state.historyCatFilter === c ? "active" : ""}" data-hcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("")}
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input type="search" id="wikiHistoryInput" class="search-input" placeholder="Wikipedia'da tarih konusu ara (ör. Timur, Fatih)..." value="${escapeHtml(state.wikiQuery)}" />
+          <button class="btn btn-accent" id="wikiHistoryBtn" style="flex-shrink:0;">Ara</button>
         </div>
 
         ${state.wikiResults.length
-        ? `<div class="cards-grid" style="margin-bottom:16px;">
+        ? `<div class="feed-group">
                 ${state.wikiResults
           .map((w) =>
-            renderArticleCard(
+            renderEditorialStory(
               {
                 category: "Wikipedia Canlı Arama",
                 title: w.title,
@@ -1565,7 +1563,7 @@
                 largeImageUrl: w.largeImageUrl || w.imageUrl || "",
                 imageCaption: w.imageCaption || w.title
               },
-              false
+              { showEpistemic: false, isHero: false }
             )
           )
           .join("")}
@@ -1579,7 +1577,7 @@
           ? renderDossierCard(dailyDossier, true)
           : ""
       }
-        ${!expanded && dossiers.length > 1 ? `<button class="btn" data-goto-cat="tarih_kultur">Tüm Sıfırdan Tarih Arşivini Gör (${dossiers.length} Dosya) →</button>` : ""}
+        ${!expanded && dossiers.length > 1 ? `<button class="btn" data-goto-cat="tarih_kultur">Tüm Sıfırdan Tarih Arşivini Gör (${dossiers.length} Dosya)</button>` : ""}
       </div>
     `;
 
@@ -1587,8 +1585,8 @@
 
     return `
       <section class="section-block">
-        ${sectionHeader("tarih_kultur", "Tarih &amp; Genel Kültür (Günlük Tarih Dosyası &amp; Wikipedia Tarihte Bugün)", 4)}
-        ${showConcept ? `<div style="margin-bottom:14px;">${renderArticleCard(conceptItem, false)}</div>` : ""}
+        ${sectionHeader("tarih_kultur", "Tarih &amp; Genel Kültür", 4)}
+        ${showConcept ? `<div class="feed-group">${renderEditorialStory(conceptItem, { showEpistemic: false })}</div>` : ""}
         ${historyBody}
         ${dossiersBlock}
       </section>
@@ -1704,7 +1702,7 @@
     if (!enData) {
       return `
         <section class="section-block">
-          ${sectionHeader("ingilizce", "İngilizce Pratiği (BBC / Reuters Haberinden 5 Kelime)", 4)}
+          ${sectionHeader("ingilizce", "İngilizce Pratiği", 4)}
           <div class="error-state-box">Veri şu an bu kaynaktan alınamadı (BBC World News / Reuters akışı yok)</div>
         </section>
       `;
@@ -1714,21 +1712,21 @@
 
     return `
       <section class="section-block">
-        ${sectionHeader("ingilizce", "İngilizce Pratiği — Canlı BBC / Reuters Haberinden 5 Kelime", 4)}
-        <div style="margin-bottom:12px;">${renderArticleCard(bestArticle, false)}</div>
+        ${sectionHeader("ingilizce", "İngilizce Pratiği — 5 Kelime", 4)}
+        <div class="feed-group">${renderEditorialStory(bestArticle, { showEpistemic: false, isHero: hasValidImage(bestArticle.imageUrl) })}</div>
         <div style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button class="btn" id="speakEnArticleBtn" data-text="${escapeHtml(bestArticle.title + '. ' + bestArticle.summary)}">🔊 Haberi Sesli Dinle</button>
-          <button class="btn" data-goto-cat="vocab">📒 Kelime Defterim (${state.user.vocabNotebook.length}) →</button>
+          <button class="btn" id="speakEnArticleBtn" data-text="${escapeHtml(bestArticle.title + '. ' + bestArticle.summary)}">${SVG_SPEAKER} Haberi Dinle</button>
+          <button class="btn" data-goto-cat="vocab">Kelime Defterim (${state.user.vocabNotebook.length})</button>
         </div>
 
         <div class="vocab-grid">
           ${bestWords
         .map(
           (w, idx) => `
-            <div class="vocab-card card-clickable" data-open-vocab="${idx}">
-              <div class="card-meta-top" style="margin-bottom:8px;">
-                <span class="pill pill-english">Kelime ${idx + 1}</span>
-                <button class="action-icon-btn" data-speak-word="${escapeHtml(w.word)}" title="Sesli Dinle" aria-label="Dinle">🔊</button>
+            <div class="card card-clickable" data-open-vocab="${idx}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                <span class="pill pill-info">Kelime ${idx + 1}</span>
+                <button class="micro-action-btn" data-speak-word="${escapeHtml(w.word)}" title="Sesli Dinle" aria-label="Dinle">${SVG_SPEAKER}</button>
               </div>
               <div class="vocab-word" style="text-transform:capitalize;">${escapeHtml(w.word)}</div>
               <div class="vocab-tr">${escapeHtml(w.tr)}</div>
@@ -1781,10 +1779,10 @@
       <section class="section-block">
         <div class="section-head">
           <h2 class="section-title">
-            🎯 Günlük Genel Kültür Testi (${todayKey()})
-            <span class="tag tag-accent">Skor: ${correctCount} / ${questions.length}</span>
+            Günlük Genel Kültür Testi
+            <span class="tag tag-accent">${correctCount} / ${questions.length}</span>
           </h2>
-          <span class="section-sub">Her gün Wikipedia &amp; kaynaklı havuzdan yenilenir</span>
+          <span class="section-sub">${todayKey()}</span>
         </div>
 
         <div class="compare-grid">
@@ -1795,12 +1793,12 @@
           return `
               <div class="card">
                 <div>
-                  <div class="card-meta-top" style="margin-bottom:8px;">
-                    <span class="tag tag-accent">Soru ${idx + 1} • ${escapeHtml(q.category)}</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span class="tag tag-accent">Soru ${idx + 1} · ${escapeHtml(q.category)}</span>
                     <span class="tag tag-warn">Kaynaklı</span>
                   </div>
-                  <h3 class="card-title" style="margin-bottom:12px;">${escapeHtml(q.q)}</h3>
-                  <div>
+                  <h3 class="card-title" style="margin-bottom:10px;">${escapeHtml(q.q)}</h3>
+                  <div class="quiz-options">
                     ${(q.options || [])
               .map((opt, oIdx) => {
                 let cls = "quiz-option";
@@ -1813,22 +1811,22 @@
               .join("")}
                   </div>
                   ${isAnswered
-              ? `<div class="dossier-box" style="margin-top:8px;">
-                           <strong>${picked === q.answer ? "✓ Doğru!" : "✕ Yanlış!"}</strong> ${escapeHtml(q.exp)}
+              ? `<div class="sheet-section" style="margin-top:10px;">
+                           <strong>${picked === q.answer ? "Doğru." : "Yanlış."}</strong> ${escapeHtml(q.exp)}
                          </div>`
               : ""
             }
                 </div>
-                <div class="card-footer">
-                  <span><strong>Kaynakça:</strong> ${escapeHtml(q.source)}</span>
-                  <a class="btn" href="${escapeHtml(q.sourceUrl)}" target="_blank" rel="noopener noreferrer">Kaynağa Git ↗</a>
+                <div class="story-actions" style="margin-top:12px;">
+                  <span class="section-sub">Kaynakça: ${escapeHtml(q.source)}</span>
+                  <a class="source-link-inline" href="${escapeHtml(q.sourceUrl)}" target="_blank" rel="noopener noreferrer"><span>Kaynağa Git</span> ${SVG_ARROW_NE}</a>
                 </div>
               </div>`;
         })
         .join("")}
         </div>
         ${compact && questions.length > 2
-        ? `<div style="margin-top:12px;"><button class="btn btn-accent" data-goto-cat="quiz">Bugünkü Tüm Soruları Çöz (${answeredCount}/${questions.length}) →</button></div>`
+        ? `<div style="margin-top:12px;"><button class="btn btn-accent" data-goto-cat="quiz">Bugünkü Tüm Soruları Çöz (${answeredCount}/${questions.length})</button></div>`
         : ""
       }
       </section>
@@ -1843,16 +1841,16 @@
     return `
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title">📝 Kişisel Notlarım (${notes.length})</h2>
+          <h2 class="section-title">Kişisel Notlarım (${notes.length})</h2>
         </div>
-        <div class="dossier-card" style="margin-bottom:20px;">
-          <div class="dossier-label">Yeni Not Ekle</div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="sheet-section-lbl">Yeni Not Ekle</div>
           <div class="dossier-grid" style="margin-top:8px;">
             <div>
-              <input type="text" id="newNoteTitle" class="search-input" style="width:100%;" placeholder="Not başlığı (ör. Timur üzerine çıkarım)..." />
+              <input type="text" id="newNoteTitle" class="search-input" placeholder="Not başlığı (ör. Timur üzerine çıkarım)..." />
             </div>
             <div>
-              <select id="newNoteTopic" class="search-input" style="width:100%;">
+              <select id="newNoteTopic" class="search-input">
                 <option value="Tarih">Tarih</option>
                 <option value="Siyaset">Siyaset</option>
                 <option value="Bilim">Bilim</option>
@@ -1861,9 +1859,9 @@
               </select>
             </div>
           </div>
-          <textarea id="newNoteContent" class="note-textarea" placeholder="Öğrendiklerini, yorumlarını veya tekrar bakmak istediklerini yaz..."></textarea>
-          <div style="margin-top:8px;">
-            <button class="btn btn-accent" id="addStandaloneNoteBtn">💾 Notu Kaydet</button>
+          <textarea id="newNoteContent" class="note-textarea" style="margin-top:8px;" placeholder="Öğrendiklerini, yorumlarını veya tekrar bakmak istediklerini yaz..."></textarea>
+          <div style="margin-top:10px;">
+            <button class="btn btn-accent" id="addStandaloneNoteBtn">Notu Kaydet</button>
           </div>
         </div>
 
@@ -1874,38 +1872,38 @@
             (n) => `
                   <div class="card">
                     <div>
-                      <div class="card-meta-top" style="margin-bottom:6px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
                         <span class="tag tag-accent">${escapeHtml(n.topic || "Genel")}</span>
-                        <button class="btn" data-del-note="${escapeHtml(n.id)}" title="Notu Sil">✕</button>
+                        <button class="micro-action-btn" data-del-note="${escapeHtml(n.id)}" title="Notu Sil" aria-label="Sil">✕</button>
                       </div>
                       <h3 class="card-title">${escapeHtml(n.title)}</h3>
                       <p class="card-summary" style="margin-top:6px; white-space:pre-wrap;">${escapeHtml(n.content)}</p>
                     </div>
-                    <div class="card-footer">
-                      <span>${escapeHtml(n.createdAt || "")}</span>
+                    <div class="story-actions">
+                      <span class="section-sub">${escapeHtml(n.createdAt || "")}</span>
                     </div>
                   </div>`
           )
           .join("")}
                </div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz kişisel notunuz yok. Yukarıdan veya tarih dosyalarındaki <strong>📝 Not Al</strong> butonundan not ekleyebilirsiniz.</div>`
+        : `<div class="empty-box" style="margin-bottom:28px;">Henüz kişisel notunuz yok. Yukarıdan veya tarih dosyalarından not ekleyebilirsiniz.</div>`
       }
 
         <div class="section-head">
-          <h2 class="section-title">⭐ Beğendiğim Tarih Dosyaları (${dossiers.length})</h2>
+          <h2 class="section-title">Beğendiğim Tarih Dosyaları (${dossiers.length})</h2>
         </div>
         ${dossiers.length
         ? `<div style="margin-bottom:28px;">${dossiers.map((d) => renderDossierCard(d, false)).join("")}</div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz beğendiğiniz bir tarih dosyası yok. Tarih dosyalarındaki <strong>☆ Beğen &amp; Kaydet</strong> butonuyla buraya ekleyip istediğiniz zaman tekrar okuyabilirsiniz.</div>`
+        : `<div class="empty-box" style="margin-bottom:28px;">Henüz beğendiğiniz bir tarih dosyası yok. Tarih dosyalarındaki yıldız simgesiyle buraya ekleyip tekrar okuyabilirsiniz.</div>`
       }
 
         <div class="section-head">
-          <h2 class="section-title">🔖 Sonra Oku / Kayıtlı Haberler (${items.length})</h2>
-          ${items.length ? `<button class="btn" id="clearSavedBtn">Tümünü Temizle</button>` : ""}
+          <h2 class="section-title">Sonra Oku / Kayıtlılar (${items.length})</h2>
+          ${items.length ? `<button class="btn" id="clearSavedBtn">Temizle</button>` : ""}
         </div>
         ${items.length
-        ? `<div class="cards-grid">${items.map((it) => renderArticleCard(it, true)).join("")}</div>`
-        : `<div class="empty-box">Henüz kaydedilmiş bir haber veya kavram kartı yok. Kartlardaki <strong>🔖 Sonra Oku</strong> butonuna basarak buraya ekleyebilirsiniz.</div>`
+        ? `<div class="feed-group">${items.map((it) => renderEditorialStory(it, { showEpistemic: true, isHero: false })).join("")}</div>`
+        : `<div class="empty-box">Henüz kaydedilmiş bir haber veya kavram kartı yok. Kartlardaki yer imi simgesine dokunarak buraya ekleyebilirsiniz.</div>`
       }
       </section>
     `;
@@ -1943,17 +1941,17 @@
     if (totalDue === 0) {
       return compact
         ? ""
-        : `<div class="empty-box" style="margin-bottom:22px;">✓ Harika! Bugün aralıklı tekrar (1/3/7/14/30 gün) planında bekleyen kelimeniz veya kavramınız kalmadı.</div>`;
+        : `<div class="empty-box" style="margin-bottom:22px;">Bugün aralıklı tekrar (1/3/7/14/30 gün) planında bekleyen kelimeniz veya kavramınız kalmadı.</div>`;
     }
 
     if (compact) {
       return `
         <div class="srs-banner">
           <div>
-            <strong>🔁 Bugün Tekrar Etmen Gerekenler (${totalDue} Öğe)</strong>
+            <strong>Bugün Tekrar Etmen Gerekenler (${totalDue})</strong>
             <div class="card-summary">Aralıklı tekrar takviminde bugün ${dueVocab.length} İngilizce kelime ve ${dueConcepts.length} kavram bekliyor.</div>
           </div>
-          <button class="btn btn-accent" data-goto-cat="vocab">Şimdi Tekrar Et →</button>
+          <button class="btn btn-accent" data-goto-cat="vocab">Tekrar Et</button>
         </div>
       `;
     }
@@ -1961,8 +1959,8 @@
     return `
       <div style="margin-bottom:28px;">
         <div class="section-head">
-          <h2 class="section-title">🔁 Bugün Tekrar Etmen Gerekenler (${totalDue})</h2>
-          <span class="section-sub">Aralıklı tekrar: 1. gün → 3. gün → 7. gün → 14. gün → 30. gün</span>
+          <h2 class="section-title">Bugün Tekrar Etmen Gerekenler (${totalDue})</h2>
+          <span class="section-sub">1 · 3 · 7 · 14 · 30 gün</span>
         </div>
         <div class="cards-grid">
           ${dueVocab
@@ -1971,26 +1969,26 @@
           const revealed = !!state.revealedSrsIds[rk];
           const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (v.srsLevel || 0) + 1)];
           return `
-              <div class="card" style="border-left:4px solid var(--warn);">
+              <div class="card" style="border-left:3px solid var(--warn-fg);">
                 <div>
-                  <div class="card-meta-top" style="margin-bottom:6px;">
-                    <span class="tag tag-warn">İngilizce • Seviye ${(v.srsLevel || 0) + 1}</span>
-                    <button class="btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                    <span class="tag tag-warn">İngilizce · Seviye ${(v.srsLevel || 0) + 1}</span>
+                    <button class="micro-action-btn" data-speak-word="${escapeHtml(v.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
                   </div>
-                  <div style="font-size:1.2rem; font-weight:700; font-family:var(--serif); text-transform:capitalize;">${escapeHtml(v.word)}</div>
+                  <div class="vocab-word" style="text-transform:capitalize;">${escapeHtml(v.word)}</div>
                   ${revealed
               ? `<div style="margin-top:8px;">
-                           <div style="font-weight:700; color:var(--accent);">${escapeHtml(v.tr)}</div>
-                           <div class="card-summary" style="font-size:0.78rem; margin-top:4px;">"${escapeHtml(v.newsSentence || v.example || "")}"</div>
+                           <div class="vocab-tr">${escapeHtml(v.tr)}</div>
+                           <div class="card-summary" style="font-size:0.84rem;">"${escapeHtml(v.newsSentence || v.example || "")}"</div>
                          </div>`
-              : `<div class="card-summary" style="margin-top:6px;">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
+              : `<div class="card-summary">Anlamını hatırlamaya çalış, sonra cevabı aç.</div>`
             }
                 </div>
-                <div class="card-footer">
+                <div class="story-actions" style="margin-top:12px;">
                   ${revealed
-              ? `<div style="display:flex; gap:6px; width:100%;">
-                           <button class="btn btn-accent" data-srs-ok="vocab" data-srs-id="${escapeHtml(v.word)}">✓ Hatırladım (+${nextDays}g)</button>
-                           <button class="btn" data-srs-fail="vocab" data-srs-id="${escapeHtml(v.word)}">↻ Zorlandım</button>
+              ? `<div style="display:flex; gap:8px; width:100%;">
+                           <button class="btn btn-accent" data-srs-ok="vocab" data-srs-id="${escapeHtml(v.word)}">Hatırladım (+${nextDays}g)</button>
+                           <button class="btn" data-srs-fail="vocab" data-srs-id="${escapeHtml(v.word)}">Zorlandım</button>
                          </div>`
               : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Cevabı Göster</button>`
             }
@@ -2004,23 +2002,23 @@
           const revealed = !!state.revealedSrsIds[rk];
           const nextDays = SRS_INTERVALS[Math.min(SRS_INTERVALS.length - 1, (c.srsLevel || 0) + 1)];
           return `
-              <div class="card" style="border-left:4px solid var(--accent);">
+              <div class="card" style="border-left:3px solid var(--accent);">
                 <div>
-                  <div class="card-meta-top" style="margin-bottom:6px;">
-                    <span class="tag tag-accent">Kavram • Seviye ${(c.srsLevel || 0) + 1}</span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                    <span class="tag tag-accent">Kavram · Seviye ${(c.srsLevel || 0) + 1}</span>
                     <span class="tag">${escapeHtml(c.category || "Genel")}</span>
                   </div>
-                  <div style="font-size:1.1rem; font-weight:700; font-family:var(--serif);">${escapeHtml(c.title)}</div>
+                  <div class="vocab-word">${escapeHtml(c.title)}</div>
                   ${revealed
-              ? `<div class="card-summary" style="margin-top:8px;">${escapeHtml(c.summary)}</div>`
-              : `<div class="card-summary" style="margin-top:6px;">Tanımı aklından özetle, sonra kontrol et.</div>`
+              ? `<div class="card-summary">${escapeHtml(c.summary)}</div>`
+              : `<div class="card-summary">Tanımı aklından özetle, sonra kontrol et.</div>`
             }
                 </div>
-                <div class="card-footer">
+                <div class="story-actions" style="margin-top:12px;">
                   ${revealed
-              ? `<div style="display:flex; gap:6px; width:100%;">
-                           <button class="btn btn-accent" data-srs-ok="concept" data-srs-id="${escapeHtml(c.id)}">✓ Hatırladım (+${nextDays}g)</button>
-                           <button class="btn" data-srs-fail="concept" data-srs-id="${escapeHtml(c.id)}">↻ Zorlandım</button>
+              ? `<div style="display:flex; gap:8px; width:100%;">
+                           <button class="btn btn-accent" data-srs-ok="concept" data-srs-id="${escapeHtml(c.id)}">Hatırladım (+${nextDays}g)</button>
+                           <button class="btn" data-srs-fail="concept" data-srs-id="${escapeHtml(c.id)}">Zorlandım</button>
                          </div>`
               : `<button class="btn btn-accent" data-srs-reveal="${escapeHtml(rk)}">Tanımı Göster</button>`
             }
@@ -2051,13 +2049,13 @@
         ${renderDueReviewsBlock(false)}
 
         <div class="section-head">
-          <h2 class="section-title">📚 Kavram Defterim (${state.user.conceptNotebook.length})</h2>
+          <h2 class="section-title">Kavram Defterim (${state.user.conceptNotebook.length})</h2>
         </div>
-        <div class="dossier-card" style="margin-bottom:16px;">
-          <div class="dossier-label">Kavram Defterine Yeni Terim Ekle</div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="sheet-section-lbl">Kavram Defterine Yeni Terim Ekle</div>
           <div class="dossier-grid" style="margin-top:8px;">
-            <input type="text" id="newConceptTitle" class="search-input" style="width:100%;" placeholder="Terim (ör. Reel Getiri, Caydırıcılık, Hibrit Savaş)..." />
-            <select id="newConceptCat" class="search-input" style="width:100%;">
+            <input type="text" id="newConceptTitle" class="search-input" placeholder="Terim (ör. Reel Getiri, Caydırıcılık)..." />
+            <select id="newConceptCat" class="search-input">
               <option value="Finans">Finans</option>
               <option value="Siyaset">Siyaset</option>
               <option value="Bilim">Bilim</option>
@@ -2065,9 +2063,9 @@
               <option value="Genel">Genel</option>
             </select>
           </div>
-          <textarea id="newConceptSummary" class="note-textarea" placeholder="Kısa ve net tanımı yaz..."></textarea>
-          <div style="margin-top:8px;">
-            <button class="btn btn-accent" id="addConceptBtn">📌 Kavram Defterine Kaydet</button>
+          <textarea id="newConceptSummary" class="note-textarea" style="margin-top:8px;" placeholder="Kısa ve net tanımı yaz..."></textarea>
+          <div style="margin-top:10px;">
+            <button class="btn btn-accent" id="addConceptBtn">Kavram Defterine Kaydet</button>
           </div>
         </div>
 
@@ -2078,33 +2076,33 @@
             (c) => `
                   <div class="card">
                     <div>
-                      <div class="card-meta-top" style="margin-bottom:6px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
                         <span class="tag tag-accent">${escapeHtml(c.category || "Genel")}</span>
-                        <div style="display:flex; gap:5px; align-items:center;">
+                        <div style="display:flex; gap:4px; align-items:center;">
                           <span class="tag">Sonraki: ${escapeHtml(c.nextReviewDate || "")}</span>
-                          <button class="btn" data-del-concept="${escapeHtml(c.id)}" title="Sil">✕</button>
+                          <button class="micro-action-btn" data-del-concept="${escapeHtml(c.id)}" title="Sil" aria-label="Sil">✕</button>
                         </div>
                       </div>
                       <h3 class="card-title">${escapeHtml(c.title)}</h3>
-                      <p class="card-summary" style="margin-top:6px;">${escapeHtml(c.summary)}</p>
+                      <p class="card-summary">${escapeHtml(c.summary)}</p>
                     </div>
-                    <div class="card-footer">
-                      <span>Tekrar Seviyesi: ${(c.srsLevel || 0) + 1} / ${SRS_INTERVALS.length}</span>
+                    <div class="story-actions">
+                      <span class="section-sub">Seviye ${(c.srsLevel || 0) + 1} / ${SRS_INTERVALS.length}</span>
                     </div>
                   </div>`
           )
           .join("")}
                </div>`
-        : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber kartlarındaki <strong>📌 Kavrama Ekle</strong> butonuyla veya yukarıdan ekleyebilirsiniz.</div>`
+        : `<div class="empty-box" style="margin-bottom:28px;">Henüz Kavram Defterinizde terim yok. Haber detaylarından veya yukarıdan ekleyebilirsiniz.</div>`
       }
 
         <div class="section-head">
-          <h2 class="section-title">🇬🇧 İngilizce Kelime Defterim (${state.user.vocabNotebook.length})</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="search" id="vocabSearchInput" class="search-input" placeholder="Kelime, anlam veya kavram ara..." value="${escapeHtml(state.vocabSearch)}" />
-            <button class="btn btn-accent" id="exportCsvBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>⬇️ CSV İndir</button>
-            <button class="btn" id="exportJsonBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>⬇️ JSON İndir</button>
-          </div>
+          <h2 class="section-title">İngilizce Kelime Defterim (${state.user.vocabNotebook.length})</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <input type="search" id="vocabSearchInput" class="search-input" style="flex:1; min-width:200px;" placeholder="Kelime, anlam veya kavram ara..." value="${escapeHtml(state.vocabSearch)}" />
+          <button class="btn btn-accent" id="exportCsvBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>CSV İndir</button>
+          <button class="btn" id="exportJsonBtn" ${!state.user.vocabNotebook.length ? "disabled" : ""}>JSON İndir</button>
         </div>
 
         ${list.length
@@ -2114,21 +2112,21 @@
             (v) => `
                   <div class="card">
                     <div>
-                      <div class="card-meta-top" style="margin-bottom:6px;">
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
                         <span class="tag tag-accent">Sonraki: ${escapeHtml(v.nextReviewDate || v.addedDate || "")}</span>
-                        <div style="display:flex; gap:5px;">
-                          <button class="btn" data-speak-word="${escapeHtml(v.word)}">🔊</button>
-                          <button class="btn" data-del-vocab="${escapeHtml(v.word)}" title="Çıkar">✕</button>
+                        <div style="display:flex; gap:2px;">
+                          <button class="micro-action-btn" data-speak-word="${escapeHtml(v.word)}" aria-label="Dinle">${SVG_SPEAKER}</button>
+                          <button class="micro-action-btn" data-del-vocab="${escapeHtml(v.word)}" title="Çıkar" aria-label="Çıkar">✕</button>
                         </div>
                       </div>
-                      <div style="font-size:1.15rem; font-weight:700; font-family:var(--serif); text-transform:capitalize;">${escapeHtml(v.word)}</div>
-                      <div style="font-size:0.88rem; font-weight:700; color:var(--accent); margin:5px 0;">${escapeHtml(v.tr)}</div>
-                      <div class="card-summary" style="font-size:0.8rem;"><strong>Haberde:</strong> "${escapeHtml(v.newsSentence || "")}"</div>
-                      <div class="card-summary" style="font-size:0.8rem; margin-top:5px;"><strong>Örnek:</strong> ${escapeHtml(v.example || "")}</div>
+                      <div class="vocab-word" style="text-transform:capitalize;">${escapeHtml(v.word)}</div>
+                      <div class="vocab-tr">${escapeHtml(v.tr)}</div>
+                      <div class="card-summary" style="font-size:0.84rem; margin-top:6px;"><strong>Haberde:</strong> "${escapeHtml(v.newsSentence || "")}"</div>
+                      <div class="card-summary" style="font-size:0.84rem; margin-top:4px;"><strong>Örnek:</strong> ${escapeHtml(v.example || "")}</div>
                     </div>
-                    <div class="card-footer">
-                      <span>Seviye ${(v.srsLevel || 0) + 1} • ${escapeHtml(v.source || "BBC / Reuters")}</span>
-                      ${v.articleUrl ? `<a class="btn" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer">Habere Git ↗</a>` : ""}
+                    <div class="story-actions">
+                      <span class="section-sub">Seviye ${(v.srsLevel || 0) + 1} · ${escapeHtml(v.source || "BBC / Reuters")}</span>
+                      ${v.articleUrl ? `<a class="source-link-inline" href="${escapeHtml(v.articleUrl)}" target="_blank" rel="noopener noreferrer"><span>Habere Git</span> ${SVG_ARROW_NE}</a>` : ""}
                     </div>
                   </div>`
           )
@@ -2145,43 +2143,37 @@
     return `
       <section class="section-block">
         <div class="section-head">
-          <h2 class="section-title">📱 iPhone 13'te Kullanım &amp; Ana Ekrana Ekleme</h2>
-          <button class="btn" data-goto-cat="all">← Brifinge Dön</button>
+          <h2 class="section-title">iPhone'da Kullanım &amp; Ana Ekran</h2>
+          <button class="btn" data-goto-cat="all">← Akışa Dön</button>
         </div>
 
         <div class="compare-grid">
-          <div class="dossier-card">
-            <div class="dossier-label">Yöntem 1 — Evde Aynı Wi-Fi / Kişisel Erişim Noktası (Anında)</div>
-            <h3 class="card-title" style="margin-bottom:8px;">iPhone 13 Safari'den Doğrudan Bağlan</h3>
-            <p class="card-summary">Bilgisayarınız açıkken iPhone 13 ve bilgisayar aynı Wi-Fi'da (veya iPhone Kişisel Erişim Noktası'nda) olduğunda aşağıdaki adresi iPhone Safari'ye yazın:</p>
+          <div class="card">
+            <div class="sheet-section-lbl">Yöntem 1 · Aynı Wi-Fi (Anında)</div>
+            <h3 class="card-title">iPhone Safari'den Doğrudan Bağlan</h3>
+            <p class="card-summary">Bilgisayar ve iPhone aynı ağdayken aşağıdaki adresi Safari'ye yazın:</p>
             ${urls.length
         ? urls
           .map(
             (u, idx) => `
-                  <div class="dossier-box" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <strong style="font-size:0.95rem; word-break:break-all;">${escapeHtml(u)}</strong>
-                    <button class="btn btn-accent" data-copy-url="${escapeHtml(u)}" id="copyLanBtn_${idx}">📋 Kopyala</button>
+                  <div class="sheet-section" style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:0.9rem; word-break:break-all;">${escapeHtml(u)}</strong>
+                    <button class="btn btn-accent" data-copy-url="${escapeHtml(u)}" id="copyLanBtn_${idx}">Kopyala</button>
                   </div>`
           )
           .join("")
-        : `<div class="dossier-box" style="margin-top:10px;">Şu an tarayıcıda açtığınız adres üzerinden erişebilirsiniz.</div>`
+        : `<div class="sheet-section" style="margin-top:10px;">Şu an tarayıcıda açtığınız adres üzerinden erişebilirsiniz.</div>`
       }
             <ol style="margin:12px 0 0; padding-left:18px; font-size:0.86rem; color:var(--muted);">
-              <li>İlk bağlantıda Windows Güvenlik Duvarı sorarsa <strong>Özel ağlar için İzin Ver</strong> deyin.</li>
-              <li>iPhone 13'te <strong>Safari</strong> ile yukarıdaki adresi açın.</li>
-              <li>Alt ortadaki <strong>Paylaş (⬆️)</strong> simgesine dokunun → <strong>"Ana Ekrana Ekle"</strong> seçin.</li>
+              <li>iPhone'da <strong>Safari</strong> ile yukarıdaki adresi açın.</li>
+              <li>Alt ortadaki <strong>Paylaş</strong> simgesine dokunun → <strong>"Ana Ekrana Ekle"</strong> seçin.</li>
             </ol>
           </div>
 
-          <div class="dossier-card">
-            <div class="dossier-label">Yöntem 2 — Dışarıda / 4G-5G'de 7/24 (GitHub Pages HTTPS)</div>
-            <h3 class="card-title" style="margin-bottom:8px;">Bilgisayar Kapalıyken Bile iPhone'dan Kullan</h3>
-            <p class="card-summary">Uygulama hem yerel sunucuyla hem de statik HTTPS web uygulaması olarak çalışacak şekilde hazırlandı:</p>
-            <ol style="margin:10px 0 0; padding-left:18px; font-size:0.86rem; color:var(--muted);">
-              <li>Proje klasörünü ücretsiz bir <strong>GitHub</strong> deposuna yükleyin.</li>
-              <li>GitHub'da <strong>Settings → Pages → Source: GitHub Actions</strong> seçin.</li>
-              <li>Hazır bulunan <code>.github/workflows/daily-briefing.yml</code> her sabah <strong>07:30</strong>'da tüm haberleri otomatik çekip yayınlar; iPhone 13'te HTTPS linkini <strong>Ana Ekrana Ekle</strong> ile tam uygulama gibi kullanabilirsiniz.</li>
-            </ol>
+          <div class="card">
+            <div class="sheet-section-lbl">Yöntem 2 · 7/24 Dışarıda (GitHub Pages)</div>
+            <h3 class="card-title">Bilgisayar Kapalıyken Bile Erişim</h3>
+            <p class="card-summary">Her sabah 07:30'da GitHub Actions ile güncel veriler yayınlanır. Kalıcı HTTPS adresini iPhone Safari'den <strong>Ana Ekrana Ekle</strong> ile tam uygulama gibi kullanabilirsiniz.</p>
           </div>
         </div>
       </section>
@@ -2242,7 +2234,7 @@
                 <tr>
                   <td>${escapeHtml(r.category)}</td>
                   <td><a href="${escapeHtml(r.siteUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--text); font-weight:700;">${escapeHtml(r.name)} ↗</a></td>
-                  <td>${r.ok ? `<span class="tag tag-accent">✓ Aktif</span>` : `<span class="tag tag-danger">✕ Hata</span>`}</td>
+                  <td>${r.ok ? `<span class="tag tag-accent">Aktif</span>` : `<span class="tag tag-danger">Hata</span>`}</td>
                   <td>${r.count}</td>
                   <td>${escapeHtml(r.fetchedAt || "--")}</td>
                   <td style="color:${r.ok ? "var(--muted)" : "var(--danger)"};">${escapeHtml(r.ok ? "Sorunsuz" : r.error)}</td>
@@ -2358,10 +2350,10 @@
       <section class="section-block mini-quiz-wrap">
         <div class="section-head">
           <h2 class="section-title">
-            ⚡ Günün 3 Soruluk Mini Testi
-            <span class="tag tag-accent">${correctCount} / ${questions.length} Doğru</span>
+            Günün 3 Soruluk Mini Testi
+            <span class="tag tag-accent">${correctCount} / ${questions.length}</span>
           </h2>
-          <span class="section-sub">Yalnızca bugünkü haber, tarih, finans ve İngilizce içeriklerinden üretildi</span>
+          <span class="section-sub">Bugünkü içeriklerden</span>
         </div>
         <div class="cards-grid">
           ${questions
@@ -2371,12 +2363,12 @@
           return `
               <div class="card">
                 <div>
-                  <div class="card-meta-top" style="margin-bottom:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                     <span class="tag tag-accent">Mini Soru ${idx + 1}</span>
                     <span class="tag tag-warn">${escapeHtml(q.tag)}</span>
                   </div>
                   <h3 class="card-title" style="margin-bottom:10px;">${escapeHtml(q.q)}</h3>
-                  <div>
+                  <div class="quiz-options">
                     ${(q.options || [])
               .map((opt, oIdx) => {
                 let cls = "quiz-option";
@@ -2389,8 +2381,8 @@
               .join("")}
                   </div>
                   ${isAnswered
-              ? `<div class="context-box" style="margin-top:8px;">
-                           <strong>${picked === q.answer ? "✓ Doğru!" : `✕ Doğru Cevap: ${String.fromCharCode(65 + q.answer)}) ${escapeHtml(q.options[q.answer])}`}</strong><br>
+              ? `<div class="sheet-section" style="margin-top:10px;">
+                           <strong>${picked === q.answer ? "Doğru." : `Doğru Cevap: ${String.fromCharCode(65 + q.answer)}) ${escapeHtml(q.options[q.answer])}`}</strong><br>
                            ${escapeHtml(q.exp)}
                          </div>`
               : ""
@@ -2418,7 +2410,7 @@
 
     bar.innerHTML = feedCats
       .map((c) => {
-        const label = c.id === "all" ? "✨ Tümü" : c.label;
+        const label = c.id === "all" ? "Tümü" : c.label;
         const isAct = (state.activeNav === "gundem" && c.id === "gundem") || (state.activeNav === "feed" && state.activeCat === c.id);
         return `<button class="cat-tab ${isAct ? "active" : ""}" data-cat="${c.id}">${escapeHtml(label)}</button>`;
       })
@@ -2511,12 +2503,12 @@
       return `
         <div class="weekly-banner">
           <div>
-            <strong>🔭 Haftalık Büyük Resim Özeti</strong>
-            <span style="color:var(--muted); font-size:0.84rem; margin-left:6px;">
-              Her Pazar otomatik açılır • ${escapeHtml(String(rawWeekly.dayCount || 1))}/7 günlük gerçek arşivden en kritik 5 gelişme biriktiriliyor.
-            </span>
+            <strong>Haftalık Büyük Resim Özeti</strong>
+            <div style="color:var(--muted); font-size:0.84rem; margin-top:2px;">
+              Her Pazar otomatik açılır · ${escapeHtml(String(rawWeekly.dayCount || 1))}/7 günlük gerçek arşivden en kritik 5 gelişme.
+            </div>
           </div>
-          <button class="btn btn-accent" data-toggle-weekly="1">Pazar Özetini Önizle ↓</button>
+          <button class="btn btn-accent" data-toggle-weekly="1">Pazar Özetini Aç</button>
         </div>
       `;
     }
@@ -2543,57 +2535,49 @@
 
     return `
       <section class="weekly-panel">
-        <div class="card-meta-top" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <span class="tag tag-accent">${isSunday ? "📅 Pazar Özel: Haftalık Büyük Resim" : "🔭 Haftalık Özet Önizlemesi"}</span>
-            <span class="tag tag-warn">${escapeHtml(rawWeekly.rangeLabel || "")} (${escapeHtml(String(rawWeekly.dayCount || 1))} gün)</span>
-            <span class="tag">Kritik ${items.length} Gelişme</span>
+            <span class="tag tag-accent">${isSunday ? "Pazar Özel: Haftalık Büyük Resim" : "Haftalık Özet"}</span>
+            <span class="tag">${escapeHtml(rawWeekly.rangeLabel || "")} (${escapeHtml(String(rawWeekly.dayCount || 1))} gün)</span>
           </div>
-          ${!isSunday ? `<button class="btn" data-toggle-weekly="1">Önizlemeyi Gizle ↑</button>` : ""}
+          ${!isSunday ? `<button class="btn" data-toggle-weekly="1">Gizle</button>` : ""}
         </div>
 
-        <h2 style="margin:0 0 6px; font-family:var(--serif); font-size:1.3rem;">Haftalık Büyük Resim Özeti: Haftanın En Kritik 5 Gelişmesi</h2>
-        <p style="margin:0 0 12px; font-size:0.86rem; color:var(--muted);">
+        <h2 style="margin:0 0 6px; font-family:var(--serif); font-size:1.3rem;">Haftanın En Kritik 5 Gelişmesi</h2>
+        <p style="margin:0 0 12px; font-size:0.88rem; color:var(--muted);">
           Son 7 günün gerçek arşivinden çoklu kaynak teyitli ve yüksek öncelikli gelişmeler tek ekranda sentezlendi.
         </p>
 
         <div class="weekly-synthesis">
-          <div class="dossier-label" style="margin-bottom:4px;">🌐 Konular Arası Sentez (Dünya Siyaseti ↔ Finans ↔ Tarih)</div>
-          <div style="font-size:0.86rem; line-height:1.55;">
+          <div class="sheet-section-lbl" style="margin-bottom:4px;">Konular Arası Sentez · Dünya · Finans · Tarih</div>
+          <div>
             ${escapeHtml(synthParts.join("; "))}${synthParts.length ? " öne çıktı. " : ""}${escapeHtml(marketNote)} ${escapeHtml(histNote)}
           </div>
         </div>
 
-        <div class="weekly-grid">
+        <div class="feed-group" style="margin-bottom:0;">
           ${items
         .map((it, idx) => {
-          const briefW = formatBriefSummary(it.summary || "", 105);
+          const briefW = formatBriefSummary(it.summary || "", 115);
+          const hasImg = hasValidImage(it.imageUrl);
           return `
-                <article class="weekly-item card-media-layout card-clickable" data-open-weekly="${idx}" style="padding:0; overflow:hidden;">
-                  ${it.imageUrl ? renderCardMediaCover({
-                    imageUrl: it.imageUrl,
-                    altText: it.title,
-                    category: it.category || it.catKey,
-                    badgeLeft: `0${idx + 1} · ${it.category || it.catKey || ""}`,
-                    badgeRightHtml: `<span class="pill-glass">${escapeHtml(it.dateKey || "")}</span>`
-                  }) : ""}
-                  <div class="card-content">
-                    <div>
-                      ${!it.imageUrl ? `
-                        <div class="card-meta-top" style="margin-bottom:6px;">
-                          <div class="card-meta-left">
-                            <span class="weekly-rank">0${idx + 1}</span>
-                            <span class="pill ${getCategoryPillClass(it.category)}">${escapeHtml(it.category || it.catKey || "")}</span>
-                          </div>
-                          <span class="read-time">${escapeHtml(it.dateKey || "")}</span>
-                        </div>` : ""}
-                      <h3 class="card-title">${escapeHtml(it.title)}</h3>
-                      ${briefW ? `<p class="card-summary" style="margin-top:8px;">${escapeHtml(briefW)}</p>` : ""}
+                <article class="story-row" data-open-weekly="${idx}">
+                  <div class="story-row-main">
+                    <div class="story-row-text">
+                      <div class="eyebrow">
+                        <span class="weekly-rank">0${idx + 1}</span>
+                        <span class="eyebrow-dot ${getCategoryDotClass(it.category)}" aria-hidden="true"></span>
+                        <span class="eyebrow-cat">${escapeHtml(it.category || it.catKey || "")}</span>
+                        <span>· ${escapeHtml(it.dateKey || "")}</span>
+                      </div>
+                      <h3 class="story-title">${escapeHtml(it.title)}</h3>
+                      ${briefW ? `<p class="story-excerpt">${escapeHtml(briefW)}</p>` : ""}
                     </div>
-                    <div class="card-footer-min">
-                      <a class="card-source-link" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.source || "")} ↗</a>
-                      <span class="read-time">Detay için dokun</span>
-                    </div>
+                    ${hasImg ? renderThumbMediaHtml(it.imageUrl, it.title) : ""}
+                  </div>
+                  <div class="story-actions">
+                    <a class="source-link-inline" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(it.source || "")}</span> ${SVG_ARROW_NE}</a>
+                    <span class="section-sub">Detay için dokun</span>
                   </div>
                 </article>
               `;
@@ -2635,8 +2619,8 @@
       state.showWeeklyPreview = true;
       html = `
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-          <button class="btn" data-goto-cat="sistem">⚙️ Sistem Durumu</button>
-          <button class="btn" data-goto-cat="mobile">📱 iPhone'da Aç</button>
+          <button class="btn" data-goto-cat="sistem">Sistem Durumu</button>
+          <button class="btn" data-goto-cat="mobile">iPhone'da Aç</button>
         </div>
       `;
       html += renderWeeklyBigPictureSection();
@@ -2695,11 +2679,10 @@
       gRefresh.addEventListener("click", () => loadBriefing(true));
     }
 
-    container.querySelectorAll(".card-media img").forEach((img) => {
+    container.querySelectorAll(".hero-media img, .story-thumb img").forEach((img) => {
       if (img.complete) {
         if (img.naturalWidth === 0) {
-          if (img.previousElementSibling) img.previousElementSibling.remove();
-          img.remove();
+          if (img.parentElement) img.parentElement.remove();
         } else {
           img.classList.add("loaded");
           if (img.previousElementSibling) img.previousElementSibling.remove();
@@ -3014,21 +2997,21 @@
 
     const applyThemeMeta = (themeName) => {
       const metaTheme = document.getElementById("metaThemeColor");
-      if (metaTheme) metaTheme.setAttribute("content", themeName === "dark" ? "#0F172A" : "#FAF9F6");
+      if (metaTheme) metaTheme.setAttribute("content", themeName === "dark" ? "#101216" : "#F7F6F2");
     };
     const savedTheme = localStorage.getItem("briefing_theme") || "light";
     document.documentElement.setAttribute("data-theme", savedTheme);
     applyThemeMeta(savedTheme);
     const themeBtn = document.getElementById("themeBtn");
     if (themeBtn) {
-      themeBtn.innerHTML = `<span aria-hidden="true">${savedTheme === "light" ? "🌙" : "☀️"}</span>`;
+      themeBtn.innerHTML = savedTheme === "light" ? SVG_MOON : SVG_SUN;
       themeBtn.addEventListener("click", () => {
         const cur = document.documentElement.getAttribute("data-theme");
         const next = cur === "light" ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", next);
         localStorage.setItem("briefing_theme", next);
         applyThemeMeta(next);
-        themeBtn.innerHTML = `<span aria-hidden="true">${next === "light" ? "🌙" : "☀️"}</span>`;
+        themeBtn.innerHTML = next === "light" ? SVG_MOON : SVG_SUN;
       });
     }
 
