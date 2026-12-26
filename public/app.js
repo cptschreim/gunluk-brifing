@@ -44,6 +44,7 @@
     lanUrls: [],
     isRefreshing: false,
     currentReelIndex: 0,
+    autoReadTimer: null,
     reelsDeck: [],
     reelsQuizMap: {},
     reelsObserver: null,
@@ -1215,11 +1216,17 @@
     const rows = getSourceStatusRows();
     const okCount = rows.filter((r) => r.ok).length;
     const cacheBadge = state.isStaticHost ? "Statik PWA" : b && b.servedFromCache ? "Önbellek" : "Canlı";
+    const stats = countTodayBriefingCards();
+    const pct = stats.total > 0 ? Math.min(100, Math.round((stats.read / stats.total) * 100)) : 0;
 
     openBottomSheet({
       badgesHtml: `<span class="pill pill-info">Okuma &amp; Sistem Ayarları</span>`,
-      title: "Görünüm ve Kaynak Kontrolü",
+      title: "Görünüm ve İlerleme",
       bodyHtml: `
+        <div class="sheet-section">
+          <div class="sheet-section-lbl">Bugünkü İlerleme</div>
+          <div><strong>${stats.read} / ${stats.total} kart okundu (%${pct})</strong> · ${state.user.streak.count || 0} gün seri (2.5 sn okunan kartlar otomatik sayılır).</div>
+        </div>
         <div class="sheet-section" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
           <div>
             <strong>Sadece okunmamışları göster</strong>
@@ -3337,6 +3344,46 @@
     if (state.reelsObserver) {
       state.reelsObserver.disconnect();
     }
+    if (state.autoReadTimer) {
+      clearTimeout(state.autoReadTimer);
+      state.autoReadTimer = null;
+    }
+
+    const markCardReadSilent = (key) => {
+      if (!key) return;
+      const tk = todayKey();
+      if (!Array.isArray(state.user.readCards[tk])) state.user.readCards[tk] = [];
+      if (!state.user.readCards[tk].includes(key)) {
+        state.user.readCards[tk].push(key);
+        if (!state.user.streak.activeDays.includes(tk)) {
+          state.user.streak.activeDays.push(tk);
+        }
+        saveUserProgress();
+      }
+      container.querySelectorAll("[data-read-key]").forEach((b) => {
+        if (b.dataset.readKey === key && !b.classList.contains("active")) {
+          b.classList.add("active");
+          pulseButton(b);
+        }
+      });
+    };
+
+    const scheduleAutoRead = (idx) => {
+      if (state.autoReadTimer) {
+        clearTimeout(state.autoReadTimer);
+        state.autoReadTimer = null;
+      }
+      const slide = state.reelsDeck[idx];
+      if (!slide || !slide.ck) return;
+      state.autoReadTimer = setTimeout(() => {
+        if (isReelsModeActive() && state.currentReelIndex === idx) {
+          markCardReadSilent(slide.ck);
+        }
+      }, 2500);
+    };
+
+    scheduleAutoRead(state.currentReelIndex);
+
     if ("IntersectionObserver" in window) {
       state.reelsObserver = new IntersectionObserver(
         (entries) => {
@@ -3345,6 +3392,7 @@
               const idx = Number(entry.target.dataset.reelIdx);
               if (!Number.isNaN(idx) && idx !== state.currentReelIndex) {
                 updateReelsProgressUI(idx);
+                scheduleAutoRead(idx);
               }
             }
           });
@@ -3856,19 +3904,13 @@
       });
     }
 
-    // Mobile pull-to-refresh gesture (works cleanly in both Reels snap mode and scroll mode)
+    // Mobile pull-to-refresh gesture (only active in non-Reels scrollable views to avoid iOS elastic scroll conflict)
     let ptrStartY = 0;
     let ptrPulling = false;
     const ptrInd = document.getElementById("ptrIndicator");
-    const getCurScrollTop = () => {
-      if (isReelsModeActive()) {
-        const cont = document.getElementById("mainContainer");
-        return cont ? cont.scrollTop : 0;
-      }
-      return window.scrollY;
-    };
     document.addEventListener("touchstart", (e) => {
-      if (getCurScrollTop() <= 2 && e.touches.length === 1 && !state.isRefreshing) {
+      if (isReelsModeActive()) { ptrPulling = false; return; }
+      if (window.scrollY <= 2 && e.touches.length === 1 && !state.isRefreshing) {
         ptrStartY = e.touches[0].clientY;
         ptrPulling = true;
       } else {
@@ -3876,9 +3918,9 @@
       }
     }, { passive: true });
     document.addEventListener("touchmove", (e) => {
-      if (!ptrPulling || !ptrInd) return;
+      if (!ptrPulling || !ptrInd || isReelsModeActive()) return;
       const dy = e.touches[0].clientY - ptrStartY;
-      if (dy > 55 && getCurScrollTop() <= 2) {
+      if (dy > 55 && window.scrollY <= 2) {
         ptrInd.classList.remove("hidden");
         ptrInd.textContent = dy > 95 ? "Yenilemek için bırakın" : "Yenilemek için aşağı çekin";
       } else {
@@ -3886,11 +3928,11 @@
       }
     }, { passive: true });
     document.addEventListener("touchend", (e) => {
-      if (!ptrPulling) return;
+      if (!ptrPulling || isReelsModeActive()) { ptrPulling = false; return; }
       ptrPulling = false;
       if (ptrInd) ptrInd.classList.add("hidden");
       const endY = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : ptrStartY;
-      if ((endY - ptrStartY) > 95 && getCurScrollTop() <= 2 && !state.isRefreshing) {
+      if ((endY - ptrStartY) > 95 && window.scrollY <= 2 && !state.isRefreshing) {
         loadBriefing(true);
       }
     }, { passive: true });
